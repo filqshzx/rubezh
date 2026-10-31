@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const [input,output]=process.argv.slice(2);
+if(!input||!output||path.resolve(input)===path.resolve(output))throw Error('Usage: node tools/repair_save.mjs input.json new-output.json (distinct paths required)');
+const saved=JSON.parse(fs.readFileSync(input,'utf8'));
+const c=vm.createContext({console,Date,Math,Set,Map,Uint8Array,Uint16Array,Int16Array,Int32Array,Float32Array,Float64Array,IMG:{},PHOTO_HINT:{},KV:{setItem(){},getItem(){return null}}});c.window=c;
+for(const f of ['geo','data','front_data','terrain_data','military','frontage','surface','combat','front','operations','maneuvers','economy','strategy','intelligence','reports','turnflow','game'])vm.runInContext(fs.readFileSync(path.join(root,'src',f+'.js'),'utf8'),c);
+c.saved=saved;vm.runInContext('Game.init();Store.importText(JSON.stringify(saved))',c);
+const repaired=JSON.parse(vm.runInContext('JSON.stringify(G)',c));
+assert.equal(repaired.front.c,saved.front.c);assert.equal(repaired.date,saved.date);assert.equal(repaired.turn,saved.turn);assert.deepEqual(repaired.C,saved.C);
+fs.writeFileSync(output,JSON.stringify(repaired),'utf8');
+const planned=JSON.parse(vm.runInContext('JSON.stringify(Operations.plannedFront([],[],D.add(G.date,7)))',c));
+console.log(JSON.stringify({output:path.resolve(output),date:repaired.date,controlUnchanged:true,statisticsUnchanged:true,frontStates:repaired.frontStates.length,progress:repaired.procs.find(p=>p.id==='p_svo')?.control,civilianResultsRepaired:repaired.issues.flatMap(i=>i.results||[]).filter(r=>r.civilianRepaired).length,continuingFlankPlan:planned.map(p=>({place:p.place,from:p.from,type:p.type}))},null,2));

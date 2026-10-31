@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict');
+const {run,c}=require('./harness')();
+(async()=>{
+run(`globalThis.text='После 3 марта снизить налоги';globalThis.a={k:'act',t:text,decision:{v:1,source:text,mode:'execute',kind:'tax',goal:'Снизить налоги',operation:'start',amount:-2,conditions:['После 3 марта'],prerequisites:[{condition:1,type:'date',date:'2022-03-03'}]}};G.drafts=[a];Intent.resume(G.drafts);`);
+assert.equal(run('Intent.ready(a.decision)'),false);
+run(`Intent.commit({n:1,from:G.date,to:'2022-03-03',acts:[text],results:[],events:[]},{},[a]);G.drafts=[];G.date='2022-03-03';G=JSON.parse(JSON.stringify(G));`);
+c.AI={call:async()=>({model:'fixture',data:{front:[],results:[]}}),hasKey:()=>false};
+await run('Game.runTurn("w")');
+assert.equal(run('G.assignments[0].dispatched.issue'),run('G.issues.at(-1).n'));
+assert.equal(run('G.economy.policies.RUS.tax.amount'),-2);
+assert.equal(run('G.issues.at(-1).acts.length'),1);
+await run('Game.runTurn("w")');
+assert.equal(run('G.issues.at(-1).acts.length'),0);
+assert.equal(run('Intent.conditionMet({type:"assignment",id:G.assignments[0].id})'),false);
+assert.equal(run('Intent.conditionMet({type:"date",date:"wrong"})'),false);
+run(`globalThis.c={mode:'execute',source:'x',conditions:['a','b'],prerequisites:[{condition:1,type:'date',date:'2022-03-03'}]}`);
+assert.equal(run('Intent.release(c)'),false);
+run(`c.prerequisites.push({condition:2,type:'unresolved'})`);
+assert.equal(run('Intent.release(c)'),false);
+console.log('intent_resume: date gating, reload, real two-turn execution, single dispatch and unresolved prerequisites passed');
+})().catch(e=>{console.error(e);process.exitCode=1});

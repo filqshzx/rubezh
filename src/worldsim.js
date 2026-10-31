@@ -1,0 +1,122 @@
+// Open-ended projects, bounded effects and an auditable fact ledger.
+// Model proposals specify meaning; elapsed time, budget and prerequisites own execution.
+const WorldSim={
+ channels:{productivity:'Производительность',resilience:'Устойчивость экономики',trust:'Общественное доверие',research:'Исследовательские возможности',observation:'Наблюдение',logistics:'Организация снабжения'},
+ ensure(){return G.worldSim||(G.worldSim={v:1,since:G.date,projects:[],facts:[],actors:[],people:[],expenses:[],processed:[]});},
+ migrate(){const w=this.ensure();if(w.migrated)return;w.migrated=true;for(const issue of G.issues||[])this.capture(issue,false);},
+ clean(s,n=600){return typeof s==='string'?s.replace(/[<>]/g,'').trim().slice(0,n):'';},
+ fact(id,date,text,extra={}){const w=this.ensure();if(!w.facts.some(f=>f.id===id))w.facts.push({id,date,text,...extra});},
+ effects(tag,channel,date=G.date){return Math.min(3,this.ensure().projects.filter(p=>p.owner===tag).reduce((sum,p)=>sum+p.steps.filter(s=>s.completed&&s.completed<=date).reduce((n,s)=>n+s.effects.filter(e=>e.channel===channel).reduce((v,e)=>v+e.strength,0),0),0));},
+ panel(){
+  const h=s=>Overview.h(s),status={active:'В работе',waiting:'Нужно решение',blocked:'Ожидание условий',completed:'Завершена',cancelled:'Отменена'};
+  return this.ensure().projects.filter(p=>p.owner===G.player).map(p=>`<article class="strategy-card"><h3>${h(p.title)}</h3><p>${h(status[p.status])} · завершено этапов ${p.index}/${p.steps.length}</p><p>${h(p.goal)}</p>${p.steps[p.index]?`<p>Сейчас: ${h(p.steps[p.index].title)} · ${Math.floor(p.steps[p.index].elapsed)}/${p.steps[p.index].days} дн.</p>`:''}${p.blocked?`<p>${h(p.blocked)}</p>`:''}<p>Потрачено ${p.spent.toFixed(3)} млрд $.</p>${Overview.details('Этапы и последствия',p.steps.map(s=>`<p>${s.completed?'✓ ':''}${h(s.title)}: ${s.days} дн., ${s.cost.toFixed(3)} млрд $. ${s.effects.map(e=>h(this.channels[e.channel]+': '+e.reason)).join('; ')}</p>`).join(''))}${p.status==='waiting'?`<button class="btn pri sm" data-world-project="${h(p.id)}" data-world-command="Продолжить">Утвердить следующий этап</button>`:''}${!['completed','cancelled'].includes(p.status)?`<button class="btn ghost sm" data-world-project="${h(p.id)}" data-world-command="Отменить">Отменить программу</button>`:''}</article>`).join('');
+ },
+ // Canned advisor replies were removed: the advisor is an AI role and answers
+ // from the verified context (Routes.brief, fact ledger), never from regexes.
+ validate(raw,owner){
+  if(!raw||!this.clean(raw.title,160)||!this.clean(raw.goal)||!Array.isArray(raw.steps)||!raw.steps.length||raw.steps.length>8)return null;
+  const steps=[];
+  for(const s of raw.steps){
+   if(!s||!this.clean(s.title,160)||!Number.isInteger(s.days)||s.days<7||s.days>730||!Number.isFinite(s.cost)||s.cost<0||s.cost>Math.max(.01,(G.C[owner]?.s.gdp||1)*.01)||!Array.isArray(s.effects)||s.effects.length>3)return null;
+   const effects=[];
+   for(const e of s.effects){if(!e||!Object.hasOwn(this.channels,e.channel)||!Number.isFinite(e.strength)||e.strength<=0||e.strength>1||!this.clean(e.reason))return null;effects.push({channel:e.channel,strength:e.strength,reason:this.clean(e.reason)});}
+   // An applicable effect requires actual resources; no free bonuses.
+   if(effects.length&&s.cost<=0)return null;
+   if(s.requires!==undefined&&(!Array.isArray(s.requires)||s.requires.some(id=>typeof id!=='string')))return null;
+   steps.push({title:this.clean(s.title,160),days:s.days,cost:s.cost,effects,requires:s.requires||[],decision:this.clean(s.decision),elapsed:0,spent:0,completed:null});
+  }
+  return {title:this.clean(raw.title,160),goal:this.clean(raw.goal),steps};
+ },
+ adopt(issue,data,orders){
+  const w=this.ensure();issue.projectRejected=[];
+  for(const raw of (Array.isArray(data.project_plans)?data.project_plans:[]).slice(0,12)){
+   if(!raw||typeof raw!=='object')continue;
+   const a=Number.isInteger(raw.n)?orders[raw.n-1]:null,c=a&&Intent.contract(a);
+   const assignment=raw.assignmentId?(G.assignments||[]).find(r=>r.id===raw.assignmentId):c?.assignmentId?(G.assignments||[]).find(r=>r.id===c.assignmentId):(G.assignments||[]).find(r=>r.source===a?.t&&r.created===issue.from);
+   const authorization=assignment?.authorization||c;
+   const owner=raw.owner||G.player,player=owner===G.player;
+   const reject=reason=>{issue.projectRejected.push({title:this.clean(raw.title,160),reason});issue.events.push({date:issue.to,title:'Программа не запущена',text:(this.clean(raw.title,160)||'Предложенный план')+': '+reason+'. Требуется уточнить поручение или план исполнения.',tags:[G.player],imp:2,stub:true});};
+   if(!Object.hasOwn(G.C,owner)) {reject('Неизвестный исполнитель');continue;}
+   if(player&&(!assignment||authorization?.kind!=='initiative'||!Intent.ready(authorization)||authorization.operation==='cancel'||['cancelled','ready'].includes(assignment.status)||assignment.status==='completed'&&assignment.created!==issue.from)){reject('Нет исполняемого поручения игрока');continue;}
+   if(!player&&(!this.clean(raw.cause)||!this.clean(raw.goal))){reject('Нет причины самостоятельного действия');continue;}
+   const key=player?assignment.id:owner+':'+this.clean(raw.title,160).toLowerCase();
+   if(w.projects.some(p=>p.key===key))continue;
+   if(!player&&w.projects.filter(p=>p.owner===owner&&!['completed','cancelled'].includes(p.status)).length>=3)continue;
+   const plan=this.validate(raw,owner);if(!plan){reject('План содержит недопустимые сроки, расходы или эффекты');continue;}
+   const id='project_'+w.projects.length+'_'+issue.n;
+   // Existing saves get a forward-only verification/implementation plan, never past bonuses.
+   const start=assignment&&assignment.created<issue.from?issue.to:issue.from;
+   const p={id,key,owner,...plan,assignmentId:assignment?.id||null,source:authorization?.source||raw.cause,start,last:start,status:'active',index:0,spent:0};
+   w.projects.push(p);if(assignment){assignment.projectId=id;assignment.status='in_progress';}
+   this.fact(id+':created',start,'Программа принята к исполнению: '+p.title,{actor:owner,domain:'project',projectId:id});
+   issue.events.push({date:issue.to,title:'Программа: '+p.title,text:'План исполнения: '+p.steps.map(s=>s.title+' — '+s.days+' дн.').join('; ')+'. Плановые расходы: '+p.steps.reduce((s,x)=>s+x.cost,0).toFixed(3)+' млрд $.',tags:[owner],imp:2,projectId:id});
+  }
+ },
+ orders(orders){
+  const w=this.ensure();for(const a of orders){const c=Intent.contract(a);if(!Intent.ready(c)||!c.assignmentId)continue;
+   const p=w.projects.find(p=>p.assignmentId===c.assignmentId||p.id===c.assignmentId);if(!p||p.owner!==G.player)continue;
+   if(c.operation==='cancel'){p.status='cancelled';this.fact(p.id+':cancelled',G.date,'Программа отменена: '+p.title,{actor:p.owner,domain:'project'});}
+   else if(p.status==='waiting'){p.steps[p.index].approved=true;p.status='active';p.last=G.date;}
+  }
+ },
+ tick(issue){
+  const w=this.ensure(),key=issue.from+'|'+issue.to;if(w.processed.includes(key))return;
+  // Same budget envelope for every country. Costs are real fiscal expenses,
+  // not deductions from annual GDP. Projects compete proportionally for funds.
+  const demands=new Map();
+  for(const p of w.projects){const a=(G.assignments||[]).find(r=>r.id===p.assignmentId);if(a?.status==='cancelled')p.status='cancelled';
+   if(['completed','cancelled'].includes(p.status))continue;
+   const dt=Math.max(0,D.diff(p.last,issue.to)),s=p.steps[p.index];if(!s||!dt)continue;
+   if(a?.authorization?.conditions?.length&&!Intent.ready(a.authorization)){p.status='blocked';p.blocked='Ожидаются условия исходного поручения';p.last=issue.to;continue;}
+   if(s.decision&&!s.approved&&p.owner===G.player){
+    p.status='waiting';p.blocked=s.decision;p.last=issue.to;
+    if(!s.announced){s.announced=true;issue.events.push({date:issue.to,title:'Нужно решение: '+p.title,text:s.decision+' Для продолжения отдайте распоряжение советнику с названием программы.',tags:[p.owner],imp:3,projectId:p.id,decision:true});}continue;
+   }
+   if(!s.requires.every(id=>w.facts.some(f=>f.id===id&&f.date<=issue.from))){p.status='blocked';p.blocked='Не выполнены зависимости этапа';p.last=issue.to;continue;}
+   p.status='active';delete p.blocked;
+   const need=Math.min(dt,s.days-s.elapsed)*s.cost/s.days;
+   demands.set(p.owner,(demands.get(p.owner)||0)+need);
+  }
+  for(const p of w.projects){if(p.status!=='active')continue;const s=p.steps[p.index],dt=Math.max(0,D.diff(p.last,issue.to));if(!s||!dt)continue;
+   const budget=Math.max(0,(G.C[p.owner]?.s.gdp||0)*.002*Math.max(0,D.diff(issue.from,issue.to))/30),total=demands.get(p.owner)||0,ratio=total?Math.min(1,budget/total):1;
+   const days=Math.min(dt,s.days-s.elapsed)*ratio,cost=days*s.cost/s.days;s.elapsed+=days;s.spent+=cost;p.spent+=cost;p.last=issue.to;
+   if(cost){Economy.ensure();G.economy.balances[p.owner]=(G.economy.balances[p.owner]||0)-cost;w.expenses.push({projectId:p.id,owner:p.owner,date:issue.to,amount:cost});}
+   if(ratio<.999)p.blocked='Темп ограничен общим бюджетом программ';
+   if(s.elapsed+1e-7>=s.days){s.completed=issue.to;this.fact(p.id+':step:'+p.index,issue.to,'Завершён этап «'+s.title+'» программы «'+p.title+'». '+s.effects.map(e=>this.channels[e.channel]+': '+e.reason).join('; '),{actor:p.owner,domain:'project',projectId:p.id});
+    issue.events.push({date:issue.to,title:s.title,text:p.title+': этап завершён. Расходы этапа '+s.spent.toFixed(3)+' млрд $. '+(s.effects.length?s.effects.map(e=>this.channels[e.channel]+' — '+e.reason).join('; '):'Результат сохранён для последующих этапов.'),tags:[p.owner],imp:2,projectId:p.id});
+    p.index++;if(p.index===p.steps.length){p.status='completed';const a=(G.assignments||[]).find(r=>r.id===p.assignmentId);if(a){a.status='completed';a.date=issue.to;a.report='Программа завершена: '+p.title;a.history.push({issue:issue.n,date:issue.to,status:'completed',text:a.report});}}
+   }
+  }
+  // Existing capabilities affect later intervals, never the interval before completion.
+  for(const [tag,c]of Object.entries(G.C)){
+   const days=Math.max(0,D.diff(issue.from,issue.to)),rate=this.effects(tag,'productivity',issue.from)*.003;
+   if(rate&&Number.isFinite(c.s.gdp)){const old=c.s.gdp;c.s.gdp=+(old*Math.exp(rate*days/365)).toFixed(4);const row=issue.stats.find(s=>s.tag===tag&&s.f==='gdp');if(row){row.to=c.s.gdp;row.why+='; действующие программы производительности';}else issue.stats.push({tag,f:'gdp',from:old,to:c.s.gdp,why:'Действующие программы производительности'});}
+  }
+  w.processed.push(key);issue.projects=w.projects.map(p=>({id:p.id,title:p.title,status:p.status,owner:p.owner,index:p.index,total:p.steps.length,spent:p.spent,blocked:p.blocked||null}));
+ },
+ capture(issue,withRoutes=true){
+  for(const [i,s]of(issue.strikes||[]).entries())if(!s.error&&s.attempted!==false)this.fact('strike:'+issue.to+':'+i,issue.to,JSON.stringify({action:'strike',place:s.place||s.name,by:s.by,success:s.success??null,text:s.text||null}),{actor:s.by,domain:'engine'});
+  for(const [i,s]of(issue.front||[]).entries())this.fact('control:'+issue.to+':'+i,s.date||issue.to,JSON.stringify(s),{actor:s.by,domain:'engine'});
+  for(const [i,s]of(issue.procDone||[]).entries())this.fact('process:'+issue.to+':'+i,issue.to,s.title+': '+s.status,{actor:s.owner,domain:'engine'});
+  for(const [i,s]of(issue.economicDone||[]).entries())this.fact('economy:'+issue.to+':'+i,issue.to,s.title+': '+(s.completed?'завершено':'прекращено'),{actor:s.tag,domain:'engine'});
+  for(const p of issue.developmentProjects||[])if(p.stage==='deployed')this.fact('deployment:'+p.tag+':'+p.name,issue.to,'Внедрено: '+p.name+'; '+p.purpose,{actor:p.tag,domain:'engine'});
+  if(withRoutes&&typeof Routes!=='undefined')issue.routes={...Routes.inspect(),date:issue.to};
+ },
+ actors(issue,data){
+  const w=this.ensure();for(const raw of(Array.isArray(data.actor_updates)?data.actor_updates:[]).slice(0,12)){
+   if(!raw||raw.tag===G.player||!Object.hasOwn(G.C,raw.tag)||!this.clean(raw.goal)||!this.clean(raw.next))continue;
+   let a=w.actors.find(a=>a.tag===raw.tag);if(!a){a={tag:raw.tag,history:[]};w.actors.push(a);}
+   Object.assign(a,{goal:this.clean(raw.goal),next:this.clean(raw.next),reason:this.clean(raw.reason),date:issue.to});a.history.push({date:issue.to,next:a.next});a.history=a.history.slice(-12);
+  }
+ },
+ finish(issue,data,orders){
+  this.adopt(issue,data,orders);this.tick(issue);this.actors(issue,data);this.capture(issue);this.dedupe(issue);
+  for(const [i,a]of orders.entries()){const c=Intent.contract(a),assignment=(G.assignments||[]).find(r=>r.id===c?.assignmentId)||(G.assignments||[]).find(r=>r.source===a.t),p=this.ensure().projects.find(p=>p.assignmentId===assignment?.id);if(!p)continue;
+   let r=issue.results.find(r=>r.n===i+1);if(!r){r={n:i+1};issue.results.push(r);}Object.assign(r,{kind:'assignment',ok:p.status==='completed'||p.status==='cancelled'?'успех':'частично',text:p.title+': '+p.index+'/'+p.steps.length+' этапов завершено; расходы '+p.spent.toFixed(3)+' млрд $.'+(p.blocked?' '+p.blocked:'')});
+  }
+  if(issue.debrief){issue.debrief.economy=issue.stats.filter(s=>s.tag===G.player);for(const p of this.ensure().projects.filter(p=>p.owner===G.player&&p.status==='waiting'))if(!issue.debrief.questions.some(q=>q.key===p.id))issue.debrief.questions.push({key:p.id,text:p.title+': '+p.blocked,tab:'programs'});}
+ },
+ dedupe(issue){const seen=new Set();issue.events=issue.events.filter(e=>{const key=(e.title+'|'+e.text+'|'+[...(e.tags||[])].sort().join(',')).toLowerCase().replace(/\s+/g,' ');if(seen.has(key))return false;seen.add(key);return true;});},
+ brief(){const w=this.ensure();return 'ПРОГРАММЫ И ВОЗМОЖНОСТИ МИРА: '+JSON.stringify({projects:w.projects,actors:w.actors,facts:w.facts.slice(-100),people:w.people})+'\nОтчёты прежних сохранений не доказывают наличие объекта или положение человека. Если подтверждённого положения нет, отвечай: местоположение неизвестно. Не превращай отсутствие донесения в доказательство отсутствия перемещений. Завершение этапов и расходы подтверждает только движок.';},
+ prompt(){return this.brief()+`\nproject_plans — ОДИН из способов исполнения, а не обязательная форма:[{n:номер нового приказа ИЛИ assignmentId:существующее поручение,owner:тег,title,goal,steps:[{title,days:целое 7..730,cost:полная стоимость этапа в млрд $,requires:[id сохранённых фактов],decision:текст существенного решения игрока или пустая строка,effects:[{channel:productivity|resilience|trust|research|observation|logistics,strength:0.1..1,reason:конкретная причинная связь}]}]}]. Он нужен только для долгих программ, которым важны этапы, сроки и бюджет. Если программа не нужна, исполняй поручение напрямую: события (events) и доклад assignment_reports с фактами — полноправный результат, а не заглушка; в докладе прямо скажи, что сделано. Не выдавай за программы или факты захваты территории, потери и числа экономики: их подтверждает движок через front, casualties и stats. Условное поручение ждёт release. Старым инициативам предложи проверку и дальнейшее исполнение с текущего момента без исторических начислений. Объединяй повторяющиеся инициативы: план давай только последнему действующему поручению об одной программе. Действующий projectId: не заверши его через assignment_reports, не начисляй его эффекты ещё раз через stats. Для других стран допустимы такие же программы с owner и cause:причина, но не за игрока. actor_updates:[{tag,goal,next,reason}] сохраняют цели других стран; продолжай их цепочки по новым фактам. Не ограничивайся историческим календарём. Предлагай игроку конкретные возможности через messages/conferences, не принимай решение за него. Значимые препятствия должны вытекать из состояния, не добавляй случайных катастроф ради активности.`;}
+};

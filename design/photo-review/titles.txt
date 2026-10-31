@@ -1,0 +1,104 @@
+﻿001_energy | energy | Zmiiv thermal power plant (2007).jpg | CC BY 3.0 | Maksim Sidorov
+002_energy | energy | Simferopol thermal power plant 01.jpg | CC0 | Novoklimov
+003_energy | energy | Simferopol thermal power plant 02.jpg | CC0 | Novoklimov
+005_energy | energy | Rostock Power Station, SW view.jpg | CC BY-SA 4.0 | Radomianin
+006_energy | energy | Electrical substation, Parvomaitsi.jpg | CC BY-SA 4.0 | Powerfox
+007_energy | energy | High-voltage transformer 750 kV РўСЂР°РЅСЃС„РѕСЂРјР°С‚РѕСЂ 750 РєР’.jpg | CC0 | Novoklimov
+008_blackout | blackout | Diamondhead Side - Rolling Outage (15647191894).jpg | CC BY 2.0 | Daniel Ramirez from Honolulu, USA
+009_blackout | blackout | Electrical Line Down and Power Outage - Waterville, Minnesota Storm and Tornado Damage (29886617077).jpg | CC BY 2.0 | Tony Webster from Minneapolis, Minnesota, United States
+010_blackout | blackout | Power outage at night in Tuntorp.jpg | CC BY-SA 4.0 | W.carter
+014_fuel | fuel | Anacortes Refinery 31911.JPG | CC BY 2.5 | Walter Siegmund (talk)
+015_fuel | fuel | Fire at a fuel depot in Lviv after Russian shelling, 26-27 March 2022 (03).jpg | CC BY 4.0 | State Emergency Service of Ukraine
+016_fuel | fuel | Fire at a fuel depot in Lviv after Russian shelling, 26-27 March 2022 (06).jpg | CC BY 4.0 | State Emergency Service of Ukraine
+017_fuel | fuel | Fire at a fuel depot in Lviv after Russian shelling, 26-27 March 2022 (12).jpg | CC BY-SA 4.0 | State Emergency Service of Ukraine
+018_fuel | fuel | Petrol Station in Asmara.jpg | CC BY-SA 4.0 | JanNeysan
+019_rail | rail | Mariupol train station 5.JPG | CC BY-SA 3.0 | MOs810
+020_rail | rail | Diesel locomotive ChME3-5947 in Vinnitsa railway station, Ukraine, 2012.jpg | CC BY-SA 4.0 | George Chernilevsky
+021_rail | rail | Mariupol RailwayStation.jpg | CC BY-SA 3.0 | Mykola Swarnyk
+024_rail | rail | A freight train in Kiev (6582774151).jpg | CC BY 2.0 | Ivan Bandura
+025_rail | rail | Antonivka Railway Bridge.jpg | CC BY-SA 3.0 | Lionua
+026_rail | rail | Antonov railway bridge in Kherson 5.jpg | CC BY-SA 4.0 | Yevhenii Ihnatiev
+027_rail | rail | Antonov railway bridge in Kherson.jpg | CC BY-SA 4.0 | Yevhenii Ihnatiev
+028_port | port | Port of Odessa 2016 G1.jpg | Public domain | George Chernilevsky
+029_port | port | Port of Odessa 2016 G3.jpg | CC BY-SA 4.0 | George Chernilevsky
+030_port | port | Moscow, Shelepikhinskaya Embankment grain terminal (1).jpg | CC BY 2.0 | Maarten from Netherlands
+031_port | port | Moscow, Shelepikhinskaya Embankment grain terminal (2).jpg | CC BY 3.0 | karel291
+032_port | port | Moscow Shelepikhinskaya emb Grain Terminal 2026-02-17 7272.jpg | CC BY-SA 3.0 | Mike1979 Russia
+036_city | city | City Hall of Kyiv during the Maidan 2014.jpg | CC BY-SA 3.0 | Р’РІР»Р°СЃРµРЅРєРѕ
+037_city | city | Kyiv city view 24 October 2016.jpg | CC BY 2.0 | Гyvind Nondal
+042_city | city | LwГіw - Widok z wieЕјy ratuszowej 01.jpg | CC BY-SA 3.0 | Lestat (Jan Mehlich)
+043_city | city | 1 Market Square, Lviv (05).jpg | CC BY-SA 4.0 | Aeou
+045_city | city | Mariupol 03.JPG | Public domain | BrГјcke-Osteuropa
+046_city | city | Ambassador Yovanovitch Visits Mariupol, August 31, 2016 (30520508886).jpg | Public domain | U.S. Embassy Kyiv Ukraine
+047_city | city | РЎС‚Р°СЂР° РІРµР¶Р° (РњР°СЂС–СѓРїРѕР»СЊ) 1.jpg | CC BY-SA 4.0 | Oleksandr Malyon
+048_city | city | Р‘СѓРґРёРЅРѕРє РєРѕР»РёС€РЅСЊРѕС— РҐРµСЂСЃРѕРЅСЃСЊРєРѕС— РјС–СЃСЊРєРѕС— РґСѓРјРё (РјСѓСЂ.).jpg | CC BY-SA 4.0 | Oleksandr Malyon
+049_city | city | Zaporizhzhia City Administration.jpg | Public domain | BrГјcke-Osteuropa
+051_politics | politics | NATO leaders meeting at the 2022 Madrid Summit (1).jpg | Public domain | U.S. Mission to NATO
+052_politics | politics | NATO leaders meeting at the 2022 Madrid Summit (2).jpg | Public domain | U.S. Mission to NATO
+053_politics | politics | President Joe Biden (front row, fifth from right) and other North Atlantic Treaty Organization (NATO) leaders at the NATO Summit in Madrid, June 29вЂ“30, 2022 - IMG 2325.jpg | Public domain | U. S. Department of State - The U.S. Mission to NATO (USNATO).
+054_politics | politics | United Nations Security Council.jpg | CC BY-SA 2.0 | Patrick Gruban
+058_politics | politics | The European Parliament plenary session - July 2025 - 54645471120.jpg | CC BY 4.0 | European Parliament
+062_economy | economy | RIAN archive 35522 Teeming operation in the blast furnace plant of the Kuibyshev Steel Works in Kramatorsk.jpg | CC BY-SA 3.0 | Yuriy Ivanov / Р®СЂРёР№ РРІР°РЅРѕРІ
+063_economy | economy | President Volodymyr Zelenskyy congratulated the Defenders of Ukraine on 1 October 2024 - 17.jpg | CC0 | President Of Ukraine
+064_economy | economy | Wheat fields in Ukraine-5961.jpg | CC BY-SA 4.0 | Raimond Spekking
+065_economy | economy | Wheat fields in Ukraine-5962.jpg | CC BY-SA 4.0 | Raimond Spekking
+066_economy | economy | Frankfurt Stock Exchange (Ank Kumar) 05.jpg | CC BY-SA 4.0 | Ank Kumar
+069_economy | economy | DГјlmen, BrГјckenbaustelle der Deutschen Bahn -- 2016 -- 2011.jpg | CC BY-SA 4.0 | Dietmar Rabich
+070_army | army | Ukrainian soldiers praying.jpg | CC BY 4.0 | РњС–РЅС–СЃС‚РµСЂСЃС‚РІРѕ РІРЅСѓС‚СЂС–С€РЅС–С… СЃРїСЂР°РІ РЈРєСЂР°С—РЅРё
+071_army | army | Rally in support of Ukraine in Columbus, Ohio, United States, 26 February 2022 (51906586684) - edited.jpg | CC BY 2.0 | Becker1999 from Grove City, OH
+072_army | army | Ukrainian soldiers in mariupol.jpg | Public domain | Mariupol City Council
+073_army | army | ! Explosive objects in War in Ukraine, 2022 (10).jpg | CC BY 4.0 | State Emergency Service of Ukraine
+074_army | army | Ukraine 2022 IMG 8535 (52409426444).jpg | CC BY 2.0 | Enno Lenze
+075_army | army | Antelope Air Defense System in CCK Air Force Base 20111112.jpg | CC BY-SA 3.0 | зЋ„еЏІз”џ
+078_army | army | UA military FPV drones 02.jpg | CC BY 4.0 | РђСЂРјС–СЏInform
+079_army | army | UA military FPV drones 05.jpg | CC BY 4.0 | РђСЂРјС–СЏInform
+081_army | army | Р’РѕСРЅР° Р±РѕР»РЅРёС†Р° РЅР° Р’СЂР°С‡Р°СЂСѓ.JPG | CC BY-SA 3.0 | Markoshcp
+087_ruins | ruins | Russian tank trapped after Ukrainians demolished a bridge.jpg | CC BY 4.0 | РњС–РЅС–СЃС‚РµСЂСЃС‚РІРѕ РІРЅСѓС‚СЂС–С€РЅС–С… СЃРїСЂР°РІ РЈРєСЂР°С—РЅРё
+088_ruins | ruins | Outskirts of Kyiv after Russian invasion of Ukraine 2.jpg | CC BY-SA 4.0 | Oleksandr Ratushniak
+091_aid | aid | Humanitarian aid on Putin Lviv.jpg | CC BY-SA 4.0 | Cogitato
+092_aid | aid | Humanitarian aid delivery by Revival.jpg | CC BY-SA 4.0 | Revival Foundation
+093_aid | aid | Warsaw Central Station during Ukrainian refugee crisis 02.jpg | CC BY-SA 4.0 | Kamil CzaiЕ„ski
+094_aid | aid | Warsaw Central Station during Ukrainian refugee crisis 12.jpg | CC BY-SA 4.0 | Kamil CzaiЕ„ski
+096_aid | aid | Evacuation from Darnytsia railway station.jpg | CC BY-SA 4.0 | A1
+097_aid | aid | Medical Evacuation Training -Image 2 of 5- (4706467).jpg | Public domain | U.S. Army 69PAD by Pfc. Andrea Torres
+098_aid | aid | Medical Evacuation Training -Image 5 of 5- (4706473).jpg | Public domain | U.S. Army 69PAD by Pfc. Andrea Torres
+099_life | life | Kiev metro - station Palats Ukraina - 002.jpg | Public domain | Roland Geider ( Ogre )
+100_life | life | Kiev metro - station Palats Ukraina - 003.jpg | Public domain | Roland Geider ( Ogre )
+101_life | life | County hospital, Ananiv.jpg | CC BY-SA 4.0 | Urum
+102_life | life | Hospital no.16; Dnipro, Ukraine; 11OCT19.jpg | CC BY-SA 4.0 | VKras
+104_life | life | Ambassador Brink visits renovated school, Bohdanivka, Ukraine on July 24, 2024 - 9.jpg | Public domain | usembassykyiv
+107_russia | russia | Grand Kremlin Palace in summer sunset light 2025-8.jpg | CC BY 4.0 | Р®СЂРёР№ Р”.Рљ.
+108_russia | russia | Volga river. Saratov Oil Refinery P8090741 2200.jpg | CC BY-SA 4.0 | Alexxx1979
+109_russia | russia | Volga river. Saratov Oil Refinery P8090744 2200.jpg | CC BY-SA 4.0 | Alexxx1979
+111_russia | russia | May2015 Volgograd img18 Central station.jpg | CC BY-SA 3.0 | A.Savin
+112_russia | russia | Staraya Russa asv2018-07 various45 Railway station.jpg | FAL | A.Savin
+203_city | city | Kharkiv after Russian shelling, 2022-07-11 (11).jpg | CC BY 4.0 | Main Directorate of the State Emergency Service of Ukraine in Kharkiv Oblast
+207_city | city | Destructions in Kherson after Russian attack, 2024-05-15 (01).jpg | CC BY 4.0 | National Police of Ukraine
+208_city | city | Destructions in Kherson after Russian attack, 2024-05-15 (02).jpg | CC BY 4.0 | National Police of Ukraine
+209_energy | energy | Camp Lejeune, NC, Sept. 06 damaged powerline repair (5727150).jpg | Public domain | U.S. Marine Corps photo by Sgt. Abrey Liggins
+210_energy | energy | Utilities Workers repair and mitigate damage along Interstate 5 Delta Fire.jpg | CC BY 2.0 | Region 5 Photography
+212_energy | energy | РќР° С‚РµСЂСЂРёС‚РѕСЂРёРё РєРѕРјРїСЂРµСЃСЃРѕСЂРЅРѕР№ СЃС‚Р°РЅС†РёРё.jpg | CC BY-SA 4.0 | Majskij
+213_rail | rail | Bridge over the Dnieper River in BychaЕ­.jpg | CC BY-SA 3.0 | Antares_610
+215_rail | rail | Mahilyow Bypass Dnieper Bridge 1.jpg | CC BY-SA 3.0 | archeopterix1
+216_port | port | Airport, Terminal JP7445298.jpg | GFDL 1.2 | Igor Bubin
+217_port | port | Boryspil Airport Terminal A.jpg | CC BY 2.0 | d_proffer
+218_port | port | Boryspil International Airport. Terminal D. 4.jpg | CC BY-SA 3.0 | Maksym Kozlenko
+219_economy | economy | 2008 Ukraine mine collapse.jpg | CC BY-SA 3.0 | User:Bobamnertiopsis
+220_economy | economy | Melnykov coal mine in Lysychansk 017.jpg | CC BY-SA 4.0 | Р›С–РѕРЅРєС–РЅРі
+222_life | life | РџР°Р»СЏРЅРёС†СЏ, СЃРїРµС‡РµРЅР° РІ РїРµРєР°СЂРЅС–, 2024 СЂ.jpg | CC0 | Р’С–С‰СѓРЅ
+225_ruins | ruins | Ukrainian firefighters douse the flames of a fire caused by Russian shelling in Lisichansk, on July 1, 2022.jpg | CC BY 4.0 | State Emergency Service of Ukraine
+227_aid | aid | Taiwan supports Ukraine. Ambulance in Dnipro.jpg | CC BY-SA 4.0 | Alex Blokha
+228_aid | aid | Czech help to Ukraine. Ambulance in Dnipro.jpg | CC BY-SA 4.0 | Alex Blokha
+229_politics | politics | Address to the nation by President Volodymyr Zelenskyy - 20th March 2022.jpg | CC BY-SA 4.0 | The Presidential Office of Ukraine
+230_politics | politics | President of Ukraine Volodymyr Zelenskyy and President of Poland Andrzej Duda meet in Poland, 20 January 2022.jpg | CC BY 4.0 | President of Ukraine Volodymyr Zelenskyy Official website
+231_politics | politics | Vladimir Putin (2022-10-10).jpg | CC BY 4.0 | kremlin.ru
+232_politics | politics | Headquarters of the United Nations, New York City, 20231001 1103 1006.jpg | CC BY 4.0 | Jakub HaЕ‚un
+233_politics | politics | Shore of the East River with Headquarters of the United Nations, New York City, 20231005 1131 2226.jpg | CC BY 4.0 | Jakub HaЕ‚un
+302_city | city | Ingulskiy bridge in Nikolaev (Mykolaiv) Ukraine.jpg | CC BY-SA 4.0 | Nikolaev in Pictures
+303_energy | energy | RIAN archive 30624 Orenburg-Western Border Pipeline.jpg | CC BY-SA 3.0 | E. Kotliakov / Р­. РљРѕС‚Р»СЏРєРѕРІ
+304_energy | energy | 1996 Ukraine Oil and Gas (30849141416).jpg | Public domain | Central Intelligence Agency from Washington, D.C.
+307_life | life | Chernivtsi 600 Years (15)a.jpg | CC BY-SA 3.0 | LabbertГ© K.J.
+308_life | life | Hlibodar 1.jpg | Public domain | R_Matselukh
+310_life | life | As bombs bear down, taking shelter in cold basements (51926803049).jpg | CC BY 2.0 | Chabad Lubavitch
+311_ruins | ruins | Ukrainian firefighters put out a fire in Mykolaiv caused by Russian attacks (1).jpg | CC BY 4.0 | РњС–РЅС–СЃС‚РµСЂСЃС‚РІРѕ РІРЅСѓС‚СЂС–С€РЅС–С… СЃРїСЂР°РІ РЈРєСЂР°С—РЅРё
+312_politics | politics | Volodymyr Zelenskyy in 2022.jpg | Public domain | President of Ukraine from РЈРєСЂР°С—РЅР°

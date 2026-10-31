@@ -1,0 +1,55 @@
+Recorded air-raid siren used by Rubezh 2022
+
+Active UI pack (23 October 2026): radio-*.ogg ("Радиосвязь")
+radio-click, radio-turn, radio-paper, radio-message, radio-error, radio-impact:
+synthesized procedurally by the Rubezh 2022 project (no recorded material),
+generator: tools/sound_synth.js, pack hq_radio. Ogg Vorbis q5, mono/44100.
+
+Previous samples, kept for rollback (20 October 2026)
+
+signature.ogg: excerpt 00:00.55-00:02.20 of Writing_Pen_01.wav,
+moai15, Freesound, 13 February 2016. CC0 1.0.
+https://freesound.org/people/moai15/sounds/336382/
+https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded licensed HQ preview MP3; mono/44100, filtered 180-6500 Hz,
+loudness normalization (-23 LUFS), short fades, Ogg conversion.
+
+paper.ogg: Page Turn (1), OwlStorm / Ashe Kirk / Owlish Media,
+Freesound, 10 April 2012. CC0 1.0.
+https://freesound.org/people/OwlStorm/sounds/151220/
+HQ preview MP3; mono/44100, 150-5000 Hz, -27 LUFS, fade-out, Ogg.
+
+click.ogg, message.ogg, error.ogg: Kenney Interface Sounds,
+respectively click_001, switch_001, back_001. CC0 1.0.
+https://kenney.nl/assets/interface-sounds
+https://opengameart.org/content/interface-sounds
+Low-pass filters 2600/2400/1800 Hz; gain .3/.3/.25; Ogg conversion.
+
+impact.ogg: Distant Explosion, VanEngelen, Freesound, 10 January 2025.
+Recorded distant firework, used as fictional game event audio. CC0 1.0.
+https://freesound.org/people/VanEngelen/sounds/784660/
+HQ preview MP3; excerpt 00:02.25-00:04.55, mono/44100, 45-1400 Hz,
+-27 LUFS, fades, Ogg conversion. No ongoing background combat loop.
+
+Original downloads are retained in the source project's src/media folder.
+No endorsement by any author is implied.
+
+Original title: Air Raid Alert - Ukraine during russian invasion 2022.ogg
+Creator: Lystopad (Wikimedia Commons), own work, 5 July 2022.
+Source: https://commons.wikimedia.org/wiki/File:Air_Raid_Alert_-_Ukraine_during_russian_invasion_2022.ogg
+Original download: https://upload.wikimedia.org/wikipedia/commons/f/ff/Air_Raid_Alert_-_Ukraine_during_russian_invasion_2022.ogg
+Original SHA-1: 61d294daeb7b4e9867d3b2ccd72e88c9f2b819b0
+License: Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+air-raid-original.ogg is the unmodified source recording.
+air-raid.ogg is an adaptation by the Rubezh 2022 project, distributed under CC BY-SA 4.0.
+Changes: excerpt from 00:05 to 00:17 (12 seconds); mono/44100 Hz;
+120 Hz high-pass and 5000 Hz low-pass filters; loudness normalization;
+0.4-second fade-in and 0.9-second fade-out; Ogg Vorbis re-encoding.
+No endorsement by the original creator is implied.
+The audio license applies to this recording/adaptation, not the unrelated game code.
+
+Reproduce the excerpt with ffmpeg:
+ffmpeg -ss 5 -t 12 -i air-raid-original.ogg -map_metadata -1 -ac 1 -ar 44100 -af "highpass=f=120,lowpass=f=5000,loudnorm=I=-18:TP=-3:LRA=9,afade=t=in:d=0.4,afade=t=out:st=11.1:d=0.9" -c:a libvorbis -q:a 5 air-raid.ogg

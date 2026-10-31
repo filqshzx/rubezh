@@ -1,0 +1,5 @@
+const fs=require('fs'),path=require('path'),{spawn}=require('child_process');const root=path.join(__dirname,'..');
+const files=fs.readdirSync(path.join(root,'test')).filter(f=>f.endsWith('.js')&&!/browser|harness|diagnose|photos|clear_ui/.test(f));
+const results=[];let cursor=0;
+async function worker(){while(cursor<files.length){const name=files[cursor++];await new Promise(resolve=>{const p=spawn(process.execPath,['test/'+name],{cwd:root,windowsHide:true});let out='';p.stdout.on('data',s=>out+=s);p.stderr.on('data',s=>out+=s);const timer=setTimeout(()=>p.kill(),180000);p.on('exit',code=>{clearTimeout(timer);results.push({name,code,out});console.log((code===0?'PASS ':'FAIL ')+name);resolve();});});}}
+Promise.all([worker(),worker(),worker()]).then(()=>{fs.mkdirSync(path.join(root,'test/output'),{recursive:true});fs.writeFileSync(path.join(root,'test/output/worldsim-tests.json'),JSON.stringify(results,null,2));console.log(JSON.stringify(results.filter(r=>r.code!==0),null,2));process.exitCode=results.some(r=>r.code!==0)?1:0;});

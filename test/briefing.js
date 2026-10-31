@@ -1,0 +1,9 @@
+const assert=require('assert'),{run}=require('./harness')();let passed=0;
+function test(name,fn){run('Game.newGame("RUS","normal");Front.ensure();Front.terr()');fn();passed++;console.log('PASS',name);}
+const issue=`({n:1,from:"2022-02-24",to:"2022-03-03",front:[{n:"Херсон",by:"RUS",state:"captured"},{n:"Харьков",by:"RUS",state:"assault"}],obstacles:[],intelligence:[],events:[{title:"Переговоры в Беларуси",text:"Делегации встретились."}],stats:[{tag:"RUS",f:"inf",from:8.7,to:10.2,why:"Ослабление рубля"},{tag:"RUS",f:"cur",from:80,to:105}]})`;
+test('Брифинг: 3–5 докладов от разных ведомств',()=>{const rows=run('Briefing.build('+issue+',true)');assert(rows.length>=3&&rows.length<=5,JSON.stringify(rows));assert(new Set(rows.map(r=>r.role)).size===rows.length);assert(rows.some(r=>/Герасимов/.test(r.from)));});
+test('Числа только публичные и спрятаны в подробности',()=>{const rows=run('Briefing.build('+issue+',true)');for(const r of rows)assert(!/\d+[,.]?\d*\s*%/.test(r.text),r.text);const m=rows.find(r=>r.role==='money');assert(/инфляц/i.test(m.text)&&/8,7|8\.7/.test(m.details),JSON.stringify(m));});
+test('О противнике — только разведка с достоверностью',()=>{const r=run('Briefing.build('+issue+',true).find(r=>r.role==="intel")');assert(r&&/ГРУ/.test(r.from)&&r.confidence);});
+test('Взятые пункты попадают в доклад Генштаба',()=>{const r=run('Briefing.build('+issue+',true).find(r=>r.role==="army")');assert(/Херсон/.test(r.text)&&/Харьков/.test(r.text),r.text);});
+test('Разведка — действие: приказ даёт донесение с источником',()=>{const rows=run('Intelligence.ingest({},"2022-02-24","2022-03-03",[{k:"act",t:"Провести воздушную разведку района Харькова беспилотниками"}])');const r=rows.find(x=>x.ordered);assert(r&&r.place==="Харьков"&&r.confidence==="high"&&r.source,JSON.stringify(rows));assert(!/\d/.test(r.text),r.text);});
+console.log(passed+' briefing checks passed');

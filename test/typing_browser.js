@@ -1,0 +1,53 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url'),{chromium}=require('playwright');
+(async()=>{
+ const browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
+ try{
+  const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));await page.route(/^https?:\/\//,r=>r.abort());
+  await page.goto(pathToFileURL(process.env.GAME_HTML||path.join(__dirname,'../dist/rubezh2022.html')).href+'?nogl');
+  await page.waitForFunction(()=>typeof MapV!=='undefined'&&MapV.items?.length&&!document.querySelector('#boot'));
+  await page.evaluate(()=>{Game.newGame('RUS','normal');UI.enterGame();});
+  await page.locator('#actIn').focus();await page.keyboard.insertText('Развивать производство');
+  assert.equal(await page.locator('#actIn').inputValue(),'Развивать производство');
+  assert.equal(await page.locator('.typing-layer').count(),1);
+  assert.equal(await page.locator('.typing-letters').innerText(),'Развивать производство');
+  assert.equal(await page.locator('.typing-layer').getAttribute('aria-hidden'),'true');
+  assert.equal(await page.locator('.typing-layer').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+  await page.waitForTimeout(90);
+  const layer=await page.locator('.typing-layer').elementHandle();
+  await page.keyboard.insertText('!');
+  assert.equal(await page.locator('.typing-letters').count(),2);
+  assert(await page.locator('.typing-letters').first().evaluate(el=>parseFloat(el.style.animationDelay)<-70));
+  assert(await layer.evaluate(el=>el===document.querySelector('.typing-layer')));
+  await page.waitForTimeout(550);assert.equal(await page.locator('.typing-layer').count(),0);
+  await page.keyboard.press('Home');await page.keyboard.insertText('Быстро ');
+  assert.equal(await page.locator('.typing-letters').innerText(),'Быстро ');
+  await page.keyboard.press('Backspace');assert.equal(await page.locator('.typing-layer').count(),0);
+  await page.keyboard.press('Control+z');assert.equal(await page.locator('.typing-layer').count(),0);
+  await page.locator('#actIn').fill('Первая строка\nВторая строка с длинным текстом '.repeat(4));
+  await page.keyboard.insertText(' 🏭');assert.equal(await page.locator('.typing-layer').count(),1);
+  await page.evaluate(()=>UI.openThread('adv'));await page.locator('#cIn').focus();await page.keyboard.insertText('Предложи новую технику');
+  assert.equal(await page.locator('.typing-letters').innerText(),'Предложи новую технику');
+  await page.evaluate(()=>UI.settings('cpa'));await page.locator('#sKey').focus();await page.keyboard.insertText('test-secret');
+  assert.equal(await page.locator('.typing-layer').count(),1);
+  assert(!(await page.locator('.typing-layer').textContent()).includes('test-secret'));
+  await page.evaluate(()=>UI.modal('<div class="fld"><input id="typingTest" value=""></div>'));
+  assert.equal(await page.locator('.typing-layer').count(),0);
+  await page.waitForTimeout(550);
+  await page.locator('#typingTest').focus();await page.keyboard.insertText('<img src=x onerror=alert(1)>');
+  assert.equal(await page.locator('.typing-layer img').count(),0);
+  assert.equal(await page.locator('.typing-letters').textContent(),'<img src=x onerror=alert(1)>');
+  await page.emulateMedia({reducedMotion:'reduce'});await page.keyboard.insertText(' ещё');
+  assert.equal(await page.locator('.typing-layer').count(),0);
+  assert((await page.locator('#typingTest').inputValue()).endsWith(' ещё'));
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.waitForTimeout(550);
+  // Freeze at the start for a visual review of the blur and field alignment.
+  await page.addStyleTag({content:'.typing-letters{animation-play-state:paused!important}'});
+  await page.locator('#typingTest').fill('Новые буквы появляются мягко');
+  fs.mkdirSync(path.join(__dirname,'output'),{recursive:true});
+  await page.screenshot({path:path.join(__dirname,'output/typing_blur.png')});
+  assert.deepEqual(errors,[]);
+  console.log('Typing: orders, chat, dynamic dialogs, native editing, wrapping, passwords, escaping and reduced motion passed');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

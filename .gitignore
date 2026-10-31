@@ -1,0 +1,18 @@
+# Сборка и зависимости
+dist/
+node_modules/
+
+# Запускаемые win64-сборки и старые версии (в репозиторий не входят)
+Rubezh2022_v0.16.0_win64/
+Rubezh2022_v0.17.0_win64/
+Rubezh2022_v1.0.0_win64/
+rubezh2022_src_v0.16.0/
+rubezh2022_src_v0.17.0/
+
+# Локальные артефакты
+backups/
+.sharrowkin/
+.patches/
+*.zip
+*.bundle
+**/test/output/

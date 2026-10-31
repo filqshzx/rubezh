@@ -1,0 +1,22 @@
+const assert=require('assert'),fs=require('fs'),vm=require('vm'),{run,c}=require('./harness')();
+const order='после тщательного обстрела украины, начать немедленный ввод российских войск. пользоваться неготовностью украинской армии везде, где это возможно.';
+c.order=order;
+assert(!run('TurnFlow.targets(order).some(t=>t.name==="Украинск")'));
+for(const word of ['Украинск','Украинска','Украинске','Украинском']){c.word=word;assert(run('TurnFlow.targets("Атаковать "+word).some(t=>t.name==="Украинск")'),word);}
+assert.equal(run('TurnFlow.targets("Поддержать украинскую армию и украинских граждан").length'),0);
+assert(run('TurnFlow.targets("Начать наступление на Харьков").some(t=>t.name==="Харьков")'));
+run('Strategy.restore();Strategy.ensure().operations.push({id:"bad",by:"RUS",title:order,targets:["Украинск"],regions:[],status:"done",priority:1,start:G.date});G.issues.push({operations:JSON.parse(JSON.stringify(Strategy.ensure().operations)),debrief:{completed:[order]}})');
+const before=run('JSON.stringify({date:G.date,front:G.front.c,C:G.C})');
+run('Strategy.restore()');
+assert.equal(run('Strategy.ensure().operations.find(o=>o.id==="bad").status'),'invalid');
+assert.equal(run('G.issues.at(-1).debrief.completed.length'),0);
+assert.equal(run('JSON.stringify({date:G.date,front:G.front.c,C:G.C})'),before);
+const repaired=run('JSON.stringify(G)');run('Strategy.restore()');assert.equal(run('JSON.stringify(G)'),repaired);
+run('Strategy.ensure().operations.push({id:"explicit",by:"RUS",title:"Атаковать Украинск",targets:["Украинск"],regions:[],status:"active",start:G.date,priority:1});Strategy.restore()');
+assert.equal(run('Strategy.ensure().operations.find(o=>o.id==="explicit").status'),'active');
+run('Strategy.prepare([{k:"act",t:order}],G.date)');
+assert.equal(run('Strategy.ensure().operations.filter(o=>o.targets.includes("Украинск")).length'),1);
+vm.runInContext(fs.readFileSync(__dirname+'/../src/overview.js','utf8'),c);
+const html=run('Overview.operations(Strategy.ensure().operations.filter(o=>o.id!=="explicit"),null)');
+assert(!html.includes('Украинск'));assert(!html.includes(' open'));assert(html.length<2000);
+console.log('PASS adjective versus city, explicit cases, old-save repair, immutable map/economy, idempotence, concise renderer');

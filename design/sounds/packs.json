@@ -1,0 +1,246 @@
+{
+ "hq_teletype": {
+  "title": "Штаб · Телетайп",
+  "mood": "военный штаб",
+  "desc": "Механика штабной комнаты: тумблеры, печать, телетайп, полевой зуммер.",
+  "files": {
+   "click": {
+    "sec": 0.23,
+    "peakDb": -10.5,
+    "rmsDb": -31,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "turn": {
+    "sec": 0.7,
+    "peakDb": -8.8,
+    "rmsDb": -25,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "paper": {
+    "sec": 1.7,
+    "peakDb": -9.7,
+    "rmsDb": -26,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "message": {
+    "sec": 0.69,
+    "peakDb": -12.4,
+    "rmsDb": -26,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "error": {
+    "sec": 0.26,
+    "peakDb": -22.4,
+    "rmsDb": -26,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "impact": {
+    "sec": 2.73,
+    "peakDb": -8.6,
+    "rmsDb": -21,
+    "edges": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "hq_radio": {
+  "title": "Штаб · Радиосвязь",
+  "mood": "военный штаб",
+  "desc": "Эфир полевой радиостанции: тангента, шумоподавитель, морзянка.",
+  "files": {
+   "click": {
+    "sec": 0.04,
+    "peakDb": -14.4,
+    "rmsDb": -31,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "turn": {
+    "sec": 1.3,
+    "peakDb": -20.1,
+    "rmsDb": -25,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "paper": {
+    "sec": 1.2,
+    "peakDb": -18.4,
+    "rmsDb": -26,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "message": {
+    "sec": 0.41,
+    "peakDb": -19.9,
+    "rmsDb": -26,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "error": {
+    "sec": 0.44,
+    "peakDb": -16.8,
+    "rmsDb": -26,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "impact": {
+    "sec": 1.8,
+    "peakDb": -4.6,
+    "rmsDb": -21,
+    "edges": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "min_soft": {
+  "title": "Минимализм · Тихий",
+  "mood": "минимализм",
+  "desc": "Мягкие синусовые тона и короткие колокольчики, почти без шума.",
+  "files": {
+   "click": {
+    "sec": 0.05,
+    "peakDb": -17.3,
+    "rmsDb": -31,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "turn": {
+    "sec": 1.6,
+    "peakDb": -11.7,
+    "rmsDb": -25,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "paper": {
+    "sec": 1.8,
+    "peakDb": -13,
+    "rmsDb": -26,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "message": {
+    "sec": 1.2,
+    "peakDb": -15.4,
+    "rmsDb": -26,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "error": {
+    "sec": 0.9,
+    "peakDb": -14.1,
+    "rmsDb": -26,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "impact": {
+    "sec": 2.03,
+    "peakDb": -6.4,
+    "rmsDb": -21,
+    "edges": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "min_dry": {
+  "title": "Минимализм · Сухой",
+  "mood": "минимализм",
+  "desc": "Сухое дерево и бумага: щелчки, стук, шелест, без звона.",
+  "files": {
+   "click": {
+    "sec": 0.09,
+    "peakDb": -17.7,
+    "rmsDb": -31,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "turn": {
+    "sec": 0.51,
+    "peakDb": -11.4,
+    "rmsDb": -25,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "paper": {
+    "sec": 0.83,
+    "peakDb": -8,
+    "rmsDb": -26.3,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "message": {
+    "sec": 0.45,
+    "peakDb": -13.2,
+    "rmsDb": -26,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "error": {
+    "sec": 0.3,
+    "peakDb": -15.5,
+    "rmsDb": -26,
+    "edges": [
+     0,
+     0
+    ]
+   },
+   "impact": {
+    "sec": 1.25,
+    "peakDb": -6.4,
+    "rmsDb": -21,
+    "edges": [
+     0,
+     0
+    ]
+   }
+  }
+ }
+}

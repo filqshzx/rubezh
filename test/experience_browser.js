@@ -1,0 +1,27 @@
+const assert=require('assert'),fs=require('fs'),path=require('path'),{pathToFileURL}=require('url'),{chromium}=require('playwright');
+(async()=>{
+ const browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
+ try{for(const mode of ['2d','gl']){
+  const page=await browser.newPage({viewport:{width:1500,height:1050}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route(/^https?:\/\//,r=>r.abort());
+  await page.goto(pathToFileURL(process.env.GAME_HTML||path.join(__dirname,'../dist/rubezh2022.html')).href+(mode==='2d'?'?nogl':'?gl=force'));await page.waitForFunction(()=>typeof MapV!=='undefined'&&MapV.items?.length&&!document.querySelector('#boot'));
+  await page.evaluate(()=>{
+   Game.newGame('RUS','normal');G.procs=[];G.jump='w';UI.enterGame();UI.openThread('adv');window.cues=[];const play=Sound.play.bind(Sound);Sound.play=k=>{cues.push(k);return play(k);};
+   window.AI_MOCK=async kind=>({model:'offline-experience',data:kind==='lite'?{replies:[{from:'ADV',text:'Подготовил расширение выпуска. Подтвердите приказ ниже.'}],order_suggestion:{text:'Хочу больше техники'}}:{front:[],events:[],results:[],site_projects:[{n:1,name:'Расширение выпуска техники',place:'Москва',lon:37.62,lat:55.75}]}});
+  });
+  assert.equal(await page.locator('#top [data-a="dashboard"]').count(),0);
+  await page.locator('#cIn').fill('Нам нужно больше техники');await page.locator('#cSend').click();await page.waitForSelector('[data-advisor-order]:not([disabled])');await page.locator('[data-advisor-order]').click();assert.equal(await page.evaluate(()=>G.drafts[0].t),'Хочу больше техники');
+  await page.locator('#goBtn').click();await page.waitForFunction(()=>G.turn===1&&!UI.busyOn&&document.querySelector('#tourBox.on #tSkip'));
+  assert(await page.evaluate(()=>cues.includes('turn')&&Sound.sampleBuffers.turn?.duration>1));assert.equal(await page.evaluate(()=>G.worldProjects[0].state),'construction');assert.equal(await page.evaluate(()=>G.worldProjects[0].kind),'military_factory');assert.equal(await page.evaluate(()=>Economy.ensure().policies.RUS?.industry),undefined);
+  await page.locator('#tSkip').click();await page.waitForSelector('.paper');assert.equal(await page.locator('.turn-summary').count(),0);assert(await page.locator('.paper figure img').count()>0);assert((await page.locator('.paper').innerText()).includes('Иллюстрация'));assert(!(await page.locator('.stt').isVisible()));
+  fs.mkdirSync(path.join(__dirname,'output'),{recursive:true});await page.waitForTimeout(500);await page.screenshot({path:path.join(__dirname,'output/experience_paper_'+mode+'.png')});
+  await page.locator('[data-news-place]').first().click();await page.waitForTimeout(650);assert.equal(await page.locator('#modal.on').count(),0);assert((await page.locator('#tourBox').innerText()).toLowerCase().includes('работ'));assert(await page.evaluate(()=>MapV.allMarks().some(m=>m.site)));await page.screenshot({path:path.join(__dirname,'output/experience_site_'+mode+'.png')});await page.locator('#tNext').click();
+  await page.locator('#actIn').fill('Сомкнуть клещи у Угледара');const before=await page.evaluate(()=>({front:G.front.c,drafts:G.drafts.length}));await page.locator('#previewOrder').click();assert(await page.evaluate(()=>MapV.orderPreview?.kind==='pincer'));assert.deepEqual(await page.evaluate(()=>({front:G.front.c,drafts:G.drafts.length})),before);await page.waitForTimeout(600);await page.screenshot({path:path.join(__dirname,'output/experience_plan_'+mode+'.png')});await page.locator('#planAccept').click();assert.equal(await page.evaluate(()=>G.drafts.length),1);assert(!(await page.evaluate(()=>MapV.orderPreview)));
+  await page.evaluate(()=>{G.drafts=[];Game.apply({},'h','2022-08-24',[]);UI.renderAll();UI.paper(G.issues.length-1);});assert.equal(await page.evaluate(()=>G.worldProjects[0].state),'working');assert((await page.locator('.paper').innerText()).includes('начало работу'));assert(await page.evaluate(()=>WorldProjects.production('RUS',G.date)>0));
+  await page.locator('[data-news-place]').first().click();await page.waitForTimeout(600);assert(await page.evaluate(()=>MapV.visibleMarks().some(m=>m.site&&m.state==='working')));
+  await page.evaluate(()=>{Store.auto();});const saved=await page.evaluate(()=>JSON.stringify(G.worldProjects));await page.reload();await page.waitForFunction(()=>typeof MapV!=='undefined'&&MapV.items?.length&&!document.querySelector('#boot'));await page.locator('#bCont').click();assert.equal(await page.evaluate(()=>JSON.stringify(G.worldProjects)),saved);
+  await page.evaluate(()=>{MapV.tourCur=null;MapV.z=8;MapV.dirty=true;});assert(!(await page.evaluate(()=>MapV.visibleMarks().some(m=>m.site))));
+  // Existing save loads without an invented industrial history or map changes.
+  const old=JSON.parse(fs.readFileSync(path.join(__dirname,'../../saves/rubezh_RUS_2022-05-21_original.json'),'utf8'));assert(await page.evaluate(s=>{Store.importText(JSON.stringify(s));UI.renderAll();UI.paper(G.issues.length-1);return G.front.c===s.front.c&&JSON.stringify(G.C.RUS.s)===JSON.stringify(s.C.RUS.s)&&!(G.worldProjects||[]).length;},old));
+  assert.deepEqual(errors,[]);console.log(mode+': plain advisor order -> recorded signature -> site/tour/newspaper, map navigation, preview, real completion, zoom filtering and old save passed');await page.close();
+ }}finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Рубеж 2022 — звуковые паки</title>
+<style>
+body{background:#14130f;color:#e8e2d4;font:14px/1.45 Inter,system-ui,sans-serif;margin:0;padding:28px 36px}
+h1{font:600 22px Georgia,serif;margin:0 0 4px}p.sub{color:#a59c88;margin:0 0 22px}
+table{border-collapse:collapse;width:100%;max-width:1100px}
+th,td{border-bottom:1px solid #2c2a23;padding:10px 8px;text-align:left;vertical-align:top}
+th{font-weight:600}th small{display:block;font-weight:400;color:#a59c88;font-size:12px;margin-top:3px}
+th.mood{font:600 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#c9a96a;border:0;padding-bottom:0}
+td.slot{color:#cfc6b2;width:190px}td.slot small{display:block;color:#857d6b;font-size:12px}
+button{background:#2a2820;color:#e8e2d4;border:1px solid #4a4537;border-radius:4px;padding:6px 12px;cursor:pointer;font:inherit}
+button:hover{background:#3a362b}button.on{background:#c9a96a;color:#14130f;border-color:#c9a96a}
+.all{margin-top:6px}.vol{margin:0 0 18px;color:#a59c88}
+.cur{opacity:.75}
+</style></head><body>
+<h1>Звуковые паки — на выбор</h1>
+<p class="sub">Ничего не встроено в игру. Громкость всех паков подогнана к текущим звукам игры. Сирену воздушной тревоги ни один пак не заменяет — остаётся записанная.</p>
+<div class="vol">Громкость: <input id="vol" type="range" min="0" max="100" value="60"></div>
+<table id="t"></table>
+<script>
+const slots=[['click','Клик','кнопки, вкладки'],['turn','Отправка приказов','конец хода'],['paper','Газета','выход выпуска'],['message','Сообщение','ответ в чате'],['error','Ошибка','отказ, неверное действие'],['impact','Удар','попадание на карте']];
+const packs=[['current','Сейчас в игре','','для сравнения'],
+ ['hq_teletype','Телетайп','военный штаб','Тумблеры, штамп «Утверждаю», телетайп с звонком каретки, зуммер полевого телефона.'],
+ ['hq_radio','Радиосвязь','военный штаб','Тангента, шумоподавитель, морзянка («ОК» при отправке приказа), разрыв через эфир.'],
+ ['min_soft','Тихий','минимализм','Мягкие синусы и короткие колокольчики.'],
+ ['min_dry','Сухой','минимализм','Дерево и бумага: щелчок, стук, шелест — без звона.']];
+const t=document.getElementById('t'),vol=document.getElementById('vol');let cur=null;
+const play=(p,s,btn)=>{if(cur){cur.pause();}document.querySelectorAll('button.on').forEach(b=>b.classList.remove('on'));const a=new Audio(p+'/'+s+'.ogg');a.volume=vol.value/100;cur=a;if(btn){btn.classList.add('on');a.onended=()=>btn.classList.remove('on');}return a.play().then(()=>new Promise(r=>{a.onended=()=>{btn&&btn.classList.remove('on');r();};}));};
+let h='<tr><th></th>'+packs.map(p=>`<th class="mood">${p[2]}</th>`).join('')+'</tr><tr><th></th>'+packs.map(p=>`<th class="${p[0]==='current'?'cur':''}">${p[1]}<small>${p[3]}</small><button class="all" data-all="${p[0]}">▶ весь пак</button></th>`).join('')+'</tr>';
+for(const [s,n,d] of slots)h+=`<tr><td class="slot">${n}<small>${d}</small></td>`+packs.map(p=>`<td class="${p[0]==='current'?'cur':''}"><button data-p="${p[0]}" data-s="${s}">▶</button></td>`).join('')+'</tr>';
+t.innerHTML=h;
+t.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.s)return play(b.dataset.p,b.dataset.s,b);
+ const p=b.dataset.all;for(const [s] of slots){const cell=t.querySelector(`button[data-p="${p}"][data-s="${s}"]`);await play(p,s,cell);await new Promise(r=>setTimeout(r,450));}
+});
+</script></body></html>

@@ -1,0 +1,938 @@
+﻿[
+    {
+        "file":  "001_energy.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  35.1,
+        "contrast":  47.9,
+        "kb":  34
+    },
+    {
+        "file":  "002_energy.jpg",
+        "w":  720,
+        "h":  540,
+        "ar":  1.33,
+        "bright":  115.2,
+        "contrast":  59.1,
+        "kb":  68
+    },
+    {
+        "file":  "003_energy.jpg",
+        "w":  720,
+        "h":  540,
+        "ar":  1.33,
+        "bright":  119.8,
+        "contrast":  50.7,
+        "kb":  67
+    },
+    {
+        "file":  "005_energy.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  64.2,
+        "contrast":  54.4,
+        "kb":  36
+    },
+    {
+        "file":  "006_energy.jpg",
+        "w":  720,
+        "h":  540,
+        "ar":  1.33,
+        "bright":  148,
+        "contrast":  71.3,
+        "kb":  47
+    },
+    {
+        "file":  "007_energy.jpg",
+        "w":  720,
+        "h":  540,
+        "ar":  1.33,
+        "bright":  119.2,
+        "contrast":  60.4,
+        "kb":  107
+    },
+    {
+        "file":  "008_blackout.jpg",
+        "w":  720,
+        "h":  633,
+        "ar":  1.14,
+        "bright":  20.3,
+        "contrast":  47.3,
+        "kb":  63
+    },
+    {
+        "file":  "009_blackout.jpg",
+        "w":  720,
+        "h":  472,
+        "ar":  1.53,
+        "bright":  86.3,
+        "contrast":  64.9,
+        "kb":  95
+    },
+    {
+        "file":  "010_blackout.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  27.6,
+        "contrast":  34.8,
+        "kb":  23
+    },
+    {
+        "file":  "014_fuel.jpg",
+        "w":  720,
+        "h":  534,
+        "ar":  1.35,
+        "bright":  142.8,
+        "contrast":  50.9,
+        "kb":  47
+    },
+    {
+        "file":  "015_fuel.jpg",
+        "w":  720,
+        "h":  405,
+        "ar":  1.78,
+        "bright":  51.4,
+        "contrast":  58.5,
+        "kb":  29
+    },
+    {
+        "file":  "016_fuel.jpg",
+        "w":  720,
+        "h":  405,
+        "ar":  1.78,
+        "bright":  92.5,
+        "contrast":  63.9,
+        "kb":  50
+    },
+    {
+        "file":  "017_fuel.jpg",
+        "w":  720,
+        "h":  405,
+        "ar":  1.78,
+        "bright":  57.7,
+        "contrast":  70.3,
+        "kb":  30
+    },
+    {
+        "file":  "018_fuel.jpg",
+        "w":  720,
+        "h":  482,
+        "ar":  1.49,
+        "bright":  125.8,
+        "contrast":  54.3,
+        "kb":  58
+    },
+    {
+        "file":  "019_rail.jpg",
+        "w":  720,
+        "h":  478,
+        "ar":  1.51,
+        "bright":  120.1,
+        "contrast":  79.4,
+        "kb":  67
+    },
+    {
+        "file":  "020_rail.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  176.8,
+        "contrast":  69.6,
+        "kb":  53
+    },
+    {
+        "file":  "021_rail.jpg",
+        "w":  720,
+        "h":  474,
+        "ar":  1.52,
+        "bright":  143.9,
+        "contrast":  49,
+        "kb":  49
+    },
+    {
+        "file":  "024_rail.jpg",
+        "w":  720,
+        "h":  722,
+        "ar":  1,
+        "bright":  124,
+        "contrast":  74,
+        "kb":  96
+    },
+    {
+        "file":  "025_rail.jpg",
+        "w":  700,
+        "h":  525,
+        "ar":  1.33,
+        "bright":  136.7,
+        "contrast":  77.8,
+        "kb":  47
+    },
+    {
+        "file":  "026_rail.jpg",
+        "w":  720,
+        "h":  404,
+        "ar":  1.78,
+        "bright":  112,
+        "contrast":  56.8,
+        "kb":  46
+    },
+    {
+        "file":  "027_rail.jpg",
+        "w":  720,
+        "h":  404,
+        "ar":  1.78,
+        "bright":  127.4,
+        "contrast":  50.7,
+        "kb":  35
+    },
+    {
+        "file":  "028_port.jpg",
+        "w":  720,
+        "h":  436,
+        "ar":  1.65,
+        "bright":  136.7,
+        "contrast":  58.3,
+        "kb":  56
+    },
+    {
+        "file":  "029_port.jpg",
+        "w":  720,
+        "h":  420,
+        "ar":  1.71,
+        "bright":  165.2,
+        "contrast":  46.2,
+        "kb":  35
+    },
+    {
+        "file":  "030_port.jpg",
+        "w":  720,
+        "h":  478,
+        "ar":  1.51,
+        "bright":  128.7,
+        "contrast":  64.3,
+        "kb":  68
+    },
+    {
+        "file":  "031_port.jpg",
+        "w":  720,
+        "h":  405,
+        "ar":  1.78,
+        "bright":  115.7,
+        "contrast":  71.2,
+        "kb":  44
+    },
+    {
+        "file":  "032_port.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  147.4,
+        "contrast":  47.4,
+        "kb":  65
+    },
+    {
+        "file":  "036_city.jpg",
+        "w":  720,
+        "h":  737,
+        "ar":  0.98,
+        "bright":  121.6,
+        "contrast":  51.5,
+        "kb":  118
+    },
+    {
+        "file":  "037_city.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  174.7,
+        "contrast":  41.3,
+        "kb":  63
+    },
+    {
+        "file":  "042_city.jpg",
+        "w":  720,
+        "h":  445,
+        "ar":  1.62,
+        "bright":  134.8,
+        "contrast":  59.9,
+        "kb":  80
+    },
+    {
+        "file":  "043_city.jpg",
+        "w":  720,
+        "h":  557,
+        "ar":  1.29,
+        "bright":  124.8,
+        "contrast":  47.7,
+        "kb":  68
+    },
+    {
+        "file":  "045_city.jpg",
+        "w":  720,
+        "h":  405,
+        "ar":  1.78,
+        "bright":  175.9,
+        "contrast":  65.3,
+        "kb":  55
+    },
+    {
+        "file":  "046_city.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  133.6,
+        "contrast":  63,
+        "kb":  77
+    },
+    {
+        "file":  "047_city.jpg",
+        "w":  720,
+        "h":  482,
+        "ar":  1.49,
+        "bright":  118.2,
+        "contrast":  61.9,
+        "kb":  107
+    },
+    {
+        "file":  "048_city.jpg",
+        "w":  720,
+        "h":  491,
+        "ar":  1.47,
+        "bright":  122.3,
+        "contrast":  58.7,
+        "kb":  118
+    },
+    {
+        "file":  "049_city.jpg",
+        "w":  720,
+        "h":  405,
+        "ar":  1.78,
+        "bright":  147,
+        "contrast":  72.1,
+        "kb":  48
+    },
+    {
+        "file":  "051_politics.jpg",
+        "w":  720,
+        "h":  405,
+        "ar":  1.78,
+        "bright":  89,
+        "contrast":  77,
+        "kb":  47
+    },
+    {
+        "file":  "052_politics.jpg",
+        "w":  720,
+        "h":  405,
+        "ar":  1.78,
+        "bright":  79,
+        "contrast":  80.2,
+        "kb":  61
+    },
+    {
+        "file":  "053_politics.jpg",
+        "w":  720,
+        "h":  450,
+        "ar":  1.6,
+        "bright":  70.5,
+        "contrast":  48.1,
+        "kb":  48
+    },
+    {
+        "file":  "054_politics.jpg",
+        "w":  720,
+        "h":  362,
+        "ar":  1.99,
+        "bright":  92.8,
+        "contrast":  69.3,
+        "kb":  48
+    },
+    {
+        "file":  "058_politics.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  139.1,
+        "contrast":  56.8,
+        "kb":  65
+    },
+    {
+        "file":  "062_economy.jpg",
+        "w":  720,
+        "h":  726,
+        "ar":  0.99,
+        "bright":  108.9,
+        "contrast":  74.4,
+        "kb":  100
+    },
+    {
+        "file":  "063_economy.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  104.8,
+        "contrast":  55.7,
+        "kb":  53
+    },
+    {
+        "file":  "064_economy.jpg",
+        "w":  720,
+        "h":  484,
+        "ar":  1.49,
+        "bright":  134.6,
+        "contrast":  31.7,
+        "kb":  58
+    },
+    {
+        "file":  "065_economy.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  144.4,
+        "contrast":  27.9,
+        "kb":  65
+    },
+    {
+        "file":  "066_economy.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  96.7,
+        "contrast":  76.7,
+        "kb":  63
+    },
+    {
+        "file":  "069_economy.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  186.6,
+        "contrast":  71.3,
+        "kb":  51
+    },
+    {
+        "file":  "070_army.jpg",
+        "w":  720,
+        "h":  405,
+        "ar":  1.78,
+        "bright":  124.6,
+        "contrast":  58.3,
+        "kb":  57
+    },
+    {
+        "file":  "071_army.jpg",
+        "w":  720,
+        "h":  482,
+        "ar":  1.49,
+        "bright":  145.3,
+        "contrast":  66.9,
+        "kb":  47
+    },
+    {
+        "file":  "072_army.jpg",
+        "w":  720,
+        "h":  410,
+        "ar":  1.76,
+        "bright":  110.5,
+        "contrast":  58.2,
+        "kb":  83
+    },
+    {
+        "file":  "073_army.jpg",
+        "w":  720,
+        "h":  720,
+        "ar":  1,
+        "bright":  75.3,
+        "contrast":  51.1,
+        "kb":  100
+    },
+    {
+        "file":  "074_army.jpg",
+        "w":  720,
+        "h":  540,
+        "ar":  1.33,
+        "bright":  129.1,
+        "contrast":  49.2,
+        "kb":  87
+    },
+    {
+        "file":  "075_army.jpg",
+        "w":  720,
+        "h":  540,
+        "ar":  1.33,
+        "bright":  165.6,
+        "contrast":  83.5,
+        "kb":  50
+    },
+    {
+        "file":  "078_army.jpg",
+        "w":  720,
+        "h":  540,
+        "ar":  1.33,
+        "bright":  115.9,
+        "contrast":  59.2,
+        "kb":  73
+    },
+    {
+        "file":  "079_army.jpg",
+        "w":  720,
+        "h":  540,
+        "ar":  1.33,
+        "bright":  140.6,
+        "contrast":  55.1,
+        "kb":  72
+    },
+    {
+        "file":  "081_army.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  139.3,
+        "contrast":  63,
+        "kb":  70
+    },
+    {
+        "file":  "087_ruins.jpg",
+        "w":  720,
+        "h":  538,
+        "ar":  1.34,
+        "bright":  120.5,
+        "contrast":  58.7,
+        "kb":  81
+    },
+    {
+        "file":  "088_ruins.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  119.9,
+        "contrast":  61.8,
+        "kb":  90
+    },
+    {
+        "file":  "091_aid.jpg",
+        "w":  720,
+        "h":  540,
+        "ar":  1.33,
+        "bright":  119.7,
+        "contrast":  69.4,
+        "kb":  91
+    },
+    {
+        "file":  "092_aid.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  124.1,
+        "contrast":  61.6,
+        "kb":  76
+    },
+    {
+        "file":  "093_aid.jpg",
+        "w":  720,
+        "h":  540,
+        "ar":  1.33,
+        "bright":  108.6,
+        "contrast":  46.1,
+        "kb":  62
+    },
+    {
+        "file":  "094_aid.jpg",
+        "w":  720,
+        "h":  540,
+        "ar":  1.33,
+        "bright":  92.8,
+        "contrast":  60.9,
+        "kb":  77
+    },
+    {
+        "file":  "096_aid.jpg",
+        "w":  720,
+        "h":  720,
+        "ar":  1,
+        "bright":  137,
+        "contrast":  76.7,
+        "kb":  80
+    },
+    {
+        "file":  "097_aid.jpg",
+        "w":  720,
+        "h":  687,
+        "ar":  1.05,
+        "bright":  114.3,
+        "contrast":  65.8,
+        "kb":  83
+    },
+    {
+        "file":  "098_aid.jpg",
+        "w":  720,
+        "h":  454,
+        "ar":  1.59,
+        "bright":  131.7,
+        "contrast":  87,
+        "kb":  54
+    },
+    {
+        "file":  "099_life.jpg",
+        "w":  720,
+        "h":  477,
+        "ar":  1.51,
+        "bright":  105.5,
+        "contrast":  58.7,
+        "kb":  40
+    },
+    {
+        "file":  "100_life.jpg",
+        "w":  720,
+        "h":  477,
+        "ar":  1.51,
+        "bright":  105.9,
+        "contrast":  54.9,
+        "kb":  42
+    },
+    {
+        "file":  "101_life.jpg",
+        "w":  720,
+        "h":  540,
+        "ar":  1.33,
+        "bright":  129.2,
+        "contrast":  67.6,
+        "kb":  77
+    },
+    {
+        "file":  "102_life.jpg",
+        "w":  720,
+        "h":  540,
+        "ar":  1.33,
+        "bright":  111.2,
+        "contrast":  57.3,
+        "kb":  76
+    },
+    {
+        "file":  "104_life.jpg",
+        "w":  720,
+        "h":  478,
+        "ar":  1.51,
+        "bright":  128.1,
+        "contrast":  82.9,
+        "kb":  57
+    },
+    {
+        "file":  "107_russia.jpg",
+        "w":  720,
+        "h":  515,
+        "ar":  1.4,
+        "bright":  137.3,
+        "contrast":  80.6,
+        "kb":  66
+    },
+    {
+        "file":  "108_russia.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  132.7,
+        "contrast":  55.3,
+        "kb":  53
+    },
+    {
+        "file":  "109_russia.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  135.8,
+        "contrast":  63.6,
+        "kb":  68
+    },
+    {
+        "file":  "111_russia.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  139.9,
+        "contrast":  60.5,
+        "kb":  59
+    },
+    {
+        "file":  "112_russia.jpg",
+        "w":  720,
+        "h":  720,
+        "ar":  1,
+        "bright":  129.5,
+        "contrast":  44,
+        "kb":  99
+    },
+    {
+        "file":  "203_city.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  89.9,
+        "contrast":  49,
+        "kb":  73
+    },
+    {
+        "file":  "207_city.jpg",
+        "w":  720,
+        "h":  540,
+        "ar":  1.33,
+        "bright":  80.3,
+        "contrast":  63.4,
+        "kb":  134
+    },
+    {
+        "file":  "208_city.jpg",
+        "w":  720,
+        "h":  540,
+        "ar":  1.33,
+        "bright":  82.6,
+        "contrast":  56.1,
+        "kb":  143
+    },
+    {
+        "file":  "209_energy.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  94.6,
+        "contrast":  61.3,
+        "kb":  104
+    },
+    {
+        "file":  "210_energy.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  115.5,
+        "contrast":  67.1,
+        "kb":  117
+    },
+    {
+        "file":  "212_energy.jpg",
+        "w":  720,
+        "h":  586,
+        "ar":  1.23,
+        "bright":  164.5,
+        "contrast":  64,
+        "kb":  48
+    },
+    {
+        "file":  "213_rail.jpg",
+        "w":  700,
+        "h":  469,
+        "ar":  1.49,
+        "bright":  169.2,
+        "contrast":  69.9,
+        "kb":  34
+    },
+    {
+        "file":  "215_rail.jpg",
+        "w":  720,
+        "h":  406,
+        "ar":  1.77,
+        "bright":  126.2,
+        "contrast":  75.7,
+        "kb":  54
+    },
+    {
+        "file":  "216_port.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  109.5,
+        "contrast":  28.6,
+        "kb":  39
+    },
+    {
+        "file":  "217_port.jpg",
+        "w":  720,
+        "h":  540,
+        "ar":  1.33,
+        "bright":  126.4,
+        "contrast":  76.5,
+        "kb":  57
+    },
+    {
+        "file":  "218_port.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  75.9,
+        "contrast":  37.4,
+        "kb":  37
+    },
+    {
+        "file":  "219_economy.jpg",
+        "w":  720,
+        "h":  503,
+        "ar":  1.43,
+        "bright":  218.1,
+        "contrast":  41.4,
+        "kb":  43
+    },
+    {
+        "file":  "220_economy.jpg",
+        "w":  720,
+        "h":  405,
+        "ar":  1.78,
+        "bright":  57.2,
+        "contrast":  54.6,
+        "kb":  38
+    },
+    {
+        "file":  "222_life.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  130.9,
+        "contrast":  70.4,
+        "kb":  79
+    },
+    {
+        "file":  "225_ruins.jpg",
+        "w":  720,
+        "h":  540,
+        "ar":  1.33,
+        "bright":  113.5,
+        "contrast":  64,
+        "kb":  51
+    },
+    {
+        "file":  "227_aid.jpg",
+        "w":  720,
+        "h":  487,
+        "ar":  1.48,
+        "bright":  107.4,
+        "contrast":  73.2,
+        "kb":  49
+    },
+    {
+        "file":  "228_aid.jpg",
+        "w":  720,
+        "h":  431,
+        "ar":  1.67,
+        "bright":  123.1,
+        "contrast":  59.5,
+        "kb":  71
+    },
+    {
+        "file":  "229_politics.jpg",
+        "w":  720,
+        "h":  480,
+        "ar":  1.5,
+        "bright":  80.7,
+        "contrast":  60.2,
+        "kb":  29
+    },
+    {
+        "file":  "230_politics.jpg",
+        "w":  720,
+        "h":  481,
+        "ar":  1.5,
+        "bright":  112.3,
+        "contrast":  74.4,
+        "kb":  33
+    },
+    {
+        "file":  "231_politics.jpg",
+        "w":  720,
+        "h":  444,
+        "ar":  1.62,
+        "bright":  78.6,
+        "contrast":  56.7,
+        "kb":  34
+    },
+    {
+        "file":  "232_politics.jpg",
+        "w":  720,
+        "h":  766,
+        "ar":  0.94,
+        "bright":  107.8,
+        "contrast":  44.4,
+        "kb":  93
+    },
+    {
+        "file":  "233_politics.jpg",
+        "w":  720,
+        "h":  400,
+        "ar":  1.8,
+        "bright":  165.1,
+        "contrast":  46.9,
+        "kb":  47
+    },
+    {
+        "file":  "302_city.jpg",
+        "w":  720,
+        "h":  960,
+        "ar":  0.75,
+        "bright":  130.1,
+        "contrast":  68.7,
+        "kb":  128
+    },
+    {
+        "file":  "303_energy.jpg",
+        "w":  676,
+        "h":  1024,
+        "ar":  0.66,
+        "bright":  131.8,
+        "contrast":  64.5,
+        "kb":  92
+    },
+    {
+        "file":  "304_energy.jpg",
+        "w":  720,
+        "h":  810,
+        "ar":  0.89,
+        "bright":  160.3,
+        "contrast":  57.5,
+        "kb":  70
+    },
+    {
+        "file":  "307_life.jpg",
+        "w":  720,
+        "h":  879,
+        "ar":  0.82,
+        "bright":  87.3,
+        "contrast":  56.7,
+        "kb":  125
+    },
+    {
+        "file":  "308_life.jpg",
+        "w":  720,
+        "h":  988,
+        "ar":  0.73,
+        "bright":  149.5,
+        "contrast":  58.5,
+        "kb":  140
+    },
+    {
+        "file":  "310_life.jpg",
+        "w":  720,
+        "h":  960,
+        "ar":  0.75,
+        "bright":  81.5,
+        "contrast":  58.8,
+        "kb":  117
+    },
+    {
+        "file":  "311_ruins.jpg",
+        "w":  720,
+        "h":  960,
+        "ar":  0.75,
+        "bright":  153,
+        "contrast":  60.9,
+        "kb":  82
+    },
+    {
+        "file":  "312_politics.jpg",
+        "w":  720,
+        "h":  997,
+        "ar":  0.72,
+        "bright":  74.3,
+        "contrast":  40.6,
+        "kb":  67
+    }
+]

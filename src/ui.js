@@ -1,0 +1,526 @@
+// ===== Интерфейс =====
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s);
+const fmtN=(v,f)=>{ if(v==null) return '—'; if(f==='gdp') return v>=1000?(v/1000).toFixed(2).replace(/\.?0+$/,'')+' трлн $':(+v).toFixed(v<10?1:0)+' млрд $'; if(f==='cur') return (+v).toPrecision(4).replace(/\.?0+$/,''); if(f==='st') return Math.round(v)+'/100'; return (+v).toFixed(1).replace(/\.0$/,'')+'%'; };
+const SUGG={RUS:['Объявить частичную мобилизацию','Предложить Украине переговоры','Увеличить выпуск техники','Придумать защиту техники от дронов','Наладить производство процессоров'],UKR:['Попросить у Запада ПВО и танки','Принять закон о мобилизации','Подать заявку на вступление в ЕС','Предложить России переговоры','Национализировать активы россиян']};
+const UI={
+  screen:'menu',side:'RUS',diff:'normal',chatOpen:null,paperIdx:null,busyOn:false,
+  boot(){
+    Game.init(); Sound.init();
+    document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(b) this.act(b.dataset.a,b); });
+    $('#bCont').style.display=Store.has()?'':'none';
+    $('#fileIn').onchange=e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(t=>{ try{ Store.importText(t); this.enterGame(); this.toast(null,'Сохранение загружено'); }catch(er){ this.alert('Не удалось загрузить',er.message); } }); e.target.value=''; };
+    AI.onStatus((s,m)=>{ $('#busyS').textContent=s; const th=this.chatOpen&&$('#typingModel'); if(th) th.textContent=AI.pretty(m); });
+    this.buildSetup();
+    __st(90,'Отрисовка карты'); MapV.init($('#map'));
+    if(window.NATIVE&&NATIVE.quit) $('#bQuit').style.display='';
+    setTimeout(()=>__st(100,'Готово'),30);
+    const fs=JSON.parse(KV.getItem('pax_fold')||'{}'); this.fold={left:fs.left??true,right:fs.right??true}; this.applyFold();
+    document.addEventListener('click',e=>{ const b=e.target.closest('[data-fold]'); if(!b) return; const k=b.dataset.fold; this.fold[k]=!this.fold[k]; KV.setItem('pax_fold',JSON.stringify(this.fold)); this.applyFold(); });
+    window.addEventListener('keydown',e=>{ if(e.key==='Escape'){if(this._planEnd)return this._planEnd(); if($('#modal').classList.contains('on')) this.closeModal(); else this.closeCard(); } });
+  },
+  applyFold(){ const g=$('#game'); g.classList.toggle('fl',!!this.fold.left); g.classList.toggle('fr',!!this.fold.right); document.body.classList.toggle('frt',!!this.fold.right);
+    const da=$('#dockActs'),dc=$('#dockChats'); if(da) da.classList.toggle('on',!this.fold.left); if(dc) dc.classList.toggle('on',!this.fold.right); },
+  show(id){ if(id!=='game')StrikeFX.stop();document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id)); this.screen=id; },
+  act(a,el){
+    switch(a){
+      case 'new': this.show('setup'); this.keyWarn(); break;
+      case 'menu': if(this.screen==='game') Store.auto(); $('#bCont').style.display=Store.has()?'':'none'; this.closeCard(); this.show('menu'); break;
+      case 'cont': Store.load(); this.enterGame(); break;
+      case 'import': $('#fileIn').click(); break;
+      case 'quit': try{ if(this.screen==='game') Store.auto(); }catch(_){ } if(window.NATIVE&&NATIVE.quit) NATIVE.quit(); break;
+      case 'start': if(!AI.hasKey()){ this.settings(); return; } Game.newGame(this.side,this.diff); Store.auto(); this.enterGame(true); break;
+      case 'settings': this.settings(); break;
+      case 'credits': this.credits(); break;
+      case 'paper': this.paper(G.issues.length-1); break;
+      case 'dashboard': this.dashboard(); break;
+      case 'summary': this.summary(G.issues.length-1); break;
+      case 'tour': { const iss=G.issues[G.issues.length-1]; this.tour(iss,null,true); } break;
+      case 'save': this.saves(); break;
+      case 'mclose': this.closeModal(); break;
+    }
+  },
+  keyWarn(){ $('#keywarn').innerHTML=AI.hasKey()?'ИИ подключён ('+AI.stats().pname+'): '+esc(AI.pretty(AI.chains().smart[0]||''))+' для ходов, '+esc(AI.pretty(AI.chains().lite[0]||''))+' для чатов. <a data-a="settings">Настройки</a>':'Для игры нужен ИИ: Antigravity (подписка Google через CLIProxyAPI), TokenHarbor или ключ Gemini API. <a data-a="settings">Указать ключ</a>'; },
+  buildSetup(){
+    const S=[{t:'RUS',d:'Операция началась. Удержать экономику под санкциями, добиться целей на фронте или выйти из войны — решать вам.'},{t:'UKR',d:'На страну напали со всех сторон. Удержать Киев, собрать коалицию, выстоять — или найти мир.'}];
+    $('#sides').innerHTML=S.map(s=>{const k=KEY.find(x=>x.t===s.t);return `<div class="card side ${s.t===this.side?'sel':''}" data-t="${s.t}">${this.portrait(s.t,k.img,k.L,'')}<div><h3>${esc(Game.cname[s.t])}</h3><small>${esc(k.lt)} · ${esc(k.L)}</small><p>${esc(s.d)}</p></div></div>`;}).join('');
+    $('#sides').onclick=e=>{ const c=e.target.closest('.side'); if(!c) return; this.side=c.dataset.t; document.querySelectorAll('.side').forEach(x=>x.classList.toggle('sel',x===c)); };
+    $('#diffs').onclick=e=>{ const c=e.target.closest('.df'); if(!c) return; this.diff=c.dataset.d; document.querySelectorAll('.df').forEach(x=>x.classList.toggle('sel',x===c)); };
+  },
+  portrait(tag,img,name,cls){ const src=Portraits.src(img); if(src) return `<img class="${cls||''}" src="${src}" alt="">`; const ini=(name||Game.cn(tag)).split(/[\s-]+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase(); return `<div class="mono ${cls||''}" style="background:${MapV.color?MapV.color(tag):'#333'}">${esc(ini)}</div>`; },
+  av(tag,cls){ if(tag==='ADV') return `<div class="mono av ${cls||''}" style="background:#2a2a2a">С</div>`; if(tag==='ME') tag=G.player; const c=G.C[tag]||{}; return this.portrait(tag,c.img,c.L||Game.cn(tag),'av '+(cls||'')); },
+  enterGame(fresh){
+    StrikeFX.stop();
+    this._tourEnd?.(false);this._planEnd?.();MapV.presentationMarks=[];MapV.tourCur=null;MapV.tourIds=null;$('#tourBox').classList.remove('on');this.show('game'); this.chatOpen=null; this.closeCard();
+    this.renderAll(); setTimeout(()=>{ MapV.resize(); MapV.focusOn(G.player==='UKR'?'UKR':'UKR'); },60);
+    if(fresh) setTimeout(()=>this.paper(0),900);
+  },
+  renderAll(){ this.renderTop(); this.renderComposer(); this.renderChats(); MapV.dirty=true; },
+  renderTop(){
+    const c=G.C[G.player];
+    $('#tDate').textContent=D.ru(G.date); $('#tTurn').textContent='Ход '+(G.turn+1)+' · '+(G.diff==='hard'?'сложная':'нормальная'); { const w=Front.war(); const r=w?Front.ready():100; const el=$('#tTurn'); if(w&&r<100){ el.textContent+=' · '+(r<45?'Начальный этап конфликта':'Армии развёртываются'); el.title='Готовность армии Украины: '+(r<45?'эффект внезапности — оборона очаговая, колонны идут быстро, города без гарнизона сдаются без боя':r<75?'внезапность слабеет — темп падает, возможны контрнаступления':'армии развернуты — позиционная война')+'. Растёт со временем.'; } else el.title=''; }
+    $('#tMe').innerHTML=this.av(G.player)+`<div><b>${esc(c.L)}</b> · ${esc(Game.cn(G.player))}</div>`; $('#tMe').onclick=()=>{ MapV.focusOn(G.player); this.countryCard(G.player); };
+    const td=$('.tdate'); if(td){ td.style.cursor='pointer'; td.title='Полный выпуск периода'; td.onclick=()=>this.paper(G.issues.length-1); }
+    const s=AI.stats(); $('#tAi').innerHTML=window.AI_MOCK?'<span>демо‑режим ИИ</span>':s.th?`<span>${esc(s.pname.replace(/ \(.*\)/,''))} · запросов сегодня: <b>${s.per.reduce((a,p)=>a+p.used,0)}</b></span>`:`<span class="${s.smart<5?'lo':''}">Ходы: <b>${s.smart}</b></span><span class="${s.lite<20?'lo':''}">Чаты: <b>${s.lite}</b></span>`;
+    $('#tPaperN').textContent=G.issues.length; const un=Object.values(G.threads).reduce((s,t)=>s+(t.unread||0),0); $('#tabRn').textContent=un||''; $('#tabLn').textContent=G.drafts.length||'';
+    const dc=$('#dockChatsN'); if(dc) dc.textContent=un||'';
+  },
+  renderComposer(){
+    const dr=G.drafts;
+    $('#dCount').textContent=dr.length?dr.length+' на этот ход':''; if($('#tabLn')) $('#tabLn').textContent=dr.length||''; const da=$('#dockActsN'); if(da) da.textContent=dr.length||'';
+    $('#drafts').innerHTML=dr.length?dr.map((a,i)=>`<div class="draft ${a.k==='ev'?'ev':''}"><div><i>${a.k==='ev'?'Событие в мире':'Приказ'}</i>${esc(this.orderLabel(a.t))}${this.understood(a)}</div><button data-i="${i}" title="Убрать">×</button></div>`).join(''):`<div class="empty">Напишите, что делает ваше правительство. Можно несколько решений за ход — или ничего: мир продолжит жить без вас.</div>`;
+    $('#drafts').onclick=e=>{ const b=e.target.closest('button[data-i]'); if(b){ G.drafts.splice(+b.dataset.i,1); Store.auto(); this.renderComposer(); } };
+    // «Событие в мире» удалено: события мира генерирует движок мира, игрок
+    // действует приказами и дипломатией. Черновики ev остаются только в старых сейвах.
+    const add=()=>{ const t=$('#actIn').value.trim(); if(!t) return; const a={t,k:'act'}; if(typeof Orders!=='undefined')a.plan=Orders.parse(t); G.drafts.push(a); $('#actIn').value=''; Store.auto(); this.renderComposer(); this.interpretDrafts(); };
+    $('#addAct').onclick=add; $('#actIn').onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); add(); } };
+    $('#sugg').innerHTML=(SUGG[G.player]||[]).map(s=>`<button>${esc(s)}</button>`).join(''); $('#sugg').onclick=e=>{ const b=e.target.closest('button'); if(b){ $('#actIn').value=b.textContent;$('#actIn').dispatchEvent(new Event('input')); $('#actIn').focus(); } };
+    // Таймлайн скачка в духе Pax Historia: главное событие / ИЛИ / узлы времени.
+    const jf=JUMPS.find(x=>x.k===G.jump);
+    $('#jumps').innerHTML=`<div class="cj-main"><button data-k="e" class="${G.jump==='e'?'on':''}">Следующее крупное событие</button><div class="cj-or">ИЛИ</div><div class="cj-line">${JUMPS.filter(j=>j.k!=='e').map(j=>`<button data-k="${j.k}" class="${G.jump===j.k?'on':''}"><b>${D.ruS(j.f(G.date))}</b><span>${j.n}</span></button>`).join('')}</div></div>`;
+    $('#jumps').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; G.jump=b.dataset.k; this.renderComposer(); };
+    $('#toDate').textContent='→ '+D.ru(jf.f(G.date));
+    $('#goBtn').title='Один вызов ИИ на весь выбранный период; ранняя остановка — только в режиме «Следующее крупное событие».';$('#goBtn').onclick=()=>this.go();
+  },
+  // «Понял так»: штаб показывает, как прочитал приказ, до перехода хода.
+  understood(a){ if(a.k==='ev'||typeof Orders==='undefined') return ''; const p=Orders.of(a); if(!['offensive','encircle','defend','withdraw'].includes(p.kind)) return ''; return `<small class="understood${p.notes.length?' warn':''}">${p.source==='ai'?'Штаб понял так':'Понял так'}: ${esc(p.summary)}${p.notes.length?' '+esc(p.notes.join(' ')):''}${this._interpreting?' <em>уточняется…</em>':''}</small>`; },
+  async interpretDrafts(){ if(typeof Orders==='undefined'||this._interpreting||!AI.hasKey()||window.AI_MOCK) return; this._interpreting=true; this.renderComposer(); try{ if(await Orders.interpret(G.drafts)) Store.auto(); }finally{ this._interpreting=false; if(this.screen==='game') this.renderComposer(); } },
+  async go(){
+    if(this.busyOn) return; const t=$('#actIn').value.trim(); if(t){ const a={t,k:'act'}; if(typeof Orders!=='undefined')a.plan=Orders.parse(t); G.drafts.push(a); $('#actIn').value=''; }
+    if(typeof Orders!=='undefined'&&AI.hasKey()&&!window.AI_MOCK&&G.drafts.some(a=>a.k!=='ev'&&Orders.of(a).source!=='ai'&&Orders.kind(a.t)!=='other')){ this.busy(true,'Штаб разбирает приказы…'); try{ await Orders.interpret(G.drafts); }catch(_){ } }
+    this._planEnd?.();Sound.play(G.drafts.some(a=>a.k!=='ev')?'turn':'paper'); this.chronLoading();
+    try{ const iss=await Game.runTurn(G.jump,text=>{ const f=$('#chronFoot'); if(f) f.textContent=text; }); Sound.turn(iss); this.busy(false); this.renderAll(); this.chronicle(iss);
+      (iss.msgs||[]).forEach(t=>this.toast(t,`${Game.cn(t)}: новое сообщение`,()=>this.openThread(t==='ADV'?'adv':'c_'+t)));
+      (iss.reports||[]).forEach(id=>{ const th=G.threads[id]; if(th) this.toast(th.members[0],id==='adv'?'Советник прислал обещанный доклад':`${th.title}: обещанный ответ`,()=>this.openThread(id)); });
+      (iss.confs||[]).forEach(id=>{ const th=G.threads[id]; if(th) this.toast(th.members[0],`Приглашение: ${th.title}`,()=>this.openThread(id)); });
+    }catch(e){ console.error(e); Sound.play('error'); this.chronHide(); this.busyErr(e.message,()=>this.go()); this.renderComposer(); }
+  },
+  tour(iss,done,manual){
+    let list=Experience.stops(iss||{});if(!list.length&&manual)list=MapV.allMarks().filter(m=>!m.site).slice(-4);
+    if(!list.length){ if(manual) this.toast(null,'На карте нет активных меток'); done&&done(); return; }
+    this._tourEnd?.(false);this._planEnd?.();this.closeCard();MapV.presentationMarks=list; MapV.tourIds=list.map(m=>m.id); let i=0, timer=null; const box=$('#tourBox');
+    const end=(complete=true)=>{if(this._tourEnd!==end)return;this._tourEnd=null;clearTimeout(timer); StrikeFX.stop();box.classList.remove('on'); MapV.tourCur=null; MapV.dirty=true;  document.removeEventListener('keydown',key);MapV.presentationMarks=[];MapV.tourIds=null;if(complete)done&&done(); };
+    const show=()=>{ clearTimeout(timer); if(i>=list.length) return end(); const mk=list[i]; MapV.tourCur=mk.id; MapV.flyTo(mk.lon,mk.lat,Math.max(MapV.z,26));const duration=StrikeFX.play(mk)?StrikeFX.duration():3500;
+      box.innerHTML=`<div class="d">${esc(D.ru(mk.date))}${mk.engine==='strike'?' · Схема залпа':''}${mk.tag?' · '+esc(Game.cn(mk.tag)):''}</div><h3>${esc(mk.title)}</h3><p>${esc(mk.text)}</p><div class="tprog"><i></i></div><div class="tb"><div class="dots">${list.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><div class="sp"></div><button class="btn ghost sm" id="tSkip">${done?'К газете':'Закрыть'}</button><button class="btn pri sm" id="tNext">${i<list.length-1?'Далее →':(done?'Газета →':'Готово')}</button></div>`;
+      box.classList.add('on'); const bar=box.querySelector('.tprog i'); bar.style.transition='none'; bar.style.width='0'; requestAnimationFrame(()=>{ bar.style.transition='width '+duration+'ms linear'; bar.style.width='100%'; });
+      $('#tNext').onclick=()=>{ i++; show(); }; $('#tSkip').onclick=end; timer=setTimeout(()=>{ i++; show(); },duration); };
+    const key=e=>{ if(e.key==='Escape')return end();if(e.key==='ArrowRight'||e.key===' '){ e.preventDefault(); i++; show(); } };
+    this._tourEnd=end;document.addEventListener('keydown',key); show();
+  },
+  // ---- Хронология: проигрыватель хода в духе Pax Historia ----
+  chronLoading(){
+    // Один слот панели: действия закрываются, Хронология занимает их место.
+    if(this.fold&&!this.fold.left){ this.fold.left=true; KV.setItem('pax_fold',JSON.stringify(this.fold)); this.applyFold(); }
+    const el=$('#chron'); el.classList.add('on');
+    el.innerHTML=`<div class="ch-head"><b>Хронология</b><span>с ${esc(D.ru(G.date))}</span></div><div class="ch-body"><div class="sk"><i></i><i></i><i></i></div><div class="sk"><i></i><i></i><i></i><i></i></div><div class="sk"><i></i><i></i><i></i></div></div><div class="ch-foot" id="chronFoot">Симуляция событий…</div>`;
+  },
+  chronHide(){
+    $('#chron').classList.remove('on');
+    this._chronKey&&document.removeEventListener('keydown',this._chronKey); this._chronKey=null;
+    if(MapV){ MapV.chronMode=false; MapV.showFormations=this._formShow!==undefined?this._formShow:MapV.showFormations; MapV.dirty=true; }
+    const A=G&&G.front&&G.front._anim; if(A) A.active=false;
+    if(this._marksBackup){ G.marks=this._marksBackup; this._marksBackup=null; }
+    if(this._wpBackup){ G.worldProjects=this._wpBackup; this._wpBackup=null; }
+    if(this._presBackup){ MapV.presentationMarks=this._presBackup; this._presBackup=null; }
+    MapV.dirty=true;
+  },
+  mapChangesFor(ev,iss){
+    const p=Experience.place(ev,iss); if(!p) return 0;
+    const nm=Front.norm(p.name||p.place||p.n||''); if(!nm) return 0;
+    let n=0;
+    for(const f of (iss.front||[])) if(['captured','encircled'].includes(f.state)&&Front.norm(f.n)===nm) n++;
+    for(const s of (iss.strikes||[])) if(s.success&&Front.norm(s.place||'')===nm) n++;
+    for(const s of (iss.siteEvents||[])) if(Front.norm(s.place||'')===nm) n++;
+    return n;
+  },
+  chronicle(iss){
+    if(!iss) return; this.paperIdx=G.issues.indexOf(iss);
+    const news=Experience.news(iss).slice().sort((a,b)=>a.date<b.date?-1:1);
+    const items=[];
+    for(const e of news){
+     const ch=this.mapChangesFor(e,iss);
+     // Пустышки без изменений карты (тело короче пары фраз) и стабы движка
+     // остаются в полном выпуске, но не в плеере. Карточки с изменениями
+     // карты (захваты) попадают в плеер всегда — их тело и есть карта.
+     if(e.stub) continue;
+     if(!ch&&String(e.text||'').length<150) continue;
+     items.push({date:e.date,ev:e,ch});
+    }
+    items.sort((x,y)=>x.date<y.date?-1:1);
+    if(!items.length)items.push({date:iss.to,empty:true,ch:0});
+    this._chron={iss,items,i:0};
+    // Прогрессивная перекраска: кадры фронта от движка, карта показывается
+    // на дату каждой карточки. Автоанимацию гасим — порядком управляет плеер.
+    this._chron.anim=(G.front&&G.front._anim&&G.front._anim.frames&&G.front._anim.frames.length>1)?G.front._anim:null;
+    if(this._chron.anim) this._chron.anim.active=false;
+    // Пуленепробиваемое сокрытие сервисных меток: убираем их из данных, а не
+    // только из отрисовки — ни один слой не сможет их нарисовать.
+    this._marksBackup=G.marks||[]; G.marks=[];
+    this._wpBackup=typeof WorldProjects!=='undefined'?G.worldProjects||[]:null;
+    if(this._wpBackup) G.worldProjects=[];
+    this._formShow=MapV.showFormations; MapV.showFormations=false;
+    this._presBackup=MapV.presentationMarks; MapV.presentationMarks=[];
+    MapV.chronMode=true;
+    const el=$('#chron'); el.classList.add('on');
+    el.innerHTML=`<div class="ch-head"><b>Хронология</b><span>${esc(D.ru(iss.from))} — ${esc(D.ru(iss.to))}</span><span style="flex:1"></span><button class="btn ghost sm" id="chClose">×</button></div><div class="ch-body" id="chronBody"></div><div class="ch-nav" id="chronNav"></div>`;
+    $('#chClose').onclick=()=>this.chronHide();
+    this.chronReveal(0);
+    this._chronKey&&document.removeEventListener('keydown',this._chronKey);
+    this._chronKey=e=>{ if(!$('#chron').classList.contains('on')) return;
+      if(e.key==='ArrowRight'||e.key===' '){ e.preventDefault(); this._chron.i<this._chron.items.length-1?this.chronReveal(this._chron.i+1):this.chronEnd(); }
+      else if(e.key==='Escape'){ this.chronHide(); } };
+    document.addEventListener('keydown',this._chronKey);
+  },
+  chronCardHtml(it,iss,idx){
+    if(it.empty) return `<article class="ev"><div class="d">${esc(D.ru(iss.to))}</div><h4>Подтверждённых новостей пока нет</h4><p>Период отыгран, значимых событий не зафиксировано.</p></article>`;
+    const mine=(it.ev.tags||[]).includes(G.player)||it.ev.siteVerified||it.ev.developmentVerified;
+    const ch=it.ch;
+    return `${ch?`<div class="ch-badge">🗺 ${ch} ${ch===1?'изменение карты':ch<5?'изменения карты':'изменений карты'}</div>`:''}`+
+      Experience.article(it.ev,iss,iss.events.indexOf(it.ev),new Set(),{noPhoto:true,inline:true})+
+      (mine?'':`<button class="btn ghost sm intervene" data-intervene="${iss.events.indexOf(it.ev)}">Вмешаться</button>`);
+  },
+  // Лента растёт вниз: «Следующее событие» дописывает карточку, а не меняет её.
+  chronReveal(i){
+    const C=this._chron;if(!C)return;C.i=Math.max(0,Math.min(C.items.length-1,i));
+    const iss=C.iss,last=C.i===C.items.length-1;
+    const body=$('#chronBody'); if(!body)return;
+    let html='';
+    for(let k=0;k<=C.i;k++){
+     const it=C.items[k];
+     html+=`<div class="ch-item">${this.chronCardHtml(it,iss,k)}</div>`;
+     if(k===C.i&&last&&this.playerInvolved(iss)) html+=`<div class="ch-note">Твоя страна участвовала в изменениях карты этого периода.</div>`;
+    }
+    body.innerHTML=html;
+    body.scrollTop=body.scrollHeight;
+    $('#chronNav').innerHTML=`<div class="ch-prog">${C.items.length>1?(C.i+1)+' / '+C.items.length:'&nbsp;'}</div><div class="ch-navrow">
+     <button class="btn ghost sm" id="chPaper">Весь выпуск</button>
+     <button class="btn pri sm" id="chNext">${last?'Продолжить '+D.ruS(iss.to)+' ▸':'Следующее событие →'}</button></div>`;
+    $('#chNext').onclick=()=>{ last?this.chronEnd():this.chronReveal(C.i+1); };
+    $('#chPaper').onclick=()=>{ this.chronHide(); this.paper(G.issues.indexOf(iss)); };
+    document.querySelectorAll('#chronBody [data-intervene]').forEach(b=>b.onclick=()=>{
+     const ev=iss.events[+b.dataset.intervene]; if(!ev) return;
+     this.chronHide(); if(this.fold.left){ this.fold.left=false; KV.setItem('pax_fold',JSON.stringify(this.fold)); this.applyFold(); }
+     const inp=$('#actIn'); inp.value=`Реакция на «${ev.title}»: `; inp.focus(); this.toast(null,'Опишите реакцию и добавьте в приказы');
+    });
+    // Камера летит к месту новейшей карточки; подпись остаётся на карте; фронт — на её дату.
+    const it=C.items[C.i];
+    const place=it.ev?Experience.place(it.ev,iss):null;
+    if(place){
+     // Форс зума: событие должно быть различимо, а не теряться в общем плане.
+     MapV.flyTo(place.lon,place.lat,Math.max(MapV.z,54));
+     if(!iss.labels)iss.labels=[];
+     const key=iss.n+':'+it.ev.title;
+     if(!iss.labels.some(l=>l.key===key)){ iss.labels.push({key,lon:place.lon,lat:place.lat,title:it.ev.title,issue:iss.n,born:performance.now()}); }
+     else{ const l=iss.labels.find(l=>l.key===key); l.born=performance.now(); }
+     const nm=Front.norm(place.name||place.place||place.n||'');
+     if(iss.strikes&&iss.strikes.some(s=>s.success&&Front.norm(s.place||'')===nm)&&/удар|ракет|обстрел|бомбардир/i.test((it.ev.title||'')+(it.ev.text||'')))
+      StrikeFX.play({lon:place.lon,lat:place.lat,engine:'strike',icon:'war'});
+    }
+    // Кадр фронта: карточке с изменениями карты — состояние ПОСЛЕ её изменений
+    // (первый кадр с датой ≥ даты события, территория перекрашивается в момент
+    // карточки); карточке без изменений — состояние на её дату.
+    const A=C.anim;
+    if(A&&A.frames&&A.frames.length){
+     const fr=A.frames; let fi=fr.length-1;
+     if(it.ch>0){ const f0=fr.findIndex(f=>f.date&&f.date>=it.date); fi=f0>=0?f0:fr.length-1; }
+     else { fi=0; for(let k=0;k<fr.length;k++){ const fd=fr[k].date; if(fd&&fd<=it.date) fi=k; } }
+     A.active=true; A.idx=fi; A.t=0;
+    }
+    MapV.dirty=true;
+    // Плавное появление подписи: короткий цикл перерисовки.
+    const t0=performance.now(); const tick=()=>{ MapV.dirty=true; if(performance.now()-t0<850) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  },
+  chronEnd(){ this.chronHide(); this.renderAll(); },
+  playerInvolved(iss){
+    return (iss.terr||[]).some(t=>t.from===G.player||t.to===G.player)||(iss.front||[]).some(f=>f.by===G.player&&(f.state==='captured'||f.state==='encircled'));
+  },
+  markPop(mk){this._tourEnd?.(false);this._planEnd?.();StrikeFX.play(mk); const box=$('#tourBox'); MapV.tourCur=mk.id; MapV.dirty=true;
+    box.innerHTML=`<div class="d">${esc(D.ru(mk.date))}${mk.engine==='strike'?' · Схема залпа':''}${mk.tag?' · '+esc(Game.cn(mk.tag)):''}</div><h3>${esc(mk.title)}</h3><p>${esc(mk.text)}</p><div class="tb"><div class="sp"></div>${mk.formation?(mk.tag===Formations.owner(G.player)?'<button class="btn ghost sm" id="tOrder">Отдать приказ</button>':''):`<button class="btn ghost sm" id="tPaper">Выпуск №${mk.issue}</button>`}<button class="btn pri sm" id="tNext">Закрыть</button></div>`;
+    box.classList.add('on'); $('#tNext').onclick=()=>{ StrikeFX.stop();box.classList.remove('on'); MapV.tourCur=null; MapV.dirty=true; }; if($('#tOrder'))$('#tOrder').onclick=()=>{ box.classList.remove('on'); MapV.tourCur=null; MapV.dirty=true; const f=Formations.all().find(x=>'form_'+x.id===mk.id); const inp=$('#actIn'); if(inp&&f){ inp.value='Силами: '+f.name+' — '; inp.focus(); } }; if($('#tPaper'))$('#tPaper').onclick=()=>{ StrikeFX.stop();box.classList.remove('on'); MapV.tourCur=null; this.paper(Math.max(0,G.issues.findIndex(x=>x.n===mk.issue))); }; },
+  busy(on,t){ this.busyOn=on; $('#busy').classList.toggle('on',on); if(t) $('#busyT').textContent=t; $('#busyS').textContent=''; $('#busyErr').innerHTML=''; document.querySelector('#busy .bbar').style.display=on?'':'none'; },
+  busyErr(msg,retry){ $('#busyT').textContent='Не получилось рассчитать ход'; document.querySelector('#busy .bbar').style.display='none'; $('#busyS').textContent=''; $('#busyErr').innerHTML=esc(msg)+'<div><button class="btn pri sm" id="bRetry">Повторить</button><button class="btn ghost sm" id="bSet">Настройки ИИ</button><button class="btn ghost sm" id="bClose">Закрыть</button></div>'; $('#bRetry').onclick=()=>{ this.busyOn=false; retry(); }; $('#bClose').onclick=()=>this.busy(false); $('#bSet').onclick=()=>{ this.busy(false); this.settings(); }; },
+  // ---- чаты ----
+  renderChats(){
+    const pane=$('#chatPane');
+    if(this.chatOpen&&G.threads[this.chatOpen]) return this.renderThread();
+    const th=Object.values(G.threads).sort((a,b)=>(a.id==='adv'?-1:b.id==='adv'?1:b.upd-a.upd));
+    pane.innerHTML=`<div class="chead"><b>Дипломатия<small>Переписка с лидерами мира</small></b><button class="btn ghost sm" id="newChat">+ Чат</button><button class="fold" data-fold="right" title="Свернуть" style="transform:scaleX(-1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="clist">${th.map(t=>{const last=t.msgs[t.msgs.length-1]; const ic=t.members.length>1?`<div class="stack">${t.members.slice(0,3).map(m=>this.av(m)).join('')}</div>`:this.av(t.members[0]); return `<div class="ci" data-id="${t.id}">${ic}<div class="tx"><b>${esc(t.title)}</b><span>${last?esc((last.from==='ME'?'Вы: ':'')+last.text):'Нет сообщений'}</span></div>${t.unread?`<div class="badge">${t.unread}</div>`:''}</div>`;}).join('')}<div class="empty" style="margin:10px 4px">Нажмите на страну на карте и выберите «Написать», или создайте групповой чат.</div></div>`;
+    pane.querySelector('.clist').onclick=e=>{ const c=e.target.closest('.ci'); if(c) this.openThread(c.dataset.id); };
+    $('#newChat').onclick=()=>this.newChat();
+  },
+  openThread(id){ if(this.fold&&this.fold.right){ this.fold.right=false; KV.setItem('pax_fold',JSON.stringify(this.fold)); this.applyFold(); } this.chatOpen=id; if(G.threads[id]) G.threads[id].unread=0; this.renderThread(); },
+  advisorOrderCard(m,index){
+    const state=Game.advisorOrderState(m);if(!state)return '';
+    const label={pending:'Отдать приказ',queued:'В очереди на следующий ход',submitted:'Передан на исполнение',expired:'Предложение устарело'}[state];
+    return `<section class="advisor-order"><small>Предлагаемое распоряжение</small><p>${esc(m.orderSuggestion.text)}</p><button class="btn pri sm" data-advisor-order="${index}" ${state!=='pending'||this.busyOn||this.pend?.adv?'disabled':''}>${label}</button><small>${state==='pending'?'Начнёт исполняться после перехода хода.':state==='queued'?'Можно убрать из списка приказов до перехода хода.':state==='expired'?'Попросите советника уточнить приказ с учётом новой обстановки.':'Результат смотрите в итогах соответствующего хода.'}</small></section>`;
+  },
+  renderThread(){
+    const th=G.threads[this.chatOpen], pane=$('#chatPane'); this.cdraft=this.cdraft||{}; this.pend=this.pend||{}; const typing=!!this.pend[th.id];
+    const old=$('#cIn'); const hadFocus=old&&document.activeElement===old; const selS=old?old.selectionStart:null;
+    const sub=th.id==='adv'?'Ваш главный советник':th.members.map(m=>{const c=G.C[m]||{};return c.L?c.L:Game.cn(m);}).join(', ');
+    pane.innerHTML=`<div class="chead"><button class="btn ghost sm icon" id="cBack"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>${th.members.length>1?'':this.av(th.members[0])}<b>${esc(th.title)}<small>${esc(sub)}</small></b><button class="fold" data-fold="right" title="Свернуть" style="transform:scaleX(-1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+    <div class="msgs" id="msgs">${th.msgs.map((m,index)=>{ if(m.from==='SYS') return `<div class="m sys"><div class="bub">${esc(m.text)}</div></div>`; const me=m.from==='ME'; const nm=me?'':(m.from==='ADV'?'Советник':(Game.leader(m.from)||Game.cn(m.from))+(th.members.length>1?' · '+Game.cn(m.from):'')); return `<div class="m ${me?'me':''}">${me?'':this.av(m.from)}<div class="bub">${me?'':`<small>${esc(nm)} · ${esc(D.ruS(m.date))}</small>`}${esc(m.text)}${th.id==='adv'?this.advisorOrderCard(m,index):''}</div></div>`; }).join('')}${typing?`<div class="m">${this.av(typeof this.pend[th.id]==='string'?this.pend[th.id]:th.members[0])}<div class="bub typing"><span></span><span></span><span></span> <small id="typingModel" style="display:inline;margin-left:6px"></small></div></div>`:''}</div>
+    ${th.id!=='adv'&&th.members.length>1&&!typing?`<div class="floor"><span>${th.next?`<b>${esc(Game.leader(th.next)||Game.cn(th.next))}</b> просит слово`:'Передать слово:'}</span>${th.members.map(t=>`<button class="fl ${th.next===t?'on':''}" data-give="${t}" title="Дать слово: ${esc(Game.leader(t)||Game.cn(t))}">${this.av(t)}<i>${esc((Game.leader(t)||Game.cn(t)).split(' ').slice(-1)[0])}</i></button>`).join('')}</div>`:''}
+    <div class="cin"><textarea id="cIn" rows="2" placeholder="${typing?'Можно писать — отправить получится после ответа…':(th.id==='adv'?'Спросите советника…':'Сообщение…')}"></textarea><button class="btn pri" id="cSend" ${typing?'disabled':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></div>`;
+    const ms=$('#msgs'); ms.scrollTop=ms.scrollHeight;
+    const inp=$('#cIn'); inp.value=this.cdraft[th.id]||''; inp.oninput=()=>{ this.cdraft[th.id]=inp.value; };
+    $('#cBack').onclick=()=>{ this.chatOpen=null; this.renderChats(); };
+    const send=async(give)=>{ const id=this.chatOpen; if(this.pend[id]) return; const t=give?null:$('#cIn').value.trim(); if(!t&&!give) return;
+      if(t) this.cdraft[id]=''; this.pend[id]=give||1;
+      try{ const p=Game.chat(id,t,give); this.renderThread(); await p; Sound.play('message'); }catch(e){ console.error(e); Sound.play('error'); Game.post(id,'SYS','Ошибка ИИ: '+e.message); }
+      delete this.pend[id];
+      this.renderTop();
+      if(this.chatOpen===id) this.renderThread();
+      else { const th2=G.threads[id]; if(th2){ th2.unread=(th2.unread||0)+1; this.renderTop(); if(!this.chatOpen) this.renderChats(); this.toast(th2.members[0],'Ответ в чате: '+th2.title,()=>this.openThread(id)); } } };
+    pane.querySelectorAll('[data-advisor-order]').forEach(b=>b.onclick=()=>{if(this.busyOn||this.pend.adv||!Game.acceptAdvisorOrder(Number(b.dataset.advisorOrder)))return;this.renderComposer();this.renderTop();this.renderThread();this.toast(null,'Приказ добавлен на следующий ход');});
+    pane.querySelectorAll('[data-give]').forEach(b=>b.onclick=()=>send(b.dataset.give));
+    $('#cSend').onclick=()=>send(); inp.onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } };
+    if(hadFocus||!typing){ inp.focus(); const n=selS!=null&&hadFocus?Math.min(selS,inp.value.length):inp.value.length; inp.setSelectionRange(n,n); }
+  },
+  newChat(){
+    const tags=[...new Set([...Object.keys(G.C),...Object.keys(Game.cname)])].filter(t=>t!==G.player&&Game.regions.some(r=>Game.owner(r.id)===t)).sort((a,b)=>((G.C[b]&&G.C[b].key?1:0)-(G.C[a]&&G.C[a].key?1:0))||Game.cn(a).localeCompare(Game.cn(b),'ru'));
+    const sel=new Set();
+    this.modal(`<div class="chip"><i></i>Новый чат</div><h2>С кем переписка?</h2><p class="l">Выберите одну страну для личного чата или несколько — для саммита.</p><div class="fld"><input id="pkF" placeholder="Поиск страны…"></div><div class="fld" id="gName" style="display:none"><label>Название группы</label><input id="pkN" placeholder="Например: Переговоры в Стамбуле"></div><div class="picker" id="pk">${tags.map(t=>`<button data-t="${t}">${this.av(t)}<span>${esc(Game.cn(t))}</span></button>`).join('')}</div><div class="mf"><button class="btn ghost" data-a="mclose">Отмена</button><button class="btn pri" id="pkGo" disabled>Открыть чат</button></div>`);
+    $('#pk').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const t=b.dataset.t; sel.has(t)?sel.delete(t):sel.add(t); b.classList.toggle('on',sel.has(t)); $('#pkGo').disabled=!sel.size; $('#gName').style.display=sel.size>1?'':'none'; };
+    $('#pkF').oninput=e=>{ const q=e.target.value.toLowerCase(); $('#pk').querySelectorAll('button').forEach(b=>b.style.display=Game.cn(b.dataset.t).toLowerCase().includes(q)?'':'none'); };
+    $('#pkGo').onclick=()=>{ const m=[...sel]; let id; if(m.length===1){ Game.C(m[0]); id=Game.threadFor(m[0]).id; } else { m.forEach(t=>Game.C(t)); id='g_'+Date.now().toString(36); Game.addThread(id,m,$('#pkN').value.trim()||m.map(t=>Game.cn(t)).join(', ')); } this.closeModal(); this.openThread(id); };
+  },
+  // ---- карточка страны ----
+  countryCard(tag,reg){
+    const c=G.C[tag]||{name:Game.cn(tag)}; const me=tag===G.player;
+    const en=Game.enemies(tag), pacts=G.pacts.filter(p=>p.parties.includes(tag)).slice(-4);
+    const rel=me?'':(Game.atWar(tag,G.player)?'<span class="tag war">В войне с вами</span>':'')+(G.pacts.some(p=>p.parties.includes(tag)&&p.parties.includes(G.player))?'<span class="tag ally">Есть договорённости</span>':'');
+    const nreg=Game.regionsOf(tag).length;
+    let rg=''; if(reg&&!reg.whole){ const o=Game.owner(reg.id); rg=`<div class="cc-r">Регион: <b>${esc(reg.n)}</b>${o!==reg.c?' · исторически: '+esc(Game.cn(reg.c)):''}${G.contest[reg.id]?' · <span style="color:#f0a59e">идут бои ('+esc(Game.cn(G.contest[reg.id]))+' наступает)</span>':''}</div>`; }
+    else if(reg&&G.contest[reg.id]) rg=`<div class="cc-r"><span style="color:#f0a59e">Идут бои: наступает ${esc(Game.cn(G.contest[reg.id]))}</span></div>`;
+    $('#card').innerHTML=`<div class="cc-h">${this.portrait(tag,c.img,c.L||c.name,'')}<div><h3>${esc(c.name||Game.cn(tag))}</h3><p>${c.L?esc(c.lt+' · '+c.L):'Глава государства'}</p></div><button class="x" id="ccX"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>${rg}
+      <div class="tags">${me?'<span class="tag">Ваша страна</span>':''}${rel}${en.length?`<span class="tag war">Война: ${esc(en.map(x=>Game.cn(x)).join(', '))}</span>`:''}${c.gov?`<span class="tag">${esc(c.gov)}</span>`:''}${nreg>1?`<span class="tag">${nreg} регионов</span>`:''}</div>
+      ${c.lore?`<div class="cc-l">${c.key?'<span style="color:var(--mut2);font-size:11px;letter-spacing:.08em;text-transform:uppercase">Исходная обстановка</span><br>':''}${esc(c.lore)}</div>`:'<div class="cc-l" style="color:var(--mut2)">Подробности об этой стране ИИ берёт из своих знаний о мире на 2022 год.</div>'}
+      ${(()=>{const e=Game.nextElec(tag)[0];return e?`<div class="cc-r">Ближайшие выборы: <b>${esc(D.ru(e.date))}</b> — ${esc(e.type.replace(/ \(.*\)/,''))}</div>`:'';})()}${pacts.length?`<div class="cc-r">Договоры: ${pacts.map(p=>esc(p.text)).join(' · ')}</div>`:''}
+      ${(()=>{if(!c.key&&!G.military?.sides?.[tag])return '';const p=Military.profile(tag);if(!me){const w=v=>v<42?'ниже прежнего уровня':v<48?'немного ниже прежнего':v<53?'без заметных изменений':v<60?'заметно выросло':'существенно выросло';return `<div class="cc-r"><b>Армия · оценка разведки</b><br>${Object.entries(p.values).map(([k,v])=>esc(Military.labels[k])+': '+w(v)).join('<br>')}<div class="mini">Косвенная оценка по открытым источникам и донесениям. Достоверность: средняя.</div></div>`;}return `<div class="cc-r"><b>Развитие армии</b><br>${Object.entries(p.values).map(([k,v])=>esc(Military.labels[k])+': <b>'+v.toFixed(1)+'/100</b>').join('<br>')}<div class="mini">Исходный уровень — 50. Показатели растут по мере испытаний, обучения и внедрения.</div>${p.programs.length?'<br><b>Действующие программы</b><br>'+p.programs.map(x=>esc(Military.labels[x.kind])+' · с '+esc(D.ru(x.start))).join('<br>'):''}</div>`;})()}
+      <div class="cc-b">${me?'<button class="btn ghost sm" id="ccAdv">Спросить советника</button>':'<button class="btn pri sm" id="ccMsg">Написать</button><button class="btn ghost sm" id="ccAct">В приказы</button>'}</div>`;
+    $('#card').classList.add('on');
+    $('#ccX').onclick=()=>this.closeCard();
+    if(me) $('#ccAdv').onclick=()=>{ this.openThread('adv'); };
+    else { $('#ccMsg').onclick=()=>{ Game.C(tag); this.openThread(Game.threadFor(tag).id); this.closeCard(); }; $('#ccAct').onclick=()=>{ const i=$('#actIn'); i.value=(i.value?i.value+' ':'')+Game.cn(tag)+': '; i.focus(); }; }
+  },
+  closeCard(){ $('#card').classList.remove('on'); if(MapV.sel){ MapV.sel=null; MapV.dirty=true; } },
+  tip(h,x,y){ const t=$('#tip'); if(!h){ t.style.opacity=0; return; } const rect=MapV.cv.getBoundingClientRect(),ctl=Front.has(h.r.id)?MapV.controlAt(x-rect.left,y-rect.top):null;const o=ctl?ctl.tag:Game.owner(h.r.id); t.innerHTML=`<b>${esc(Game.cn(o))}</b>${h.r.whole?'':`<small>${esc(h.r.n)}</small>`}${Front.has(h.r.id)&&Front.shares(h.r.id).length>1?'<small>'+Front.shares(h.r.id).filter(x=>x.p>=0.01).map(x=>esc(Game.cn(x.tag))+' '+Math.round(x.p*100)+'%').join(' · ')+'</small>':''}${(ctl?ctl.gray:G.contest[h.r.id])?'<small style="color:#f0a59e">полоса боёв</small>':''}`; t.style.opacity=1; t.style.left=(x+14)+'px'; t.style.top=(y+14)+'px'; },
+  // ---- управление и итоги ----
+  orderLabel(s){return String(s||'').replace(/\s*\[(?:разведка|операция):[^\]]+\]/gi,'');},
+  queueOrder(text,projectCommand){if(!G.drafts.some(a=>a.t===text))G.drafts.push({k:'act',t:text,...(projectCommand?{projectCommand}:{})});Store.auto();this.renderComposer();this.toast(null,'Распоряжение добавлено на следующий ход');},
+  summary(i){
+    const issue=G.issues[i];if(!issue)return;
+    this.modal(Overview.summary(issue),true);
+    $('#summaryPaper').onclick=()=>this.paper(i);$('#summaryMap').onclick=()=>{this.closeModal();this.tour(issue,null,true);};
+    document.querySelectorAll('[data-question-tab]').forEach(b=>b.onclick=()=>this.dashboard(b.dataset.questionTab));
+  },
+  dashboard(tab='operations'){
+    Strategy.restore();const s=Strategy.ensure(),ops=s.operations.filter(o=>o.by===G.player),programs=Strategy.programs(G.player),last=G.issues.at(-1),status={active:'Действует',paused:'Приостановлена',cancelled:'Отменена',done:'Завершена'},n=v=>Number(v||0).toLocaleString('ru-RU',{maximumFractionDigits:3});
+    let body='';
+    if(tab==='operations')body=Overview.operations(ops,last);
+    if(tab==='programs')body=Overview.programs(programs)+(typeof WorldSim==='undefined'?'':WorldSim.panel());
+    if(tab==='resources')body=Overview.resources(s);
+    this.modal(`<div class="strategy-dashboard"><div class="chip">Управление государством</div><h2>${esc(Game.cn(G.player))} · ${esc(D.ru(G.date))}</h2><nav class="strategy-tabs">${[['operations','Операции'],['programs','Программы и расходы'],['resources','Боезапас и повреждения']].map(([k,l])=>`<button class="btn ${tab===k?'pri':'ghost'} sm" data-strategy-tab="${k}">${l}</button>`).join('')}</nav>${body}<div class="mf"><button class="btn pri" data-a="mclose">Закрыть</button></div></div>`,true);
+    document.querySelectorAll('[data-strategy-tab]').forEach(b=>b.onclick=()=>this.dashboard(b.dataset.strategyTab));
+    document.querySelectorAll('[data-world-project]').forEach(b=>b.onclick=()=>{const p=WorldSim.ensure().projects.find(p=>p.id===b.dataset.worldProject&&p.owner===G.player);if(!p)return;this.queueOrder(b.dataset.worldCommand+' программу «'+p.title+'»',{id:p.id,command:b.dataset.worldCommand});b.disabled=true;b.textContent='Распоряжение добавлено';});
+    document.querySelectorAll('[data-op-id]').forEach(b=>b.onclick=()=>{const op=s.operations.find(o=>o.id===b.dataset.opId);this.queueOrder(`${b.dataset.opCmd} операцию «${op.title}» [операция:${op.id}]`);b.disabled=true;b.textContent='Распоряжение добавлено';});
+    document.querySelectorAll('[data-program-kind]').forEach(b=>b.onclick=()=>{const kind=b.dataset.programKind,type=b.dataset.programType,p=type==='economic'?Economy.ensure().policies[G.player]?.[kind]:Military.profile(G.player).programs.find(p=>p.kind===kind);if(!p)return;this.queueOrder('Приостановить '+(p.text||p.title));b.disabled=true;b.textContent='Распоряжение добавлено';});
+  },
+  // ---- лента периода (вместо газетных колонок) ----
+  resultCard(r,a,is){
+    const okc=s=>/ошиб/i.test(s)?['fail','Ошибка']:/усп/i.test(s)?['ok','Успех']:/част/i.test(s)?['part','Частично']:['fail','Провал'];
+    const [c,l]=r.ok==='частично'&&['development','civilian','assignment'].includes(r.kind)?['part','В работе']:okc(r.ok);
+    const text=String(r.text||'');
+    return `<article class="ev mine"><div class="d">${esc(D.ru(is.to))} · Ваше решение</div><h4>${esc(this.orderLabel(a)||('Поручение '+(r.n||'')))}</h4><p><span class="mark ${c}">${l}.</span> ${esc(Experience.excerpt(text,220))}</p>${text.length>220?`<details class="result-details"><summary>Полный результат</summary><p>${esc(text)}</p></details>`:''}</article>`;
+  },
+  paper(i){
+    if(i<0) return; this.paperIdx=i; const is={...G.issues[i]}; const me=G.player;
+    // Лента в духе Pax Historia: вертикальная хронология карточек по датам.
+    // Итоги приказов — обычные карточки с пометкой «Ваше решение», не секция.
+    is.frontStates=(is.frontStates||[]).filter(s=>s.tracked!==false&&['encircled','assault'].includes(s.status)||(is.front||[]).some(f=>f.n===s.name&&f.by===s.by)).slice(0,8);
+    const news=Experience.news(is).slice().sort((a,b)=>a.date<b.date?-1:1);
+    const lead=news[0]||{title:is.head||'Итоги периода',text:'Подтверждённых новостей пока нет.',date:is.to,tags:[]};
+    const featurePhoto=Experience.photo(lead,is);
+    const usedPhotos=new Set(featurePhoto?[featurePhoto.key]:[]);
+    // Закреплённая карточка — главное событие периода.
+    const ptags=(lead.tags||[]).map(t=>Game.cn(t)).filter(Boolean).join(' · ');
+    const ploc=Experience.place(lead,is);
+    const pphoto=featurePhoto?`<figure><img src="${featurePhoto.data}"${featurePhoto.focus?` style="object-position:${featurePhoto.focus}"`:""} alt="${esc(featurePhoto.title)}" loading="lazy"><figcaption>Иллюстрация · уменьшено, ч/б · ${esc(featurePhoto.author)} · <a href="${featurePhoto.source}" target="_blank" rel="noopener">${esc(featurePhoto.license)}</a></figcaption></figure>`:(!Object.hasOwn(lead,'illustration')&&is.photo&&IMG[is.photo]?`<figure><img src="${IMG[is.photo]}" alt="Иллюстрация к теме периода"><figcaption>Иллюстрация · уменьшено, ч/б · архивное фото</figcaption></figure>`:'');
+    const pinned=`<article class="ev pinned ${featurePhoto?'illustrated':''}"><div class="d">${esc(D.ru(lead.date))}${ptags?' · '+esc(ptags):''}</div><h2>${esc(lead.title)}</h2>${pphoto}<p>${esc(Experience.excerpt(lead.text,420))}</p>${lead.text.length>420||lead.details?`<details class="result-details"><summary>Читать подробности</summary><p>${esc(lead.text)}</p>${lead.details?'<p>'+esc(lead.details)+'</p>':''}</details>`:''}${ploc?`<button class="paper-location" data-news-place="${is.events.indexOf(lead)}">Показать на карте ↗</button>`:''}</article>`;
+    // Лента: события по датам; на чужих событиях — «Вмешаться».
+    const items=[];
+    for(const e of news){
+     if(e===lead)continue;
+     const mine=(e.tags||[]).includes(me)||e.siteVerified||e.developmentVerified;
+     const html=Experience.article(e,is,is.events.indexOf(e),usedPhotos)+(mine?'':`<button class="btn ghost sm intervene" data-intervene="${is.events.indexOf(e)}">Вмешаться</button>`);
+     items.push({date:e.date,html});
+    }
+    items.sort((x,y)=>x.date<y.date?-1:1);
+    // Данные периода — один сворачиваемый блок вместо колонки показателей.
+    const st=is.stats.filter(s=>s.tag===me); const cur=G.C[me].s;
+    const snap=JSON.parse(JSON.stringify(cur)); for(let k=G.issues.length-1;k>i;k--) G.issues[k].stats.filter(s=>s.tag===me).forEach(s=>{ if(s.f==='cur'){ if(snap.cur) snap.cur[1]=s.from; } else snap[s.f]=s.from; });
+    const rows=PUBLIC_FIELDS.filter(f=>snap[f]!=null).map(f=>{ const ch=st.find(s=>s.f===f); const v=f==='cur'?snap.cur[1]:snap[f]; let dl=''; if(ch&&ch.from!=null){ const d=ch.to-ch.from; const good=f==='inf'||f==='un'||f==='cur'?d<0:d>0; dl=`<span class="dl ${good?'up':'dn'}">${d>0?'▲':'▼'} ${f==='cur'||f==='gdp'?Math.abs(+d.toPrecision(3)):Math.abs(d).toFixed(1).replace(/\.0$/,'')}</span>`; }
+      const nm=f==='cur'?`Курс ${snap.cur[0]} за $`:FIELDS[f][0]; return `<tr><td>${esc(nm)}${ch&&ch.why?`<span class="why">${esc(ch.why)}</span>`:''}</td><td>${fmtN(v,f)}${dl}</td></tr>`; }).join('');
+    const others=is.stats.filter(s=>s.tag!==me&&PUBLIC_FIELDS.includes(s.f)).map(s=>`<div class="mini"><b>${esc(Game.cn(s.tag))}</b>: ${esc(s.f==='cur'?'курс':FIELDS[s.f][0].toLowerCase())} ${fmtN(s.from,s.f)} → ${fmtN(s.to,s.f)}${s.why?' — '+esc(s.why):''}</div>`).join('');
+    const terr=(is.terr||[]).map(t=>`<div class="mini">${esc(Game.regById[t.id].n)}: ${esc(Game.cn(t.from))} → <b>${esc(Game.cn(t.to))}</b>${t.why?' — '+esc(t.why):''}</div>`).join('');
+    const lead2=(is.lead||[]).map(l=>`<div class="mini"><b>${esc(Game.cn(l.tag))}</b>: ${esc(l.from||'—')} → ${esc(l.to)}${l.why?' — '+esc(l.why):''}</div>`).join('');
+    const data=`<h3>Показатели · ${esc(Game.cn(me))}</h3><table class="stt">${rows}</table>${this.lossPanel(is)}${this.operationPanel(is)}${(is.results||[]).length?`<h3>Итоги приказов · справка</h3>${(is.results||[]).map(r=>{const a=(is.acts||[])[r.n-1];const okc=s=>/ошиб/i.test(s)?'Ошибка':/усп/i.test(s)?'Успех':/част/i.test(s)?'Частично':'Провал';return `<div class="mini"><b>${esc(okc(r.ok))}</b> · ${esc(this.orderLabel(a)||('Поручение '+(r.n||'')))} — ${esc(Experience.excerpt(r.text,140))}</div>`;}).join('')}`:''}${terr?`<h3>Границы</h3>${terr}`:''}${(is.front||[]).length?`<h3>Фронт: операции</h3>${[...new Set(is.front.map(f=>f.by))].map(by=>`<div class="mini"><b>${esc(Game.cn(by))}</b>: ${esc(is.front.filter(f=>f.by===by).map(f=>f.state==='captured'?'контроль: '+f.n:f.state==='encircled'?'окружение: '+f.n:f.type==='encircle'?'охват: '+f.n:'продвижение к '+f.n).join(', '))}</div>`).join('')}`:''}${(is.frontStates||[]).filter(s=>s.status!=='inactive').length?`<h3>Положение на фронте</h3>${is.frontStates.filter(s=>s.status!=='inactive').map(s=>`<div class="mini"><b>${esc(s.name)}</b>: ${esc(s.status==='encircled'?'сухопутное окружение':s.status==='assault'?'бои на подступах, снабжение сохраняется':'под контролем '+Game.cn(s.by))}</div>`).join('')}`:''}${is.stoppedForDiplomacy?`<div class="mini">Перемотка остановлена для реакции на дипломатическое событие.</div>`:''}${(is.frontRejected||[]).length?`<h3>Невыполненные планы</h3>${is.frontRejected.map(f=>`<div class="mini"><b>${esc(f.place)}</b> · ${esc(Game.cn(f.by))}: ${esc(WarReport.reason(f))}</div>`).join('')}`:''}${(is.military||[]).length?`<h3>Развитие армий</h3>${is.military.map(m=>`<div class="mini"><b>${esc(Game.cn(m.tag))}</b> · ${esc(Military.labels[m.kind])}: ${m.from} → ${m.to}</div>`).join('')}`:''}${lead2?`<h3>Смена власти</h3>${lead2}`:''}${others?`<h3>Мир в цифрах</h3>${others}`:''}`;
+    this.modal(`<div class="paper"><div class="mast"><h1>Мировой вестник</h1><div class="ln"><span>№ ${is.n}</span><span>${is.from===is.to?esc(D.ru(is.to)):esc(D.ru(is.from))+' — '+esc(D.ru(is.to))}</span><span>${esc(Experience.excerpt(is.head||'',80))}</span></div></div>
+      ${pinned}
+      <div class="feed">${items.map(x=>x.html).join('')||'<div class="mini" style="padding:10px 0">Без значимых событий.</div>'}</div>
+      <details class="paper-fold"><summary>Данные периода</summary><div class="paper-data">${data}</div></details>
+      ${typeof Briefing!=='undefined'?`<details class="paper-fold"><summary>Утренний брифинг министров</summary>${Briefing.html(is,esc)}</details>`:''}
+      <details class="paper-fold"><summary>Совершенно секретно · доклад руководителю</summary><div class="secret-report">${this.secretHtml(is)}</div></details>
+      <div class="pnav"><button class="btn ghost sm" id="pPrev" ${i?'':'disabled'}>← Предыдущий</button><button class="btn pri sm" data-a="mclose">Закрыть</button><button class="btn ghost sm" id="pNext" ${i<G.issues.length-1?'':'disabled'}>Следующий →</button><button class="btn ghost sm" id="pPlay">▸ Проиграть выпуск</button></div></div>`,true);
+    $('#pPrev').onclick=()=>this.paper(i-1); $('#pNext').onclick=()=>this.paper(i+1);
+    $('#pPlay').onclick=()=>{ this.closeModal(); this.chronicle(G.issues[i]); };
+    document.querySelectorAll('[data-news-place]').forEach(b=>b.onclick=()=>Experience.focus(is.events[+b.dataset.newsPlace],is));
+    // «Вмешаться»: контекст события подставляется в строку приказа.
+    document.querySelectorAll('#modal [data-intervene]').forEach(b=>b.onclick=()=>{
+      const ev=is.events[+b.dataset.intervene];if(!ev)return;
+      this.closeModal();
+      const inp=$('#actIn');inp.value=`Реакция на «${ev.title}»: `;inp.focus();
+      this.toast(null,'Опишите реакцию и добавьте в приказы');
+    });
+    this.bindIntel();
+    Sound.play('paper');
+  },
+  // Утренний брифинг: 3–5 докладов словами; числа — в «Подробностях».
+  briefing(i){
+    const issue=G.issues[i];if(!issue||typeof Briefing==='undefined')return this.paper(i);this.paperIdx=i;
+    this.modal(Briefing.html(issue,esc)+`<div class="pnav"><button class="btn ghost sm" id="bPrev" ${i?'':'disabled'}>← Предыдущий</button><button class="btn pri sm" id="bPaper">Читать газету</button><button class="btn ghost sm" id="bNext" ${i<G.issues.length-1?'':'disabled'}>Следующий →</button></div>`,true);
+    $('#bPrev').onclick=()=>this.briefing(i-1);$('#bNext').onclick=()=>this.briefing(i+1);$('#bPaper').onclick=()=>this.paper(i);Sound.play('paper');
+  },
+  lossPanel(issue){
+    if(!Array.isArray(issue.casualties))return '<section class="loss-panel"><h3>Потери</h3><p class="l">В этом выпуске учёт ещё не вёлся. Потери прежних ходов неизвестны.</p></section>';
+    if(!issue.casualties.some(c=>c.personnel>0)&&!(issue.equipment_loss||[]).some(e=>e.total>0))return '<section class="loss-panel"><h3>Потери за период</h3><p class="l">Новые потери не зарегистрированы.</p></section>';
+    const number=n=>Number(n||0).toLocaleString('ru-RU');
+    return `<section class="loss-panel"><h3>Потери за период · оценка</h3><p class="l">Личный состав: суммарно убитые, раненые и пропавшие. Оценка штаба; сведения уточняются.</p>${issue.casualties.filter(c=>c.personnel>0||c.tag===G.player||(issue.equipment_loss||[]).some(e=>e.tag===c.tag&&e.total>0)).map(c=>{const e=(issue.equipment_loss||[]).find(e=>e.tag===c.tag)||{};return `<div class="loss-row"><b>${esc(Game.cn(c.tag))}</b><strong>${number(c.personnel)} чел.</strong><span>Техника: ${number(e.total)} ед.</span>${Overview.details("Состав потерь техники",`<p>${number(e.tanks)} танков · ${number(e.armored)} бронемашин · ${number(e.artillery)} артсистем · ${number(e.aircraft)} самолётов · ${number(e.drones)} БПЛА</p>`) }</div>`;}).join('')}</section>`;
+  },
+  operationPanel(issue){
+    return (issue.operationProgress||[]).map(p=>`<section class="loss-panel"><h3>${esc(p.title)}</h3><strong>${esc(p.text)}</strong>${Overview.details("Контроль по регионам",`<p class="l">Полный контроль: не менее 98% сухопутных клеток региона. Это контроль территории, не оценка завершения войны.</p>${p.regions.map(r=>`<div class="region-progress"><span>${esc(r.name)}</span><b>${Math.round(r.share*100)}%</b><progress value="${r.share}" max="1"></progress></div>`).join('')}`)}</section>`).join('');
+  },
+  // Reports expose functional condition, not internal damage coefficients.
+  infraPanel(){
+    if(typeof Infra==='undefined')return '';
+    const damaged=Infra.all(G.player).filter(o=>Infra.eff(o)>0.02).sort((a,b)=>Infra.eff(b)-Infra.eff(a)).slice(0,16);
+    const rows=damaged.map(o=>`<p class="l"><b>${esc(o.name)}</b> · ${esc(o.type==='unit'?'Группировка понесла потери; необходимо пополнение.':o.construction?'Строительная площадка повреждена.':Infra.local(o))}</p>`).join('');
+    return `<h3>Инфраструктура и тыл</h3><p class="l">${esc(Infra.statusText(G.player))}</p><p class="l">${esc(Infra.brief(G.player))}</p>${rows||'<p class="l">Повреждённых объектов нет.</p>'}`;
+  },
+  // War budget belongs to the secret report: the newspaper speaks in words.
+  warPanel(){
+    if(typeof WarEconomy==='undefined'||!WarEconomy.war())return '';
+    const rows=[];
+    for(const tag of WarEconomy.sides()){
+      const load=WarEconomy.load(tag);
+      if(tag!==G.player&&!Front.side(G.player).has(tag)){rows.push(`<p class="l"><b>${esc(Game.cn(tag))}</b> · оценка разведки: военная нагрузка на экономику ${load>=4?'очень высокая':load>=3?'высокая':load>=2?'заметная':'умеренная'}. Точные бюджетные данные противника недоступны.</p>`);continue;}
+      rows.push(`<p class="l"><b>${esc(Game.cn(tag))}</b>: военная нагрузка ${load.toFixed(1)}, бюджетное сальдо ${esc((Economy.ensure().balances[tag]||0).toFixed(2))} млрд $.</p>`);
+    }
+    const s=WarEconomy.ensure().sanctions.RUS;
+    const a=WarEconomy.ensure().aid.UKR;
+    const last=(a.delivered||[]).slice(-1)[0];
+    rows.push(`<p class="l">Санкции: уровень ${(s.level||0).toFixed(1)}. Помощь Украине: пакетов ${(a.delivered||[]).length}${last?`, последний ${esc(D.ru(last.date))}${last.delayed?' (задержан)':''}`:''}.</p>`);
+    return '<h3>Экономика войны</h3>'+rows.join('');
+  },
+  // Тело разведдоклада без навигации: используется и отдельной сводкой,
+  // и сворачиваемым разделом газеты.
+  secretHtml(issue){
+    const mood=typeof Mood==='undefined'?'':Mood.text(G.player);    const state=typeof Intelligence==='undefined'?{reports:[],history:[]}:Intelligence.ensure();
+    this._secretState=state;
+    const reports=(issue.intelligence||[]).map(r=>state.reports.find(x=>x.id===r.id)||r);
+    const confidence={low:'низкая',medium:'средняя',high:'высокая'},status={new:'ожидает решения',acted:'использовано',inconclusive:'результат не установлен',obsolete:'утратило актуальность'};
+    return `<div class="secret-stamp">СОВЕРШЕННО СЕКРЕТНО</div><h2>Доклад руководителю государства</h2><p class="l">${esc(D.ru(issue.from))} — ${esc(D.ru(issue.to))}. Разведданные могут быть неполными; уверенность источника не гарантирует результат.</p>${mood?`<p class="l">Оценка обстановки: ${esc(mood)}. Это внутренняя оценка штаба, а не измерение.</p>`:''}${reports.length?reports.map(r=>{const expired=r.expires<G.date,canAct=r.status==='new'&&r.actionable!==false&&!expired;return `<article class="intel-card"><div class="intel-meta">${esc(r.place)} · достоверность: ${confidence[r.confidence]||'средняя'} · ${expired?'срок истёк':status[r.status]||'ожидает решения'}</div><h3>${esc(r.title)}</h3><p>${esc(r.text)}</p><p class="l">${esc(r.recommendation)}</p><small>Актуально до ${esc(D.ru(r.expires))}</small><div class="intel-actions"><button class="btn ghost sm" data-intel-order="${esc(r.id)}" ${canAct?'':'disabled'}>Подготовить приказ об ударе</button></div></article>`;}).join(''):'<p class="l">Разведдонесений за этот период нет. Конкретные подразделения и потери задним числом не восстанавливаются.</p>'}${(issue.strikes||[]).length?'<h3>Исполнение прошлых решений</h3>'+issue.strikes.map(s=>`<p><b>${esc(s.place)}:</b> ${esc(s.error||s.text)}</p>`).join(''):''}${this.warPanel()}${this.infraPanel()}${this.lossPanel(issue)}${this.operationPanel(issue)}<p class="l">Удар по действующему донесению проверяет снабжение и текущий контроль. Успешный результат даёт временное местное преимущество; повторные эффекты не складываются. Неудача бонуса не даёт. Само чтение доклада ничего не меняет.</p>`;
+  },
+  bindIntel(){
+    const state=this._secretState||{reports:[]};
+    for(const button of document.querySelectorAll('#modal [data-intel-order]'))button.onclick=()=>{
+      const r=state.reports.find(x=>x.id===button.dataset.intelOrder);if(!r||r.status!=='new'||r.expires<G.date)return;
+      const text=`Нанести удар по военной цели в районе ${r.place} по разведдонесению [разведка:${r.id}]`;
+      if(!G.drafts.some(a=>a.t===text))G.drafts.push({k:'act',t:text});Store.auto();this.renderComposer();button.disabled=true;button.textContent='Приказ добавлен на следующий ход';
+    };
+  },
+  secret(i){
+    const issue=G.issues[i];if(!issue)return;this.paperIdx=i;
+    this.modal(`<div class="secret-report">${this.secretHtml(issue)}</div><div class="pnav"><button id="sPrev" class="btn ghost sm" ${i?'':'disabled'}>← Предыдущий</button><button class="btn pri sm" data-a="mclose">Закрыть</button><button id="sNext" class="btn ghost sm" ${i<G.issues.length-1?'':'disabled'}>Следующий →</button></div>`,true);
+    this.bindIntel();$('#sPrev').onclick=()=>this.secret(i-1);$('#sNext').onclick=()=>this.secret(i+1);
+  },
+  // ---- модалки ----
+  modal(html,wide){ const m=$('#modal'); m.querySelector('.mbox').innerHTML=html; m.classList.toggle('wide',!!wide); m.classList.add('on'); m.onclick=e=>{ if(e.target===m) this.closeModal(); }; m.querySelector('.mbox').scrollTop=0; },
+  closeModal(){ $('#modal').classList.remove('on'); },
+  alert(t,msg){ this.modal(`<h2>${esc(t)}</h2><p class="l">${esc(msg)}</p><div class="mf"><button class="btn pri" data-a="mclose">Понятно</button></div>`); },
+  toast(tag,text,fn){ const d=document.createElement('div'); d.className='toast'; d.innerHTML=(tag?this.av(tag):'')+`<span>${esc(text)}</span>`; d.onclick=()=>{ fn&&fn(); d.remove(); }; $('#toasts').appendChild(d); setTimeout(()=>d.remove(),7000); },
+  settings(prov){
+    const c=AI.cfg(); const pv=prov||c.prov||'th'; const th=pv!=='gemini'; const cpa=pv==='cpa';
+    const s=AI.stats(); const showUse=s.prov===pv||(!th&&!s.th);
+    const useRows=showUse?s.per.map(p=>th?`<div class="urow ${p.dead?'dead':''}"><span>${esc(p.name)} <span style="color:var(--mut2)">· ${p.kind==='lite'?'чаты':'ходы'}</span></span><div class="bar"><i style="width:0"></i></div><span style="text-align:right">${p.dead?'недоступна':'запросов: '+p.used}</span></div>`:`<div class="urow ${p.dead?'dead':''}"><span>${esc(p.name)} <span style="color:var(--mut2)">· ${p.kind==='lite'?'чаты':'ходы'}</span></span><div class="bar"><i style="width:${Math.min(100,p.left/p.lim*100)}%"></i></div><span style="text-align:right">${p.dead?'исчерпано':p.left+' из '+p.lim}</span></div>`).join(''):'<div class="note">Статистика появится после сохранения.</div>';
+    const chainsF=(sm,li,note)=>`<div class="mf" style="justify-content:flex-start"><button class="btn ghost sm" id="sCheck">Проверить ${cpa?'подключение':'ключ'} и найти модели</button><span id="sRes" class="note" style="margin:0;align-self:center"></span></div>
+    <div class="fld"><label>Модели для ходов (по порядку, через запятую)</label><input id="sSmart" value="${esc(sm.join(', '))}"></div>
+    <div class="fld"><label>Модели для чатов и советника</label><input id="sLite" value="${esc(li.join(', '))}"></div><div class="note">${note}</div>`;
+    const NT=window.NATIVE;
+    const body=cpa&&NT?`<p class="l">Модели Gemini из вашей подписки Google. Прокси <b>CLIProxyAPI</b> встроен в игру и запускается вместе с ней.</p>
+    <div class="note" id="pxSt">Проверяю прокси…</div>
+    <div class="mf" style="justify-content:flex-start"><button class="btn pri sm" id="pxLogin">Войти через Google (Antigravity)</button><button class="btn ghost sm" id="pxRe">Перезапустить прокси</button><button class="btn ghost sm" id="pxLog">Журнал прокси</button></div>
+    <div class="note">Откроется браузер: войдите в аккаунт Google с подпиской и разрешите доступ. Когда увидите сообщение об успешном входе — вернитесь в игру. Из России может понадобиться VPN.</div><pre id="pxLogT" class="logt" style="display:none;white-space:pre-wrap;max-height:180px"></pre>
+    ${chainsF(c.cpaSmart,c.cpaLite,'Если у модели кончилась квота или она выдаёт ошибку, игра сама переходит к следующей в списке.')}`
+    :cpa?`<p class="l">Модели Gemini из вашей подписки Google через программу <b>CLIProxyAPI</b>, запущенную на этом компьютере (вход через Antigravity).</p>
+    <div class="fld"><label>Адрес прокси</label><input id="sUrl" value="${esc(c.cpaUrl||'http://127.0.0.1:8317/v1')}" autocomplete="off"></div>
+    <div class="fld"><label>Ключ доступа к прокси (из api-keys в config.yaml)</label><input id="sKey" type="password" placeholder="например: rubezh" value="${esc(c.cpaKey||'')}" autocomplete="off"></div>
+    <div class="note">Окно CLIProxyAPI должно быть открыто, пока вы играете. Остаток квоты Google показывает панель управления прокси; здесь — сколько запросов отправила игра.</div>
+    ${chainsF(c.cpaSmart,c.cpaLite,'Если у модели кончилась квота или она выдаёт ошибку, игра сама переходит к следующей в списке.')}`
+    :th?`<p class="l">TokenHarbor — бесплатные модели Claude Haiku, DeepSeek и MiMo через один ключ. Ключ хранится только в этом браузере. VPN не нужен.</p>
+    <div class="fld"><label>API‑ключ TokenHarbor</label><input id="sKey" type="password" placeholder="sk-…" value="${esc(c.thKey)}" autocomplete="off"></div>
+    <div class="note">Бесплатные модели (с пометкой <b>:free</b>) нужно включить в личном кабинете TokenHarbor — иначе будет ошибка 401/403. Учтите: на бесплатных моделях запросы могут сохраняться сервисом.</div>
+    ${chainsF(c.thSmart,c.thLite,'Если модель не отвечает или выдаёт ошибку, игра сама переходит к следующей в списке. Дневные лимиты TokenHarbor не опубликованы — показываем, сколько запросов сделано.')}`
+    :`<p class="l">Gemini API (Google AI Studio, бесплатный тариф). Ключ хранится только в этом браузере.</p>
+    <div class="fld"><label>API‑ключ Gemini</label><input id="sKey" type="password" placeholder="AIza…" value="${esc(c.key)}" autocomplete="off"></div>
+    <div class="note">Ключ: <b>aistudio.google.com → Get API key → Create API key</b>. Из России нужен включённый VPN — и при создании ключа, и во время игры.</div>
+    ${chainsF(c.smart,c.lite,'Когда у модели кончается дневной лимит, игра сама переходит к следующей. Лимиты обновляются в полночь по тихоокеанскому времени (≈ 10:00 МСК).')}`;
+    const pb=(id,v,l)=>`<button class="btn sm ${pv===v?'pri':'ghost'}" id="${id}">${l}</button>`;
+    this.modal(`<div class="chip"><i></i>Настройки</div><h2>Настройки игры</h2>
+    ${Sound.panel()}
+    <div class="fld"><label>Поставщик ИИ</label><div class="mf" style="justify-content:flex-start;margin:4px 0 0">${pb('pCPA','cpa','Antigravity')}${pb('pTH','th','TokenHarbor')}${pb('pGM','gemini','Gemini API')}</div></div>
+    ${body}
+    <div class="sec-t" style="margin-top:20px;font-family:inherit">${th?'Использовано сегодня':'Осталось сегодня'}</div><div class="usage">${useRows}</div>
+    <div class="note">Потрачено токенов сегодня: ${s.tok.toLocaleString('ru')}</div>
+    <div class="sec-t" style="margin-top:18px;font-family:inherit">Журнал запросов</div><div class="logt">${AI.log().slice().reverse().map(l=>`<div class="${l.ok?'':'e'}">${esc(l.t)} · ${esc(AI.pretty(l.m))} · ${l.s} с · ${l.ok?'ок':'ошибка'}${l.fr&&!/^stop$/i.test(l.fr)?' · '+esc(l.fr):''}${l.inT?' · вход '+l.inT:''}${l.outT?' · ответ '+l.outT:''}${l.thT?' · мысли '+l.thT:''}${l.err?' · '+esc(l.err):''}</div>`).join('')||'пусто'}</div>
+    <div class="mf"><button class="btn ghost sm" id="sReset">Сбросить счётчики</button><button class="btn ghost" data-a="mclose">Отмена</button><button class="btn pri" id="sSave">Сохранить</button></div>`);
+    Sound.bind();
+    const list=id=>$(id).value.split(',').map(x=>x.trim()).filter(Boolean);
+    const read=()=>cpa?{prov:'cpa',cpaUrl:$('#sUrl')?($('#sUrl').value.trim()||'http://127.0.0.1:8317/v1'):c.cpaUrl,cpaKey:$('#sKey')?$('#sKey').value.trim():c.cpaKey,cpaSmart:list('#sSmart'),cpaLite:list('#sLite')}:th?{prov:'th',thKey:$('#sKey').value.trim(),thSmart:list('#sSmart'),thLite:list('#sLite')}:{prov:'gemini',key:$('#sKey').value.trim(),smart:list('#sSmart'),lite:list('#sLite')};
+    const sw=v=>()=>{ if(pv!==v){ AI.set(Object.assign(read(),{prov:c.prov})); this.settings(v); } };
+    $('#pCPA').onclick=sw('cpa'); $('#pTH').onclick=sw('th'); $('#pGM').onclick=sw('gemini');
+    $('#sCheck').onclick=async()=>{ const k=$('#sKey')?$('#sKey').value.trim():(NT?NT.px.info().key:''); if(!k&&!cpa){ $('#sRes').textContent='Введите ключ'; return; } $('#sRes').textContent='Проверяю…';
+      try{
+        if(cpa){ const names=await AI.listTH(k,$('#sUrl')?$('#sUrl').value.trim():NT.px.info().url); const gm=names.filter(n=>/gemini/i.test(n));
+          let ch=AI.autoChains(gm); if(!ch.smart.length) ch={smart:gm.filter(n=>/flash/i.test(n)&&!/lite|image|tts/i.test(n)),lite:[]};
+          const sm=ch.smart.length?ch.smart:names.slice(0,3); const li=ch.lite.length?[...ch.lite,...sm.slice(0,1)]:sm.slice();
+          $('#sSmart').value=sm.join(', '); $('#sLite').value=li.join(', ');
+          $('#sRes').innerHTML='<span style="color:#b8e0be">Прокси отвечает.</span> Модели: '+(names.length?names.slice(0,12).map(n=>esc(n)).join(', '):'нет — войдите через --antigravity-login')+'. Нажмите «Сохранить».'; }
+        else if(th){ const names=await AI.listTH(k); const free=names.filter(n=>/:free$/.test(n));
+          if(!free.length){ $('#sRes').innerHTML='<span style="color:#f0a59e">Ключ работает, но бесплатных моделей нет.</span> Включите их в личном кабинете TokenHarbor.'; return; }
+          const rank=n=>/claude/i.test(n)?0:/deepseek/i.test(n)?1:/mimo/i.test(n)?2:3; const sm=free.slice().sort((a,b)=>rank(a)-rank(b));
+          const lr=n=>/deepseek/i.test(n)?0:/mimo/i.test(n)?1:/claude/i.test(n)?2:3; const li=free.slice().sort((a,b)=>lr(a)-lr(b));
+          $('#sSmart').value=sm.join(', '); $('#sLite').value=li.join(', ');
+          $('#sRes').innerHTML='<span style="color:#b8e0be">Ключ работает.</span> Бесплатные модели: '+free.map(n=>esc(AI.pretty(n))).join(', ')+'. Нажмите «Сохранить».'; }
+        else { const names=await AI.listModels(k); const ch=AI.autoChains(names); if(ch.smart.length) $('#sSmart').value=ch.smart.join(', '); if(ch.lite.length) $('#sLite').value=ch.lite.join(', '); $('#sRes').innerHTML='<span style="color:#b8e0be">Ключ работает.</span> Найдено моделей: '+names.length+'. Цепочки обновлены — нажмите «Сохранить».'; }
+      }catch(e){ $('#sRes').innerHTML='<span style="color:#f0a59e">'+esc(e.name==='TypeError'?(th?'Нет связи с сервером.':'Нет связи с Google. Включите VPN.'):e.message)+'</span>'; } };
+    $('#sReset').onclick=()=>{ AI.resetToday(); this.settings(pv); };
+    if(cpa&&NT){ const st=$('#pxSt'); const ref=async()=>{ const x=await NT.px.status(); if(!$('#pxSt')) return;
+        const stt=x.state==='on'||x.ok?'<span style="color:#b8e0be">работает</span>':x.state==='missing'?'<span style="color:#f0a59e">не найден файл прокси</span>':x.state==='starting'?'запускается…':'<span style="color:#f0a59e">не запущен</span>'+(x.err?' ('+esc(x.err)+')':'');
+        st.innerHTML=`Прокси: ${stt} · аккаунт Google: ${x.accounts.length?'<b>подключён</b>':'<span style="color:#f0a59e">не подключён — нажмите «Войти»</span>'} · моделей: ${x.models.length}`; return x; };
+      ref(); const tmr=setInterval(()=>{ if(!$('#pxSt')) return clearInterval(tmr); ref(); },4000);
+      $('#pxLogin').onclick=async()=>{ const b=$('#pxLogin'); b.disabled=true; b.textContent='Ждём входа в браузере…'; const r=await NT.px.login(); if(!$('#pxLogin')) return; b.disabled=false; b.textContent='Войти через Google (Antigravity)';
+        if(r.ok){ $('#sRes').innerHTML='<span style="color:#b8e0be">Вход выполнен.</span>'; await new Promise(z=>setTimeout(z,1500)); await ref(); $('#sCheck').click(); } else { $('#sRes').innerHTML='<span style="color:#f0a59e">Вход не завершён.</span> Откройте «Журнал прокси».'; } };
+      $('#pxRe').onclick=async()=>{ st.textContent='Перезапускаю…'; await NT.px.restart(); setTimeout(ref,1500); };
+      $('#pxLog').onclick=async()=>{ const t=$('#pxLogT'); t.style.display=t.style.display==='none'?'':'none'; t.textContent=(await NT.px.log())||'пусто'; t.scrollTop=t.scrollHeight; }; }
+    $('#sSave').onclick=()=>{ AI.set(read()); this.closeModal(); this.keyWarn(); if(G&&this.screen==='game') this.renderTop(); this.toast(null,'Настройки ИИ сохранены'); };
+  },
+  saves(){
+    this.modal(`<div class="chip"><i></i>Сохранения</div><h2>Сохранения</h2><p class="l">Игра автоматически сохраняется в браузере после каждого хода и сообщения. Чтобы не потерять прогресс или перенести на другой компьютер — сохраните в файл.</p>
+    <div class="slots"><button class="btn pri" id="svExp">Сохранить в файл (.json)</button><button class="btn ghost" id="svImp">Загрузить из файла</button></div><div class="mf"><button class="btn ghost" data-a="mclose">Закрыть</button></div>`);
+    $('#svExp').onclick=()=>Store.exportFile(); $('#svImp').onclick=()=>{ this.closeModal(); $('#fileIn').click(); };
+  },
+  credits(){ const L=window.IMG_CREDITS||[]; this.modal(`<div class="chip"><i></i>Фотографии</div><h2>Источники изображений и звука</h2>${Object.values(PRESENTATION_ASSETS.photos).map(p=>`<p class="l">${esc(p.title)} · ${esc(p.author)} · <a href="${p.source}" target="_blank" rel="noopener">${esc(p.license)}</a>. ${esc(p.changes)}</p>`).join('')}<p class="l">Звук ручки: moai15, Freesound 336382 (CC0). Бумага: OwlStorm / Ashe Kirk, Freesound 151220 (CC0). Интерфейс: Kenney Interface Sounds (CC0). Приглушённый хлопок: VanEngelen, Freesound 784660 (CC0). Запись тревоги: Lystopad (CC BY-SA 4.0). Источники и обработка перечислены в audio/ATTRIBUTION.txt.</p><p class="l">Фото — Wikimedia Commons (свободные лицензии), уменьшены и переведены в ч/б.</p><div style="margin-top:14px;display:flex;flex-direction:column;gap:6px;font-size:12px">${L.map(c=>`<div><code style="color:var(--mut2)">${esc(c.k)}</code> · ${esc(c.title)} — <a style="color:#fff" target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c.file)}">${esc(c.file)}</a></div>`).join('')}</div><div class="mf"><button class="btn pri" data-a="mclose">Закрыть</button></div>`,true); }
+};
+window.addEventListener('DOMContentLoaded',()=>UI.boot());

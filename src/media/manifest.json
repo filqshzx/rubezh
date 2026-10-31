@@ -1,0 +1,2879 @@
+{
+ "energy_01": {
+  "file": "energy_01.jpg",
+  "title": "ТЭС ночью",
+  "author": "Maksim Sidorov",
+  "license": "CC BY 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Zmiiv_thermal_power_plant_(2007).jpg",
+  "theme": "energy",
+  "tags": [
+   "энергетик",
+   "энергосистем",
+   "электроснабжен",
+   "электростанц",
+   "тэц",
+   "тэс",
+   "грэс",
+   "генерац",
+   "энергоблок",
+   "теплоэлектростанц",
+   "тепловой электростанц"
+  ],
+  "weight": 1.4,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 3.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+  "side": "neutral"
+ },
+ "energy_02": {
+  "file": "energy_02.jpg",
+  "title": "Градирни электростанции",
+  "author": "Novoklimov",
+  "license": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File:Simferopol_thermal_power_plant_01.jpg",
+  "theme": "energy",
+  "tags": [
+   "энергетик",
+   "энергосистем",
+   "электроснабжен",
+   "электростанц",
+   "тэц",
+   "тэс",
+   "грэс",
+   "генерац",
+   "энергоблок",
+   "градирн",
+   "аэс"
+  ],
+  "weight": 1.4,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "side": "neutral"
+ },
+ "energy_03": {
+  "file": "energy_03.jpg",
+  "title": "Градирни",
+  "author": "Novoklimov",
+  "license": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File:Simferopol_thermal_power_plant_02.jpg",
+  "theme": "energy",
+  "tags": [
+   "энергетик",
+   "энергосистем",
+   "электроснабжен",
+   "электростанц",
+   "тэц",
+   "тэс",
+   "грэс",
+   "генерац",
+   "энергоблок",
+   "градирн"
+  ],
+  "weight": 1.4,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "side": "neutral",
+  "disabled": true
+ },
+ "energy_04": {
+  "file": "energy_04.jpg",
+  "title": "Электростанция ночью",
+  "author": "Radomianin",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Rostock_Power_Station,_SW_view.jpg",
+  "theme": "energy",
+  "tags": [
+   "энергетик",
+   "энергосистем",
+   "электроснабжен",
+   "электростанц",
+   "тэц",
+   "тэс",
+   "грэс",
+   "генерац",
+   "энергоблок"
+  ],
+  "weight": 1.4,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral"
+ },
+ "energy_05": {
+  "file": "energy_05.jpg",
+  "title": "ЛЭП в поле",
+  "author": "Powerfox",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Electrical_substation,_Parvomaitsi.jpg",
+  "theme": "energy",
+  "tags": [
+   "лэп",
+   "электросет",
+   "линии электропередач",
+   "опор",
+   "энергосистем",
+   "электроснабжен"
+  ],
+  "weight": 1.4,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral"
+ },
+ "energy_06": {
+  "file": "energy_06.jpg",
+  "title": "Трансформатор подстанции",
+  "author": "Novoklimov",
+  "license": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File:High-voltage_transformer_750_kV_%D0%A2%D1%80%D0%B0%D0%BD%D1%81%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%82%D0%BE%D1%80_750_%D0%BA%D0%92.jpg",
+  "theme": "energy",
+  "tags": [
+   "подстанц",
+   "трансформатор",
+   "энергосистем",
+   "электросет",
+   "энергоузл"
+  ],
+  "weight": 1.5,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "side": "neutral"
+ },
+ "energy_07": {
+  "file": "energy_07.jpg",
+  "title": "Ремонт линии электропередачи",
+  "author": "U.S. Marine Corps photo by Sgt. Abrey Liggins",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Camp_Lejeune,_NC,_Sept._06_damaged_powerline_repair_(5727150).jpg",
+  "theme": "energy",
+  "tags": [
+   "ремонт",
+   "восстановлен",
+   "энергетик",
+   "лэп",
+   "электросет",
+   "бригад"
+  ],
+  "weight": 1.2,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "side": "neutral"
+ },
+ "energy_08": {
+  "file": "energy_08.jpg",
+  "title": "Энергетический объект",
+  "author": "Region 5 Photography",
+  "license": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Utilities_Workers_repair_and_mitigate_damage_along_Interstate_5_Delta_Fire.jpg",
+  "theme": "energy",
+  "tags": [],
+  "weight": 1.4,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 2.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "side": "neutral",
+  "disabled": true
+ },
+ "energy_09": {
+  "file": "energy_09.jpg",
+  "title": "Энергетический объект",
+  "author": "Majskij",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B0_%D1%82%D0%B5%D1%80%D1%80%D0%B8%D1%82%D0%BE%D1%80%D0%B8%D0%B8_%D0%BA%D0%BE%D0%BC%D0%BF%D1%80%D0%B5%D1%81%D1%81%D0%BE%D1%80%D0%BD%D0%BE%D0%B9_%D1%81%D1%82%D0%B0%D0%BD%D1%86%D0%B8%D0%B8.jpg",
+  "theme": "energy",
+  "tags": [],
+  "weight": 1.4,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral",
+  "disabled": true
+ },
+ "energy_10": {
+  "file": "energy_10.jpg",
+  "title": "Прокладка газопровода",
+  "author": "E. Kotliakov / Р­. РљРѕС‚Р»СЏРєРѕРІ",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:RIAN_archive_30624_Orenburg-Western_Border_Pipeline.jpg",
+  "theme": "energy",
+  "tags": [
+   "газопровод",
+   "трубопровод",
+   "прокладк",
+   "газ"
+  ],
+  "weight": 1.4,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 3.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "side": "neutral"
+ },
+ "energy_11": {
+  "file": "energy_11.jpg",
+  "title": "Энергетический объект",
+  "author": "Central Intelligence Agency from Washington, D.C.",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:1996_Ukraine_Oil_and_Gas_(30849141416).jpg",
+  "theme": "energy",
+  "tags": [],
+  "weight": 1.4,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "side": "neutral",
+  "disabled": true
+ },
+ "blackout_01": {
+  "file": "blackout_01.jpg",
+  "title": "Отключение электричества",
+  "author": "Daniel Ramirez from Honolulu, USA",
+  "license": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Diamondhead_Side_-_Rolling_Outage_(15647191894).jpg",
+  "theme": "blackout",
+  "tags": [],
+  "weight": 1.7,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 2.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "side": "neutral",
+  "disabled": true
+ },
+ "blackout_02": {
+  "file": "blackout_02.jpg",
+  "title": "Отключение электричества",
+  "author": "Tony Webster from Minneapolis, Minnesota, United States",
+  "license": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Electrical_Line_Down_and_Power_Outage_-_Waterville,_Minnesota_Storm_and_Tornado_Damage_(29886617077).jpg",
+  "theme": "blackout",
+  "tags": [],
+  "weight": 1.7,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 2.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "side": "neutral",
+  "disabled": true
+ },
+ "blackout_03": {
+  "file": "blackout_03.jpg",
+  "title": "Дома без света",
+  "author": "W.carter",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Power_outage_at_night_in_Tuntorp.jpg",
+  "theme": "blackout",
+  "tags": [
+   "блэкаут",
+   "обесточ",
+   "веерн",
+   "без света",
+   "отключен",
+   "света нет",
+   "темнот"
+  ],
+  "weight": 1.7,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral"
+ },
+ "fuel_01": {
+  "file": "fuel_01.jpg",
+  "title": "НПЗ",
+  "author": "Walter Siegmund (talk)",
+  "license": "CC BY 2.5",
+  "source": "https://commons.wikimedia.org/wiki/File:Anacortes_Refinery_31911.JPG",
+  "theme": "fuel",
+  "tags": [
+   "нпз",
+   "нефтеперераб",
+   "нефтезавод",
+   "топлив",
+   "бензин",
+   "дизел",
+   "нефт",
+   "мазут"
+  ],
+  "weight": 1.6,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+  "side": "neutral"
+ },
+ "fuel_02": {
+  "file": "fuel_02.jpg",
+  "title": "Пожар на нефтебазе",
+  "author": "State Emergency Service of Ukraine",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Fire_at_a_fuel_depot_in_Lviv_after_Russian_shelling,_26-27_March_2022_(03).jpg",
+  "theme": "fuel",
+  "tags": [
+   "нефтебаз",
+   "пожар",
+   "горит",
+   "тушен",
+   "спасател",
+   "топлив",
+   "резервуар"
+  ],
+  "weight": 1.6,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "side": "neutral",
+  "places": [
+   "львов"
+  ]
+ },
+ "fuel_03": {
+  "file": "fuel_03.jpg",
+  "title": "Горящий резервуар",
+  "author": "State Emergency Service of Ukraine",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Fire_at_a_fuel_depot_in_Lviv_after_Russian_shelling,_26-27_March_2022_(06).jpg",
+  "theme": "fuel",
+  "tags": [
+   "нефтебаз",
+   "резервуар",
+   "горит",
+   "пожар",
+   "топлив",
+   "цистерн",
+   "склад гсм"
+  ],
+  "weight": 1.8,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "side": "neutral"
+ },
+ "fuel_04": {
+  "file": "fuel_04.jpg",
+  "title": "Топливная инфраструктура: Львов",
+  "author": "State Emergency Service of Ukraine",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Fire_at_a_fuel_depot_in_Lviv_after_Russian_shelling,_26-27_March_2022_(12).jpg",
+  "theme": "fuel",
+  "tags": [],
+  "weight": 1.6,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral",
+  "disabled": true
+ },
+ "fuel_05": {
+  "file": "fuel_05.jpg",
+  "title": "Топливная инфраструктура",
+  "author": "JanNeysan",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Petrol_Station_in_Asmara.jpg",
+  "theme": "fuel",
+  "tags": [],
+  "weight": 1.6,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral",
+  "disabled": true
+ },
+ "russia_02": {
+  "file": "russia_02.jpg",
+  "title": "НПЗ на Волге",
+  "author": "Alexxx1979",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Volga_river._Saratov_Oil_Refinery_P8090741_2200.jpg",
+  "theme": "fuel",
+  "tags": [
+   "нпз",
+   "нефтеперераб",
+   "нефтезавод",
+   "волг"
+  ],
+  "weight": 1.6,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "RUS",
+  "places": [
+   "саратов"
+  ]
+ },
+ "russia_03": {
+  "file": "russia_03.jpg",
+  "title": "НПЗ и танкер на Волге",
+  "author": "Alexxx1979",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Volga_river._Saratov_Oil_Refinery_P8090744_2200.jpg",
+  "theme": "fuel",
+  "tags": [
+   "нпз",
+   "нефтеперераб",
+   "нефтезавод",
+   "танкер",
+   "нефт"
+  ],
+  "weight": 1.6,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "RUS",
+  "places": [
+   "саратов"
+  ]
+ },
+ "rail_01": {
+  "file": "rail_01.jpg",
+  "title": "Пригородный поезд",
+  "author": "MOs810",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Mariupol_train_station_5.JPG",
+  "theme": "rail",
+  "tags": [
+   "поезд",
+   "электричк",
+   "пассажир",
+   "железнодорож",
+   "ж/д"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 3.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "side": "neutral",
+  "places": [
+   "мариупол"
+  ]
+ },
+ "rail_02": {
+  "file": "rail_02.jpg",
+  "title": "Тепловоз",
+  "author": "George Chernilevsky",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Diesel_locomotive_ChME3-5947_in_Vinnitsa_railway_station,_Ukraine,_2012.jpg",
+  "theme": "rail",
+  "tags": [
+   "локомотив",
+   "тепловоз",
+   "эшелон",
+   "грузов",
+   "железнодорож",
+   "ж/д",
+   "перевозк"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral"
+ },
+ "rail_03": {
+  "file": "rail_03.jpg",
+  "title": "Вокзал",
+  "author": "Mykola Swarnyk",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Mariupol_RailwayStation.jpg",
+  "theme": "rail",
+  "tags": [
+   "вокзал",
+   "станци",
+   "железнодорож"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 3.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "side": "neutral",
+  "places": [
+   "мариупол"
+  ]
+ },
+ "rail_04": {
+  "file": "rail_04.jpg",
+  "title": "Вагоны на путях",
+  "author": "Ivan Bandura",
+  "license": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:A_freight_train_in_Kiev_(6582774151).jpg",
+  "theme": "rail",
+  "tags": [
+   "вагон",
+   "депо",
+   "железнодорож",
+   "ж/д",
+   "станци",
+   "перегон",
+   "сортировоч"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 2.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "side": "neutral"
+ },
+ "rail_05": {
+  "file": "rail_05.jpg",
+  "title": "Антоновский мост",
+  "author": "Lionua",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Antonivka_Railway_Bridge.jpg",
+  "theme": "bridge",
+  "tags": [
+   "мост",
+   "переправ",
+   "антоновск"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 3.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "side": "neutral",
+  "places": [
+   "херсон"
+  ]
+ },
+ "rail_06": {
+  "file": "rail_06.jpg",
+  "title": "Антоновский железнодорожный мост",
+  "author": "Yevhenii Ihnatiev",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Antonov_railway_bridge_in_Kherson_5.jpg",
+  "theme": "bridge",
+  "tags": [
+   "мост",
+   "переправ",
+   "антоновск",
+   "железнодорож"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral",
+  "places": [
+   "херсон"
+  ]
+ },
+ "rail_07": {
+  "file": "rail_07.jpg",
+  "title": "Мост через Днепр",
+  "author": "Yevhenii Ihnatiev",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Antonov_railway_bridge_in_Kherson.jpg",
+  "theme": "bridge",
+  "tags": [
+   "мост",
+   "переправ",
+   "антоновск"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral",
+  "places": [
+   "херсон"
+  ],
+  "disabled": true
+ },
+ "rail_08": {
+  "file": "rail_08.jpg",
+  "title": "Мост через Днепр",
+  "author": "Antares_610",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Bridge_over_the_Dnieper_River_in_Bycha%C5%AD.jpg",
+  "theme": "bridge",
+  "tags": [
+   "мост",
+   "переправ",
+   "днепр"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 3.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "side": "neutral"
+ },
+ "rail_09": {
+  "file": "rail_09.jpg",
+  "title": "Мост через реку",
+  "author": "archeopterix1",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Mahilyow_Bypass_Dnieper_Bridge_1.jpg",
+  "theme": "bridge",
+  "tags": [
+   "мост",
+   "переправ",
+   "река"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 3.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "side": "neutral"
+ },
+ "russia_04": {
+  "file": "russia_04.jpg",
+  "title": "Вокзал и поезда РЖД",
+  "author": "A.Savin",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:May2015_Volgograd_img18_Central_station.jpg",
+  "theme": "rail",
+  "tags": [
+   "ржд",
+   "вокзал",
+   "железнодорож",
+   "поезд"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 3.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "side": "RUS",
+  "places": [
+   "волгоград"
+  ]
+ },
+ "russia_05": {
+  "file": "russia_05.jpg",
+  "title": "Россия",
+  "author": "A.Savin",
+  "license": "FAL",
+  "source": "https://commons.wikimedia.org/wiki/File:Staraya_Russa_asv2018-07_various45_Railway_station.jpg",
+  "theme": "rail",
+  "tags": [],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "licenseUrl": "https://artlibre.org/licence/lal/en/",
+  "side": "RUS",
+  "disabled": true
+ },
+ "port_01": {
+  "file": "port_01.jpg",
+  "title": "Портовые краны",
+  "author": "George Chernilevsky",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Port_of_Odessa_2016_G1.jpg",
+  "theme": "port",
+  "tags": [
+   "порт",
+   "кран",
+   "причал",
+   "терминал",
+   "гаван",
+   "отгрузк",
+   "экспорт"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "side": "neutral",
+  "places": [
+   "одесс"
+  ]
+ },
+ "port_02": {
+  "file": "port_02.jpg",
+  "title": "Буксир в порту",
+  "author": "George Chernilevsky",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Port_of_Odessa_2016_G3.jpg",
+  "theme": "port",
+  "tags": [
+   "порт",
+   "буксир",
+   "судн",
+   "причал",
+   "гаван"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral",
+  "places": [
+   "одесс"
+  ]
+ },
+ "port_03": {
+  "file": "port_03.jpg",
+  "title": "Порт: Москва",
+  "author": "Maarten from Netherlands",
+  "license": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Moscow,_Shelepikhinskaya_Embankment_grain_terminal_(1).jpg",
+  "theme": "port",
+  "tags": [],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 2.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "side": "neutral",
+  "disabled": true
+ },
+ "port_04": {
+  "file": "port_04.jpg",
+  "title": "Порт: Москва",
+  "author": "karel291",
+  "license": "CC BY 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Moscow,_Shelepikhinskaya_Embankment_grain_terminal_(2).jpg",
+  "theme": "port",
+  "tags": [],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 3.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+  "side": "neutral",
+  "disabled": true
+ },
+ "port_05": {
+  "file": "port_05.jpg",
+  "title": "Порт: Москва",
+  "author": "Mike1979 Russia",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Moscow_Shelepikhinskaya_emb_Grain_Terminal_2026-02-17_7272.jpg",
+  "theme": "port",
+  "tags": [],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 3.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "side": "neutral",
+  "disabled": true
+ },
+ "grain_ship": {
+  "title": "Погрузка зерна в трюм",
+  "author": "International Maritime Organization",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:IMO_welcomes_maritime_humanitarian_corridor_in_Black_Sea_10.jpg",
+  "theme": "port",
+  "side": "neutral",
+  "tags": [
+   "зерн",
+   "зернов",
+   "пшениц",
+   "отгрузк",
+   "экспорт",
+   "сухогруз",
+   "коридор",
+   "судн"
+  ],
+  "weight": 1.6,
+  "file": "grain_ship.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "port_06": {
+  "file": "port_06.jpg",
+  "title": "Аэропорт вечером",
+  "author": "Igor Bubin",
+  "license": "GFDL 1.2",
+  "source": "https://commons.wikimedia.org/wiki/File:Airport,_Terminal_JP7445298.jpg",
+  "theme": "airport",
+  "tags": [
+   "аэропорт",
+   "аэродром",
+   "аэровокзал",
+   "авиасообщ",
+   "рейс"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "licenseUrl": "https://www.gnu.org/licenses/old-licenses/fdl-1.2.html",
+  "side": "neutral"
+ },
+ "port_07": {
+  "file": "port_07.jpg",
+  "title": "Терминал аэропорта",
+  "author": "d_proffer",
+  "license": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Boryspil_Airport_Terminal_A.jpg",
+  "theme": "airport",
+  "tags": [
+   "аэропорт",
+   "аэровокзал",
+   "терминал",
+   "борисп"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 2.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "side": "neutral"
+ },
+ "port_08": {
+  "file": "port_08.jpg",
+  "title": "Зал аэропорта",
+  "author": "Maksym Kozlenko",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Boryspil_International_Airport._Terminal_D._4.jpg",
+  "theme": "airport",
+  "tags": [
+   "аэропорт",
+   "аэровокзал",
+   "пассажир",
+   "авиасообщ"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 3.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "side": "neutral"
+ },
+ "city_01": {
+  "file": "city_01.jpg",
+  "title": "Город: Киев",
+  "author": "Р’РІР»Р°СЃРµРЅРєРѕ",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:City_Hall_of_Kyiv_during_the_Maidan_2014.jpg",
+  "theme": "city",
+  "tags": [],
+  "weight": 0.7,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 3.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "side": "UKR",
+  "disabled": true
+ },
+ "city_02": {
+  "file": "city_02.jpg",
+  "title": "Киев, Подол",
+  "author": "Гyvind Nondal",
+  "license": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Kyiv_city_view_24_October_2016.jpg",
+  "theme": "city",
+  "tags": [
+   "город",
+   "улиц",
+   "квартал",
+   "набережн",
+   "столиц"
+  ],
+  "weight": 0.7,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 2.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "side": "neutral",
+  "places": [
+   "киев"
+  ]
+ },
+ "city_03": {
+  "file": "city_03.jpg",
+  "title": "Львов",
+  "author": "Lestat (Jan Mehlich)",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Lw%C3%B3w_-_Widok_z_wie%C5%BCy_ratuszowej_01.jpg",
+  "theme": "city",
+  "tags": [
+   "город",
+   "улиц",
+   "квартал",
+   "центр"
+  ],
+  "weight": 0.7,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 3.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "side": "neutral",
+  "places": [
+   "львов"
+  ]
+ },
+ "city_04": {
+  "file": "city_04.jpg",
+  "title": "Львовская ратуша",
+  "author": "Aeou",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:1_Market_Square,_Lviv_(05).jpg",
+  "theme": "city",
+  "tags": [
+   "ратуш",
+   "город",
+   "центр",
+   "площад"
+  ],
+  "weight": 0.7,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral",
+  "places": [
+   "львов"
+  ]
+ },
+ "city_05": {
+  "file": "city_05.jpg",
+  "title": "Здание администрации",
+  "author": "BrГјcke-Osteuropa",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Mariupol_03.JPG",
+  "theme": "city",
+  "tags": [
+   "администрац",
+   "горсовет",
+   "город",
+   "власт"
+  ],
+  "weight": 0.7,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "side": "neutral",
+  "places": [
+   "мариупол"
+  ]
+ },
+ "city_06": {
+  "file": "city_06.jpg",
+  "title": "Город: Мариуполь",
+  "author": "U.S. Embassy Kyiv Ukraine",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Ambassador_Yovanovitch_Visits_Mariupol,_August_31,_2016_(30520508886).jpg",
+  "theme": "city",
+  "tags": [],
+  "weight": 0.7,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "side": "neutral",
+  "disabled": true
+ },
+ "city_07": {
+  "file": "city_07.jpg",
+  "title": "Город сверху",
+  "author": "Oleksandr Malyon",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:%D0%A1%D1%82%D0%B0%D1%80%D0%B0_%D0%B2%D0%B5%D0%B6%D0%B0_(%D0%9C%D0%B0%D1%80%D1%96%D1%83%D0%BF%D0%BE%D0%BB%D1%8C)_1.jpg",
+  "theme": "city",
+  "tags": [
+   "город",
+   "водонапорн",
+   "вод",
+   "квартал"
+  ],
+  "weight": 0.7,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral",
+  "places": [
+   "мариупол"
+  ]
+ },
+ "city_08": {
+  "file": "city_08.jpg",
+  "title": "Старая дума",
+  "author": "Oleksandr Malyon",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:%D0%91%D1%83%D0%B4%D0%B8%D0%BD%D0%BE%D0%BA_%D0%BA%D0%BE%D0%BB%D0%B8%D1%88%D0%BD%D1%8C%D0%BE%D1%97_%D0%A5%D0%B5%D1%80%D1%81%D0%BE%D0%BD%D1%81%D1%8C%D0%BA%D0%BE%D1%97_%D0%BC%D1%96%D1%81%D1%8C%D0%BA%D0%BE%D1%97_%D0%B4%D1%83%D0%BC%D0%B8_(%D0%BC%D1%83%D1%80.).jpg",
+  "theme": "city",
+  "tags": [
+   "город",
+   "центр",
+   "улиц",
+   "дума"
+  ],
+  "weight": 0.7,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral",
+  "places": [
+   "херсон"
+  ]
+ },
+ "city_09": {
+  "file": "city_09.jpg",
+  "title": "Городская администрация",
+  "author": "BrГјcke-Osteuropa",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Zaporizhzhia_City_Administration.jpg",
+  "theme": "city",
+  "tags": [
+   "администрац",
+   "город",
+   "власт",
+   "площад"
+  ],
+  "weight": 0.7,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "side": "neutral",
+  "places": [
+   "запорож"
+  ]
+ },
+ "city_13": {
+  "file": "city_13.jpg",
+  "title": "Набережная",
+  "author": "Nikolaev in Pictures",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Ingulskiy_bridge_in_Nikolaev_(Mykolaiv)_Ukraine.jpg",
+  "theme": "city",
+  "tags": [
+   "город",
+   "набережн",
+   "река",
+   "берег"
+  ],
+  "weight": 0.7,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral",
+  "places": [
+   "николаев"
+  ]
+ },
+ "city_10": {
+  "file": "city_10.jpg",
+  "title": "Разрушенный жилой дом",
+  "author": "Main Directorate of the State Emergency Service of Ukraine in Kharkiv Oblast",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Kharkiv_after_Russian_shelling,_2022-07-11_(11).jpg",
+  "theme": "ruins",
+  "tags": [
+   "разрушен",
+   "жил",
+   "многоэтаж",
+   "дом",
+   "прилёт",
+   "обстрел",
+   "попадан"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "side": "neutral",
+  "places": [
+   "харьков"
+  ]
+ },
+ "city_11": {
+  "file": "city_11.jpg",
+  "title": "Улица после обстрела",
+  "author": "National Police of Ukraine",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Destructions_in_Kherson_after_Russian_attack,_2024-05-15_(01).jpg",
+  "theme": "ruins",
+  "tags": [
+   "разрушен",
+   "жил",
+   "дом",
+   "обстрел",
+   "улиц",
+   "поврежден"
+  ],
+  "weight": 1.2,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "side": "neutral",
+  "places": [
+   "херсон"
+  ]
+ },
+ "city_12": {
+  "file": "city_12.jpg",
+  "title": "Улица после обстрела",
+  "author": "National Police of Ukraine",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Destructions_in_Kherson_after_Russian_attack,_2024-05-15_(02).jpg",
+  "theme": "ruins",
+  "tags": [
+   "обстрел",
+   "улиц",
+   "поврежден",
+   "разрушен",
+   "жител"
+  ],
+  "weight": 1.2,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "side": "neutral",
+  "places": [
+   "херсон"
+  ]
+ },
+ "ruins_01": {
+  "file": "ruins_01.jpg",
+  "title": "Подбитый танк на путях",
+  "author": "РњС–РЅС–СЃС‚РµСЂСЃС‚РІРѕ РІРЅСѓС‚СЂС–С€РЅС–С… СЃРїСЂР°РІ РЈРєСЂР°С—РЅРё",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Russian_tank_trapped_after_Ukrainians_demolished_a_bridge.jpg",
+  "theme": "ruins",
+  "tags": [
+   "подбит",
+   "уничтожен",
+   "обломк",
+   "мост",
+   "танк",
+   "разрушен",
+   "техник"
+  ],
+  "weight": 1.2,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "side": "neutral",
+  "loss": true
+ },
+ "ruins_02": {
+  "file": "ruins_02.jpg",
+  "title": "Взорванный мост",
+  "author": "Oleksandr Ratushniak",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Outskirts_of_Kyiv_after_Russian_invasion_of_Ukraine_2.jpg",
+  "theme": "bridge",
+  "tags": [
+   "взорван",
+   "мост",
+   "подорв",
+   "переправ",
+   "разрушен"
+  ],
+  "weight": 1.4,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral",
+  "places": [
+   "ирпен",
+   "киев"
+  ]
+ },
+ "ruins_03": {
+  "file": "ruins_03.jpg",
+  "title": "Спасатели тушат пожар",
+  "author": "State Emergency Service of Ukraine",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Ukrainian_firefighters_douse_the_flames_of_a_fire_caused_by_Russian_shelling_in_Lisichansk,_on_July_1,_2022.jpg",
+  "theme": "ruins",
+  "tags": [
+   "пожар",
+   "тушен",
+   "спасател",
+   "прилёт",
+   "горит",
+   "сгорел"
+  ],
+  "weight": 1.2,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "side": "neutral",
+  "places": [
+   "лисичанск"
+  ]
+ },
+ "ruins_04": {
+  "file": "ruins_04.jpg",
+  "title": "Спасатель на пожаре",
+  "author": "РњС–РЅС–СЃС‚РµСЂСЃС‚РІРѕ РІРЅСѓС‚СЂС–С€РЅС–С… СЃРїСЂР°РІ РЈРєСЂР°С—РЅРё",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Ukrainian_firefighters_put_out_a_fire_in_Mykolaiv_caused_by_Russian_attacks_(1).jpg",
+  "theme": "ruins",
+  "tags": [
+   "пожар",
+   "тушен",
+   "спасател",
+   "завал",
+   "прилёт",
+   "дым"
+  ],
+  "weight": 1.2,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "side": "neutral",
+  "places": [
+   "николаев"
+  ],
+  "focus": "center 30%"
+ },
+ "fire": {
+  "file": "fire.jpg",
+  "title": "Дым над городом",
+  "author": "Doggo19292",
+  "license": "Attribution",
+  "source": "https://commons.wikimedia.org/wiki/File:Industrial_Fire_Smoke.jpg",
+  "theme": "ruins",
+  "tags": [
+   "дым",
+   "пожар",
+   "задымлен",
+   "горит"
+  ],
+  "changes": "Уменьшение; чёрно-белое отображение в газете.",
+  "side": "neutral",
+  "weight": 1.2
+ },
+ "ruins_theatre": {
+  "title": "Разрушенный драмтеатр Мариуполя",
+  "author": "Lirhan2016",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Destroyed_theatre_in_Mariupol.jpg",
+  "theme": "ruins",
+  "side": "neutral",
+  "tags": [
+   "драмтеатр",
+   "театр",
+   "разрушен",
+   "руин",
+   "авиаудар",
+   "мариупол"
+  ],
+  "weight": 1.3,
+  "file": "ruins_theatre.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "azovstal_01": {
+  "title": "Дым над «Азовсталью»",
+  "author": "armyinform.com.ua",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:%D0%91%D0%BE%D1%97_%D0%B7%D0%B0_%D0%90%D0%B7%D0%BE%D0%B2%D1%81%D1%82%D0%B0%D0%BB%D1%8C.jpg",
+  "theme": "ruins",
+  "side": "neutral",
+  "tags": [
+   "азовстал",
+   "комбинат",
+   "осада азовстал"
+  ],
+  "places": [
+   "мариупол"
+  ],
+  "weight": 1.6,
+  "file": "azovstal_01.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "azovstal_02": {
+  "title": "Комбинат «Азовсталь»",
+  "author": "Chad Nagle",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Azovstal_iron_and_steel_factory,_Mariupol,_Ukraine_2.jpg",
+  "theme": "economy",
+  "side": "neutral",
+  "tags": [
+   "азовстал",
+   "металлург",
+   "комбинат",
+   "сталь",
+   "завод"
+  ],
+  "places": [
+   "мариупол"
+  ],
+  "file": "azovstal_02.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете.",
+  "weight": 1
+ },
+ "politics_01": {
+  "file": "politics_01.jpg",
+  "title": "Саммит НАТО",
+  "author": "U.S. Mission to NATO",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NATO_leaders_meeting_at_the_2022_Madrid_Summit_(1).jpg",
+  "theme": "politics",
+  "tags": [
+   "нато",
+   "саммит",
+   "альянс",
+   "североатлант",
+   "лидер"
+  ],
+  "weight": 1.1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "side": "neutral"
+ },
+ "politics_02": {
+  "file": "politics_02.jpg",
+  "title": "Заседание НАТО",
+  "author": "U.S. Mission to NATO",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NATO_leaders_meeting_at_the_2022_Madrid_Summit_(2).jpg",
+  "theme": "politics",
+  "tags": [
+   "нато",
+   "саммит",
+   "заседан",
+   "делегац",
+   "альянс",
+   "санкц",
+   "пакет",
+   "евросоюз",
+   "заморозк"
+  ],
+  "weight": 1.1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "side": "neutral"
+ },
+ "politics_03": {
+  "file": "politics_03.jpg",
+  "title": "Лидеры стран НАТО",
+  "author": "U. S. Department of State - The U.S. Mission to NATO (USNATO).",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:President_Joe_Biden_(front_row,_fifth_from_right)_and_other_North_Atlantic_Treaty_Organization_(NATO)_leaders_at_the_NATO_Summit_in_Madrid,_June_29%E2%80%9330,_2022_-_IMG_2325.jpg",
+  "theme": "politics",
+  "tags": [
+   "нато",
+   "саммит",
+   "лидер",
+   "альянс"
+  ],
+  "weight": 1.1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "side": "neutral",
+  "focus": "center 45%"
+ },
+ "politics_04": {
+  "file": "politics_04.jpg",
+  "title": "Зал Совбеза ООН",
+  "author": "Patrick Gruban",
+  "license": "CC BY-SA 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:United_Nations_Security_Council.jpg",
+  "theme": "politics",
+  "tags": [
+   "совбез",
+   "совет безопасности оон",
+   "резолюц",
+   "оон",
+   "заседан",
+   "санкц",
+   "осужд"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 2.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+  "side": "neutral"
+ },
+ "politics_05": {
+  "file": "politics_05.jpg",
+  "title": "Политические переговоры",
+  "author": "European Parliament",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:The_European_Parliament_plenary_session_-_July_2025_-_54645471120.jpg",
+  "theme": "politics",
+  "tags": [],
+  "weight": 1.1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "side": "neutral",
+  "disabled": true
+ },
+ "politics_09": {
+  "file": "politics_09.jpg",
+  "title": "Штаб-квартира ООН",
+  "author": "Jakub HaЕ‚un",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Headquarters_of_the_United_Nations,_New_York_City,_20231001_1103_1006.jpg",
+  "theme": "politics",
+  "tags": [
+   "оон",
+   "генассамбле",
+   "штаб-квартир",
+   "нью-йорк"
+  ],
+  "weight": 1.1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "side": "neutral"
+ },
+ "politics_10": {
+  "file": "politics_10.jpg",
+  "title": "ООН на Ист-Ривер",
+  "author": "Jakub HaЕ‚un",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Shore_of_the_East_River_with_Headquarters_of_the_United_Nations,_New_York_City,_20231005_1131_2226.jpg",
+  "theme": "politics",
+  "tags": [
+   "оон",
+   "нью-йорк",
+   "генассамбле"
+  ],
+  "weight": 1.1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "side": "neutral",
+  "disabled": true
+ },
+ "politics_06": {
+  "file": "politics_06.jpg",
+  "title": "Президент Украины",
+  "author": "The Presidential Office of Ukraine",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Address_to_the_nation_by_President_Volodymyr_Zelenskyy_-_20th_March_2022.jpg",
+  "theme": "politics",
+  "tags": [
+   "зеленск",
+   "президент украин",
+   "обращен",
+   "офис президент"
+  ],
+  "weight": 1.5,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "UKR",
+  "focus": "center 25%"
+ },
+ "politics_07": {
+  "file": "politics_07.jpg",
+  "title": "Встреча президентов Украины и Польши",
+  "author": "President of Ukraine Volodymyr Zelenskyy Official website",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:President_of_Ukraine_Volodymyr_Zelenskyy_and_President_of_Poland_Andrzej_Duda_meet_in_Poland,_20_January_2022.jpg",
+  "theme": "politics",
+  "tags": [
+   "польш",
+   "дуда",
+   "визит",
+   "варшав",
+   "зеленск"
+  ],
+  "weight": 1.4,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "side": "UKR",
+  "focus": "center 25%"
+ },
+ "politics_11": {
+  "file": "politics_11.jpg",
+  "title": "Президент Украины",
+  "author": "President of Ukraine from РЈРєСЂР°С—РЅР°",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Volodymyr_Zelenskyy_in_2022.jpg",
+  "theme": "politics",
+  "tags": [
+   "зеленск",
+   "президент украин"
+  ],
+  "weight": 1.5,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "side": "UKR",
+  "focus": "center 20%"
+ },
+ "politics_08": {
+  "file": "politics_08.jpg",
+  "title": "Президент России",
+  "author": "kremlin.ru",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Vladimir_Putin_(2022-10-10).jpg",
+  "theme": "politics",
+  "tags": [
+   "путин",
+   "президент росси",
+   "совещан",
+   "совбез",
+   "кремл"
+  ],
+  "weight": 1.5,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "side": "RUS",
+  "focus": "center 20%"
+ },
+ "russia_01": {
+  "file": "russia_01.jpg",
+  "title": "Большой Кремлёвский дворец",
+  "author": "Р®СЂРёР№ Р”.Рљ.",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Grand_Kremlin_Palace_in_summer_sunset_light_2025-8.jpg",
+  "theme": "politics",
+  "tags": [
+   "кремл",
+   "москв",
+   "администрац президент"
+  ],
+  "weight": 1.1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "side": "RUS"
+ },
+ "ru_duma": {
+  "title": "Пленарное заседание Госдумы",
+  "author": "The Presidential Press and Information Office",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Vladimir_Putin_Speech_at_State_Duma_plenary_session_2020-03-10_05.jpg",
+  "theme": "politics",
+  "side": "RUS",
+  "tags": [
+   "госдум",
+   "дум",
+   "депутат",
+   "законопроект",
+   "парламент",
+   "закон"
+  ],
+  "weight": 1.4,
+  "file": "ru_duma.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ru_putin_duma": {
+  "title": "Выступление президента России",
+  "author": "The Presidential Press and Information Office",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Vladimir_Putin_Speech_at_State_Duma_plenary_session_2020-03-10_06.jpg",
+  "theme": "politics",
+  "side": "RUS",
+  "tags": [
+   "путин",
+   "обращен",
+   "послан",
+   "выступлен",
+   "президент росси"
+  ],
+  "focus": "center 25%",
+  "weight": 1.3,
+  "file": "ru_putin_duma.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ru_lavrov": {
+  "title": "Министр иностранных дел России",
+  "author": "U.S. Department of State",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Sergey_Lavrov_February_2016.jpg",
+  "theme": "politics",
+  "side": "RUS",
+  "tags": [
+   "лавров",
+   "мид росси",
+   "министр иностранн",
+   "дипломат",
+   "переговор"
+  ],
+  "focus": "center 25%",
+  "weight": 1.5,
+  "file": "ru_lavrov.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ru_shoigu": {
+  "title": "Министр обороны России",
+  "author": "Presidential Executive Office of Russia",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Sergei_Shoigu_(2022-01-13).jpg",
+  "theme": "politics",
+  "side": "RUS",
+  "tags": [
+   "шойгу",
+   "министр оборон",
+   "минобороны",
+   "доклад",
+   "совещан"
+  ],
+  "focus": "center 30%",
+  "weight": 1.5,
+  "file": "ru_shoigu.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ru_protest": {
+  "title": "Антивоенная акция в Москве",
+  "author": "Акутагава",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Protests_against_war_in_Ukraine_in_Moscow_(24_February_2022)_2.jpg",
+  "theme": "politics",
+  "side": "RUS",
+  "tags": [
+   "антивоен",
+   "протест",
+   "митинг",
+   "акци",
+   "задержан",
+   "недовольств",
+   "пикет"
+  ],
+  "focus": "center 35%",
+  "weight": 1.4,
+  "file": "ru_protest.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "economy_01": {
+  "file": "economy_01.jpg",
+  "title": "Разливка стали",
+  "author": "Yuriy Ivanov / Р®СЂРёР№ РРІР°РЅРѕРІ",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:RIAN_archive_35522_Teeming_operation_in_the_blast_furnace_plant_of_the_Kuibyshev_Steel_Works_in_Kramatorsk.jpg",
+  "theme": "economy",
+  "tags": [
+   "металлург",
+   "сталь",
+   "плавк",
+   "ковш",
+   "завод",
+   "комбинат",
+   "промышленн"
+  ],
+  "weight": 1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 3.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "side": "neutral",
+  "focus": "center 40%"
+ },
+ "economy_03": {
+  "file": "economy_03.jpg",
+  "title": "Пшеничное поле",
+  "author": "Raimond Spekking",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Wheat_fields_in_Ukraine-5961.jpg",
+  "theme": "economy",
+  "tags": [
+   "урожай",
+   "зерн",
+   "пшениц",
+   "посевн",
+   "аграр",
+   "сельхоз",
+   "поле",
+   "уборк"
+  ],
+  "weight": 1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral"
+ },
+ "economy_04": {
+  "file": "economy_04.jpg",
+  "title": "Поле пшеницы",
+  "author": "Raimond Spekking",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Wheat_fields_in_Ukraine-5962.jpg",
+  "theme": "economy",
+  "tags": [
+   "урожай",
+   "пшениц",
+   "поле",
+   "аграр",
+   "сельхоз"
+  ],
+  "weight": 1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral"
+ },
+ "economy_05": {
+  "file": "economy_05.jpg",
+  "title": "Экономика",
+  "author": "Ank Kumar",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Frankfurt_Stock_Exchange_(Ank_Kumar)_05.jpg",
+  "theme": "economy",
+  "tags": [],
+  "weight": 1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral",
+  "disabled": true
+ },
+ "economy_06": {
+  "file": "economy_06.jpg",
+  "title": "Стройплощадка",
+  "author": "Dietmar Rabich",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Br%C3%BCckenbaustelle_der_Deutschen_Bahn_--_2016_--_2011.jpg",
+  "theme": "economy",
+  "tags": [
+   "стройк",
+   "строительств",
+   "возвед",
+   "кран",
+   "площадк",
+   "завод",
+   "цех"
+  ],
+  "weight": 1.2,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral"
+ },
+ "economy_07": {
+  "file": "economy_07.jpg",
+  "title": "Экономика",
+  "author": "User:Bobamnertiopsis",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:2008_Ukraine_mine_collapse.jpg",
+  "theme": "economy",
+  "tags": [],
+  "weight": 1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 3.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "side": "neutral",
+  "disabled": true
+ },
+ "economy_08": {
+  "file": "economy_08.jpg",
+  "title": "Экономика: Лисичанск",
+  "author": "Р›С–РѕРЅРєС–РЅРі",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Melnykov_coal_mine_in_Lysychansk_017.jpg",
+  "theme": "economy",
+  "tags": [],
+  "weight": 1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral",
+  "disabled": true
+ },
+ "factory": {
+  "file": "factory.jpg",
+  "title": "Цех",
+  "author": "Jincong Peng",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:The_production_line.jpg",
+  "theme": "economy",
+  "tags": [
+   "завод",
+   "производств",
+   "предприят",
+   "цех",
+   "мощност",
+   "сборк",
+   "выпуск"
+  ],
+  "changes": "Уменьшение; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral",
+  "weight": 1
+ },
+ "cleanroom": {
+  "file": "cleanroom.jpg",
+  "title": "Чистая комната",
+  "author": "NASA",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Clean_room.jpg",
+  "theme": "tech",
+  "tags": [
+   "процессор",
+   "микроэлектрон",
+   "полупровод",
+   "чип",
+   "лаборатор",
+   "исследован",
+   "нии"
+  ],
+  "changes": "Уменьшение; чёрно-белое отображение в газете.",
+  "side": "neutral",
+  "weight": 1.3
+ },
+ "tech_servers": {
+  "title": "Серверный зал",
+  "author": "BalticServers.com",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg",
+  "theme": "tech",
+  "side": "neutral",
+  "tags": [
+   "искусственн",
+   "нейросет",
+   "сервер",
+   "вычисл",
+   "суперкомпьют",
+   "алгоритм",
+   "цифров",
+   "центр обработки",
+   "кибер"
+  ],
+  "weight": 1.5,
+  "file": "tech_servers.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ru_rouble": {
+  "title": "Банкноты Банка России",
+  "author": "Центральный банк Российской Федерации",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Current_Russian_ruble_(banknotes).png",
+  "theme": "economy",
+  "side": "RUS",
+  "tags": [
+   "рубл",
+   "курс",
+   "центробанк",
+   "инфляц",
+   "бюджет",
+   "банк",
+   "денег",
+   "деньг"
+  ],
+  "weight": 1.3,
+  "file": "ru_rouble.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "economy_02": {
+  "file": "economy_02.jpg",
+  "title": "Церемония вручения знамени",
+  "author": "President Of Ukraine",
+  "license": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File:President_Volodymyr_Zelenskyy_congratulated_the_Defenders_of_Ukraine_on_1_October_2024_-_17.jpg",
+  "theme": "army",
+  "tags": [
+   "церемони",
+   "награжд",
+   "знам",
+   "присяг",
+   "парад"
+  ],
+  "weight": 1.05,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "side": "UKR"
+ },
+ "army_01": {
+  "file": "army_01.jpg",
+  "title": "Венчание военных",
+  "author": "РњС–РЅС–СЃС‚РµСЂСЃС‚РІРѕ РІРЅСѓС‚СЂС–С€РЅС–С… СЃРїСЂР°РІ РЈРєСЂР°С—РЅРё",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Ukrainian_soldiers_praying.jpg",
+  "theme": "army",
+  "tags": [
+   "венча",
+   "свадьб",
+   "капеллан",
+   "священник"
+  ],
+  "weight": 1.05,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "side": "UKR",
+  "focus": "center 30%"
+ },
+ "army_02": {
+  "file": "army_02.jpg",
+  "title": "Военнослужащие",
+  "author": "Becker1999 from Grove City, OH",
+  "license": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Rally_in_support_of_Ukraine_in_Columbus,_Ohio,_United_States,_26_February_2022_(51906586684)_-_edited.jpg",
+  "theme": "army",
+  "tags": [],
+  "weight": 1.05,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 2.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "side": "UKR",
+  "disabled": true
+ },
+ "army_03": {
+  "file": "army_03.jpg",
+  "title": "Украинский спецназ в руинах",
+  "author": "Mariupol City Council",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Ukrainian_soldiers_in_mariupol.jpg",
+  "theme": "army",
+  "tags": [
+   "ссо",
+   "спецназ",
+   "мариупол",
+   "уличн",
+   "бои в город",
+   "руин"
+  ],
+  "weight": 1.05,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "side": "UKR",
+  "focus": "center 55%"
+ },
+ "army_04": {
+  "file": "army_04.jpg",
+  "title": "Военнослужащие",
+  "author": "State Emergency Service of Ukraine",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:!_Explosive_objects_in_War_in_Ukraine,_2022_(10).jpg",
+  "theme": "army",
+  "tags": [],
+  "weight": 1.05,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "side": "UKR",
+  "disabled": true
+ },
+ "army_05": {
+  "file": "army_05.jpg",
+  "title": "Сгоревшая техника под мостом",
+  "author": "Enno Lenze",
+  "license": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Ukraine_2022_IMG_8535_(52409426444).jpg",
+  "theme": "ruins",
+  "tags": [
+   "подбит",
+   "уничтожен",
+   "обломк",
+   "сгоревш",
+   "колонн",
+   "техник"
+  ],
+  "weight": 1.2,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 2.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "side": "neutral",
+  "loss": true
+ },
+ "army_06": {
+  "file": "army_06.jpg",
+  "title": "Военнослужащие",
+  "author": "зЋ„еЏІз”џ",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Antelope_Air_Defense_System_in_CCK_Air_Force_Base_20111112.jpg",
+  "theme": "army",
+  "tags": [],
+  "weight": 1.05,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 3.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "side": "neutral",
+  "disabled": true
+ },
+ "army_07": {
+  "file": "army_07.jpg",
+  "title": "Оператор FPV-дрона",
+  "author": "РђСЂРјС–СЏInform",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:UA_military_FPV_drones_02.jpg",
+  "theme": "army",
+  "tags": [
+   "fpv",
+   "фпв",
+   "оператор",
+   "дрон",
+   "беспилот",
+   "бпла",
+   "очк"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "side": "UKR",
+  "focus": "center 25%"
+ },
+ "army_08": {
+  "file": "army_08.jpg",
+  "title": "FPV-дрон",
+  "author": "РђСЂРјС–СЏInform",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:UA_military_FPV_drones_05.jpg",
+  "theme": "army",
+  "tags": [
+   "fpv",
+   "фпв",
+   "дрон",
+   "беспилот",
+   "бпла",
+   "камикадз",
+   "квадрокоптер"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "side": "neutral"
+ },
+ "army_09": {
+  "file": "army_09.jpg",
+  "title": "Военный госпиталь",
+  "author": "Markoshcp",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:%D0%92%D0%BE%D1%98%D0%BD%D0%B0_%D0%B1%D0%BE%D0%BB%D0%BD%D0%B8%D1%86%D0%B0_%D0%BD%D0%B0_%D0%92%D1%80%D0%B0%D1%87%D0%B0%D1%80%D1%83.JPG",
+  "theme": "aid",
+  "tags": [
+   "госпитал",
+   "военн госпитал",
+   "ранен",
+   "лечен"
+  ],
+  "weight": 1.1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 3.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "side": "UKR",
+  "places": [
+   "львов"
+  ]
+ },
+ "aid_06": {
+  "file": "aid_06.jpg",
+  "title": "Американские инструкторы",
+  "author": "U.S. Army 69PAD by Pfc. Andrea Torres",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Medical_Evacuation_Training_-Image_2_of_5-_(4706467).jpg",
+  "theme": "army",
+  "tags": [
+   "инструктор",
+   "нато",
+   "американ",
+   "сша",
+   "обучен",
+   "подготовк",
+   "тренинг"
+  ],
+  "weight": 1.05,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "side": "WEST"
+ },
+ "aid_07": {
+  "file": "aid_07.jpg",
+  "title": "Учения с участием инструкторов",
+  "author": "U.S. Army 69PAD by Pfc. Andrea Torres",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Medical_Evacuation_Training_-Image_5_of_5-_(4706473).jpg",
+  "theme": "army",
+  "tags": [
+   "инструктор",
+   "учени",
+   "нато",
+   "американ",
+   "сша",
+   "подготовк"
+  ],
+  "weight": 1.05,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "side": "WEST",
+  "focus": "center 30%"
+ },
+ "aid_01": {
+  "file": "aid_01.jpg",
+  "title": "Гуманитарный фургон",
+  "author": "Cogitato",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Humanitarian_aid_on_Putin_Lviv.jpg",
+  "theme": "aid",
+  "tags": [
+   "гуманитар",
+   "помощ",
+   "медикамент",
+   "фургон",
+   "доставк"
+  ],
+  "weight": 1.1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral",
+  "places": [
+   "львов"
+  ]
+ },
+ "aid_02": {
+  "file": "aid_02.jpg",
+  "title": "Помощь больнице",
+  "author": "Revival Foundation",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Humanitarian_aid_delivery_by_Revival.jpg",
+  "theme": "aid",
+  "tags": [
+   "гуманитар",
+   "медикамент",
+   "больниц",
+   "детск",
+   "помощ",
+   "врач"
+  ],
+  "weight": 1.1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "UKR",
+  "focus": "center 35%",
+  "places": [
+   "запорож"
+  ]
+ },
+ "aid_03": {
+  "file": "aid_03.jpg",
+  "title": "Беженцы на вокзале",
+  "author": "Kamil CzaiЕ„ski",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Warsaw_Central_Station_during_Ukrainian_refugee_crisis_02.jpg",
+  "theme": "aid",
+  "tags": [
+   "беженц",
+   "вокзал",
+   "переселенц",
+   "эвакуац",
+   "польш"
+  ],
+  "weight": 1.1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral"
+ },
+ "aid_04": {
+  "file": "aid_04.jpg",
+  "title": "Беженцы на перроне",
+  "author": "Kamil CzaiЕ„ski",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Warsaw_Central_Station_during_Ukrainian_refugee_crisis_12.jpg",
+  "theme": "aid",
+  "tags": [
+   "беженц",
+   "эвакуац",
+   "поезд",
+   "перрон",
+   "польш",
+   "выезд"
+  ],
+  "weight": 1.1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral"
+ },
+ "aid_05": {
+  "file": "aid_05.jpg",
+  "title": "Очередь на эвакуационный поезд",
+  "author": "A1",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Evacuation_from_Darnytsia_railway_station.jpg",
+  "theme": "aid",
+  "tags": [
+   "эвакуац",
+   "беженц",
+   "перрон",
+   "ожидан",
+   "поезд"
+  ],
+  "weight": 1.1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral"
+ },
+ "aid_08": {
+  "file": "aid_08.jpg",
+  "title": "Машина скорой помощи",
+  "author": "Alex Blokha",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Taiwan_supports_Ukraine._Ambulance_in_Dnipro.jpg",
+  "theme": "aid",
+  "tags": [
+   "скор",
+   "медик",
+   "ранен",
+   "санитар",
+   "эвакуац ранен"
+  ],
+  "weight": 1.1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "UKR",
+  "places": [
+   "днепр"
+  ]
+ },
+ "aid_09": {
+  "file": "aid_09.jpg",
+  "title": "Скорая помощь",
+  "author": "Alex Blokha",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Czech_help_to_Ukraine._Ambulance_in_Dnipro.jpg",
+  "theme": "aid",
+  "tags": [
+   "скор",
+   "медик",
+   "ранен",
+   "санитар",
+   "реанимоб"
+  ],
+  "weight": 1.1,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral",
+  "places": [
+   "днепр"
+  ]
+ },
+ "ua_pows": {
+  "title": "Обмен пленными",
+  "author": "President Of Ukraine from Україна",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Ukraine_brings_103_soldiers_home_in_latest_prisoner_exchange_with_russia._(53993898247).jpg",
+  "theme": "aid",
+  "side": "UKR",
+  "tags": [
+   "обмен",
+   "пленн",
+   "освобожден",
+   "вернул",
+   "возвращен"
+  ],
+  "focus": "center 35%",
+  "weight": 1.6,
+  "file": "ua_pows.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "life_01": {
+  "file": "life_01.jpg",
+  "title": "Станция метро",
+  "author": "Roland Geider ( Ogre )",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Kiev_metro_-_station_Palats_Ukraina_-_002.jpg",
+  "theme": "life",
+  "tags": [
+   "метро",
+   "станц",
+   "убежищ",
+   "укрыт"
+  ],
+  "weight": 0.8,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "side": "neutral",
+  "places": [
+   "киев"
+  ]
+ },
+ "life_02": {
+  "file": "life_02.jpg",
+  "title": "Станция метро",
+  "author": "Roland Geider ( Ogre )",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Kiev_metro_-_station_Palats_Ukraina_-_003.jpg",
+  "theme": "life",
+  "tags": [
+   "метро",
+   "станц",
+   "убежищ"
+  ],
+  "weight": 0.8,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "side": "neutral",
+  "places": [
+   "киев"
+  ],
+  "disabled": true
+ },
+ "life_03": {
+  "file": "life_03.jpg",
+  "title": "Здание школы",
+  "author": "Urum",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:County_hospital,_Ananiv.jpg",
+  "theme": "life",
+  "tags": [
+   "школ",
+   "училищ",
+   "здание",
+   "учебн"
+  ],
+  "weight": 0.8,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "UKR"
+ },
+ "life_04": {
+  "file": "life_04.jpg",
+  "title": "Городская больница",
+  "author": "VKras",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Hospital_no.16;_Dnipro,_Ukraine;_11OCT19.jpg",
+  "theme": "life",
+  "tags": [
+   "больниц",
+   "поликлиник",
+   "госпитал",
+   "медучрежден",
+   "скор"
+  ],
+  "weight": 0.8,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 4.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "side": "neutral",
+  "places": [
+   "днепр"
+  ]
+ },
+ "life_05": {
+  "file": "life_05.jpg",
+  "title": "Открытие учебного пространства",
+  "author": "usembassykyiv",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Ambassador_Brink_visits_renovated_school,_Bohdanivka,_Ukraine_on_July_24,_2024_-_9.jpg",
+  "theme": "life",
+  "tags": [
+   "образован",
+   "школ",
+   "учебн",
+   "открыт",
+   "презентац"
+  ],
+  "weight": 0.8,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "side": "UKR"
+ },
+ "life_06": {
+  "file": "life_06.jpg",
+  "title": "Хлеб",
+  "author": "Р’С–С‰СѓРЅ",
+  "license": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B0%D0%BB%D1%8F%D0%BD%D0%B8%D1%86%D1%8F,_%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B0_%D0%B2_%D0%BF%D0%B5%D0%BA%D0%B0%D1%80%D0%BD%D1%96,_2024_%D1%80.jpg",
+  "theme": "life",
+  "tags": [
+   "хлеб",
+   "продовольств",
+   "продукт",
+   "пищ"
+  ],
+  "weight": 0.8,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "side": "neutral"
+ },
+ "life_07": {
+  "file": "life_07.jpg",
+  "title": "Городская жизнь",
+  "author": "LabbertГ© K.J.",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Chernivtsi_600_Years_(15)a.jpg",
+  "theme": "life",
+  "tags": [],
+  "weight": 0.8,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY-SA 3.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "side": "neutral",
+  "disabled": true
+ },
+ "life_08": {
+  "file": "life_08.jpg",
+  "title": "Хлебозавод",
+  "author": "R_Matselukh",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Hlibodar_1.jpg",
+  "theme": "life",
+  "tags": [
+   "хлебозавод",
+   "пекарн",
+   "хлеб",
+   "продовольств",
+   "выпечк"
+  ],
+  "weight": 0.8,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете.",
+  "side": "neutral"
+ },
+ "life_09": {
+  "file": "life_09.jpg",
+  "title": "Люди в подвале-укрытии",
+  "author": "Chabad Lubavitch",
+  "license": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:As_bombs_bear_down,_taking_shelter_in_cold_basements_(51926803049).jpg",
+  "theme": "life",
+  "tags": [
+   "убежищ",
+   "подвал",
+   "укрыт",
+   "бомбоубежищ",
+   "тревог",
+   "жител"
+  ],
+  "weight": 1.3,
+  "changes": "Уменьшение до 720 px; чёрно-белое отображение в газете. Адаптация распространяется по CC BY 2.0.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "side": "neutral"
+ },
+ "ru_army_01": {
+  "title": "Российские десантники на аэродроме",
+  "author": "Unknown authorUnknown author",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:%D0%92%D0%B7%D1%8F%D1%82%D0%B8%D0%B5_%D0%BF%D0%BE%D0%B4_%D0%BA%D0%BE%D0%BD%D1%82%D1%80%D0%BE%D0%BB%D1%8C_%D0%B0%D1%8D%D1%80%D0%BE%D0%B4%D1%80%D0%BE%D0%BC%D0%B0_%D0%BD%D0%B0_%D1%82%D0%B5%D1%80%D1%80%D0%B8%D1%82%D0%BE%D1%80%D0%B8%D0%B8_%D0%A3%D0%BA%D1%80%D0%B0%D0%B8%D0%BD%D1%8B_009.png",
+  "theme": "army",
+  "side": "RUS",
+  "tags": [
+   "вдв",
+   "десант",
+   "аэродром",
+   "гостомел",
+   "десантник",
+   "штурм",
+   "захват",
+   "высадк"
+  ],
+  "generic": true,
+  "weight": 1.3,
+  "file": "ru_army_01.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ru_army_02": {
+  "title": "Российский военный в колонне",
+  "author": "Unknown authorUnknown author",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:%D0%92%D1%8B%D0%B4%D0%B2%D0%B8%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5_%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%BE%D0%B1%D0%B8%D0%BB%D1%8C%D0%BD%D0%BE%D0%B9_%D0%BA%D0%BE%D0%BB%D0%BE%D0%BD%D0%BD%D1%8B_%D1%81%D0%BD%D0%B0%D0%B1%D0%B6%D0%B5%D0%BD%D0%B8%D1%8F_%D0%92%D0%A1_%D0%A0%D0%A4_%D0%B2_%D0%A5%D0%B0%D1%80%D1%8C%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BE%D0%B1%D0%BB._003.png",
+  "theme": "army",
+  "side": "RUS",
+  "tags": [
+   "колонн",
+   "марш",
+   "переброск",
+   "наступ",
+   "войск",
+   "группировк"
+  ],
+  "focus": "center 35%",
+  "generic": true,
+  "file": "ru_army_02.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете.",
+  "weight": 1.05
+ },
+ "ru_art_01": {
+  "title": "Российская САУ «Мста-С»",
+  "author": "Unknown authorUnknown author",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D1%80%D1%88_%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D1%85_%D0%B0%D1%80%D1%82%D0%B8%D0%BB%D0%BB%D0%B5%D1%80%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D1%85_%D0%BF%D0%BE%D0%B4%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B9_%D0%B2_%D1%85%D0%BE%D0%B4%D0%B5_%D0%B2%D1%82%D0%BE%D1%80%D0%B6%D0%B5%D0%BD%D0%B8%D1%8F_%D0%BD%D0%B0_%D0%A3%D0%BA%D1%80%D0%B0%D0%B8%D0%BD%D1%83_007.png",
+  "theme": "army",
+  "side": "RUS",
+  "tags": [
+   "артиллер",
+   "гаубиц",
+   "самоходн",
+   "мста",
+   "наступ",
+   "колонн",
+   "огнев"
+  ],
+  "generic": true,
+  "weight": 1.2,
+  "file": "ru_art_01.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ru_trench_01": {
+  "title": "Российский миномётный расчёт",
+  "author": "Ministry of Defence of the Russian Federation",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Russian_troops_in_northeastern_Ukraine_(February_2023).jpg",
+  "theme": "army",
+  "side": "RUS",
+  "tags": [
+   "миномёт",
+   "миномет",
+   "окоп",
+   "позици",
+   "оборон",
+   "расчёт",
+   "траншей"
+  ],
+  "focus": "center 30%",
+  "generic": true,
+  "file": "ru_trench_01.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете.",
+  "weight": 1.05
+ },
+ "ru_loss_01": {
+  "title": "Подбитый российский танк",
+  "author": "Міністерство внутрішніх справ України (Ministry of Internal Affairs of Ukraine)",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Destruction_of_Russian_tanks_by_Ukrainian_troops_in_Mariupol_(3)_(cropped).jpg",
+  "theme": "army",
+  "side": "RUS",
+  "tags": [
+   "подбит",
+   "уничтожен",
+   "потер",
+   "танк",
+   "брошен",
+   "трофе"
+  ],
+  "loss": true,
+  "weight": 1.2,
+  "file": "ru_loss_01.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ru_landing_01": {
+  "title": "Морской десант",
+  "author": "Defense Ministry of Russian Federation \n\nМинистерство обороны Российской Федерац",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Russian_Black_Sea_Fleet_amphibious_landing_exercise_as_a_part_of_the_combined_military_exercises_near_the_coast_of_the_Crimean_peninsula,_2012.jpg",
+  "theme": "navy",
+  "side": "RUS",
+  "tags": [
+   "десант",
+   "высадк",
+   "морск",
+   "амфиби",
+   "побережь",
+   "бдк",
+   "морпех",
+   "плацдарм"
+  ],
+  "weight": 1.8,
+  "file": "ru_landing_01.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ru_landing_02": {
+  "title": "Высадка морской пехоты",
+  "author": "Vitaliy Ankov / Виталий Аньков",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:RIAN_archive_711423_Vostok_2010_Strategic_Exercise_in_Vladivostok.jpg",
+  "theme": "navy",
+  "side": "RUS",
+  "tags": [
+   "десант",
+   "высадк",
+   "морпех",
+   "морская пехот",
+   "побережь",
+   "берег",
+   "плацдарм"
+  ],
+  "focus": "center 45%",
+  "weight": 1.7,
+  "file": "ru_landing_02.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ru_ship_01": {
+  "title": "Большой десантный корабль",
+  "author": "George Chernilevsky",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Project_775M_AZOV_2008_G1.jpg",
+  "theme": "navy",
+  "side": "RUS",
+  "tags": [
+   "бдк",
+   "десантн",
+   "корабл",
+   "флот",
+   "черноморского флот",
+   "черноморский флот",
+   "севастопол"
+  ],
+  "weight": 1.3,
+  "file": "ru_ship_01.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ru_fleet_01": {
+  "title": "Крейсер «Москва»",
+  "author": "George Chernilevsky",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Project_1164_Moskva_2009_G1.jpg",
+  "theme": "navy",
+  "side": "RUS",
+  "tags": [
+   "крейсер",
+   "флот",
+   "черноморского флот",
+   "черноморский флот",
+   "корабл",
+   "севастопол",
+   "флагман"
+  ],
+  "weight": 1.3,
+  "file": "ru_fleet_01.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ru_air_01": {
+  "title": "Бомбардировщик Су-34",
+  "author": "Anna Zvereva",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Russian_Air_Force,_RF-81857,_Sukhoi_Su-34_(51525365450).jpg",
+  "theme": "aviation",
+  "side": "RUS",
+  "tags": [
+   "авиац",
+   "авиаудар",
+   "бомбардир",
+   "самолёт",
+   "самолет",
+   "вкс",
+   "су-34",
+   "истребител",
+   "вылет"
+  ],
+  "weight": 1.3,
+  "file": "ru_air_01.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ru_pvo_01": {
+  "title": "Пусковая установка С-400",
+  "author": "Mike1979 Russia",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:51P6_launcher_S-400_Triumf_Army-2022_2022-08-20_2416.jpg",
+  "theme": "army",
+  "side": "RUS",
+  "tags": [
+   "пво",
+   "зенитн",
+   "противовоздушн",
+   "с-400",
+   "перехват",
+   "сбит"
+  ],
+  "weight": 1.2,
+  "file": "ru_pvo_01.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ru_missile_01": {
+  "title": "Комплекс «Искандер»",
+  "author": "Boevaya mashina",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Iskander_demo_Army-2016.jpg",
+  "theme": "army",
+  "side": "RUS",
+  "tags": [
+   "искандер",
+   "баллистич",
+   "ракетн",
+   "ракет",
+   "оперативно-тактическ",
+   "пуск"
+  ],
+  "weight": 1.3,
+  "file": "ru_missile_01.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ru_missile_02": {
+  "title": "Пуск ракеты с моря",
+  "author": "Ministry of Defence of the Russian Federation",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Bulava_SLBM_launched.jpg",
+  "theme": "navy",
+  "side": "RUS",
+  "tags": [
+   "пуск",
+   "ракет",
+   "калибр",
+   "крылат",
+   "подводн",
+   "флот"
+  ],
+  "file": "ru_missile_02.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете.",
+  "weight": 1.3
+ },
+ "ru_missile_03": {
+  "title": "Крылатая ракета «Калибр» на выставке",
+  "author": "This file comes from http://vitalykuzmin.net and is copyrighted.Note: All photos",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:3M-14E_submarine_launched_land_attack_cruise_missile_from_Kalibr-PLE-Club-S_system_01.jpg",
+  "theme": "army",
+  "side": "RUS",
+  "tags": [
+   "крылат",
+   "ракет",
+   "калибр",
+   "разработк",
+   "образц",
+   "образец"
+  ],
+  "file": "ru_missile_03.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете.",
+  "weight": 1.05
+ },
+ "ru_drone_01": {
+  "title": "Российский БПЛА «Орлан-10»",
+  "author": "Ministry of Defence of the Russian Federation",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Orlan-10_(1).jpg",
+  "theme": "army",
+  "side": "RUS",
+  "tags": [
+   "беспилот",
+   "бпла",
+   "дрон",
+   "разведк",
+   "орлан",
+   "корректировк"
+  ],
+  "weight": 1.2,
+  "file": "ru_drone_01.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ru_drone_02": {
+  "title": "Барражирующий боеприпас «Ланцет»",
+  "author": "Mztourist",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:ZALA_Lancet_at_IDEX_2025.jpg",
+  "theme": "army",
+  "side": "RUS",
+  "tags": [
+   "барраж",
+   "ланцет",
+   "боеприпас",
+   "камикадз",
+   "беспилот",
+   "бпла",
+   "дрон"
+  ],
+  "weight": 1.3,
+  "file": "ru_drone_02.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ru_robot_01": {
+  "title": "Боевой робот «Уран-9»",
+  "author": "Kirill Borisenko",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Multifunctional_robotic_combat_system_%22Uran-9%22_during_the_%22Armiya_2021%22_exhibition_(rear_view).jpg",
+  "theme": "tech",
+  "side": "RUS",
+  "tags": [
+   "робот",
+   "роботизир",
+   "безэкипаж",
+   "наземн",
+   "уран",
+   "дистанционн"
+  ],
+  "weight": 1.5,
+  "file": "ru_robot_01.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ua_tank_01": {
+  "title": "Украинский танк ведёт огонь",
+  "author": "Unknown authorUnknown author",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:T-64BV_tank_of_the_Ukrainian_Armed_Forces.jpg",
+  "theme": "army",
+  "side": "UKR",
+  "tags": [
+   "танк",
+   "бронетехник",
+   "учени",
+   "стрельб",
+   "огонь"
+  ],
+  "file": "ua_tank_01.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете.",
+  "weight": 1.05
+ },
+ "ua_tank_02": {
+  "title": "Украинские танки на позициях",
+  "author": "93rd \"Kholodnyi Yar\" Mechanized Brigade",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:UA_94rd_bgd_T-80UK_and_T-64BV_mod_2017.jpg",
+  "theme": "army",
+  "side": "UKR",
+  "tags": [
+   "танк",
+   "бригад",
+   "контрнаступ",
+   "наступ",
+   "бронетехник",
+   "позици"
+  ],
+  "generic": true,
+  "file": "ua_tank_02.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете.",
+  "weight": 1.05
+ },
+ "ua_tb2": {
+  "title": "Bayraktar TB2 ВСУ",
+  "author": "Ministry of Defence of Ukraine",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Bayraktar_TB2_of_UAF,_2020,_09.jpg",
+  "theme": "aviation",
+  "side": "UKR",
+  "tags": [
+   "байрактар",
+   "беспилот",
+   "бпла",
+   "дрон",
+   "удар"
+  ],
+  "weight": 1.2,
+  "file": "ua_tb2.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ua_himars": {
+  "title": "HIMARS ВСУ",
+  "author": "General Staff of the Armed Forces of Ukraine - Генеральний штаб ЗСУ",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Ukrainian_HIMARS_in_Zaporizhya_oblast,_early_June_2022_(4).jpg",
+  "theme": "army",
+  "side": "UKR",
+  "tags": [
+   "himars",
+   "хаймарс",
+   "рсзо",
+   "реактивн",
+   "артиллер"
+  ],
+  "weight": 1.3,
+  "file": "ua_himars.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ua_rocket": {
+  "title": "Пуск ракеты РСЗО ночью",
+  "author": "General Staff of the Armed Forces of Ukraine - Генеральний штаб ЗСУ",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Ukrainian_HIMARS_in_Zaporizhya_oblast,_early_June_2022_(2).jpg",
+  "theme": "army",
+  "side": "UKR",
+  "tags": [
+   "рсзо",
+   "пуск",
+   "ракет",
+   "удар",
+   "обстрел",
+   "himars",
+   "хаймарс"
+  ],
+  "file": "ua_rocket.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете.",
+  "weight": 1.05
+ },
+ "ua_buk": {
+  "title": "Пуск ракеты ЗРК «Бук»",
+  "author": "Владислав Дем'яненко",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Buk-m1.jpg",
+  "theme": "army",
+  "side": "UKR",
+  "tags": [
+   "пво",
+   "зенитн",
+   "бук",
+   "противовоздушн",
+   "сбит",
+   "перехват",
+   "ракет"
+  ],
+  "weight": 1.2,
+  "file": "ua_buk.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ua_trench": {
+  "title": "Украинские бойцы в окопе",
+  "author": "100 окрема механізована бригада",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Fighters_of_the_100th_Mechanised_Brigade_in_a_trench.jpg",
+  "theme": "army",
+  "side": "UKR",
+  "tags": [
+   "окоп",
+   "позици",
+   "оборон",
+   "траншей",
+   "бригад",
+   "бойц"
+  ],
+  "focus": "center 25%",
+  "generic": true,
+  "file": "ua_trench.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете.",
+  "weight": 1.05
+ },
+ "ua_demining": {
+  "title": "Разминирование",
+  "author": "National Police of Ukraine",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Demining_in_Zaporizhzhia_Oblast_(2023-12-21)_02.jpg",
+  "theme": "army",
+  "side": "UKR",
+  "tags": [
+   "размини",
+   "разминир",
+   "сапёр",
+   "сапер",
+   "мины",
+   "минн",
+   "минир",
+   "взрывоопасн",
+   "неразорв"
+  ],
+  "weight": 1.4,
+  "file": "ua_demining.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "ua_kherson": {
+  "title": "Херсон после ухода российских войск",
+  "author": "Ministry of Culture and Information Policy of Ukraine",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Kherson_after_Russian_occupation_(2022-11-19)_01.jpg",
+  "theme": "city",
+  "side": "UKR",
+  "tags": [
+   "освобожд",
+   "херсон",
+   "площад",
+   "флаг",
+   "жител"
+  ],
+  "weight": 1.3,
+  "file": "ua_kherson.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете."
+ },
+ "drone_strike": {
+  "title": "Удар по артиллерийской позиции, вид с дрона",
+  "author": "Unknown authorUnknown author",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:%D0%A3%D0%BD%D0%B8%D1%87%D1%82%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5_%D0%B1%D0%B0%D1%82%D0%B0%D1%80%D0%B5%D0%B8_%D0%B3%D0%B0%D1%83%D0%B1%D0%B8%D1%86_%D0%9C777_%D0%B0%D0%BC%D0%B5%D1%80%D0%B8%D0%BA%D0%B0%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%BF%D1%80%D0%BE%D0%B8%D0%B7%D0%B2%D0%BE%D0%B4%D1%81%D1%82%D0%B2%D0%B0_005.png",
+  "theme": "army",
+  "side": "neutral",
+  "tags": [
+   "корректировк",
+   "контрбатар",
+   "удар по позиц",
+   "поражен",
+   "беспилот",
+   "дрон",
+   "артиллер"
+  ],
+  "file": "drone_strike.jpg",
+  "changes": "Уменьшение до 960 px; чёрно-белое отображение в газете.",
+  "weight": 1.05
+ }
+}
