@@ -4,12 +4,12 @@ const WarReport={
  concise(r,issue){
   if(!r||r.kind==='strike'||!r.text||r.text.length<=430)return r;
   const order=issue.acts?.[r.n-1]||'';if(!Operations.offensive(order))return r;
-  const scope=this.scope(issue,order),rows=[...new Map((issue.front||[]).filter(scope).map(c=>[Front.norm(c.n),c])).values()];
+  const scope=this.scope(issue,order),rows=[...new Map((issue.front||[]).filter(scope).map(c=>[Front.norm(this.bare(c.n)),c])).values()];
   if(!rows.length)return r;
   const captured=rows.filter(c=>c.state==='captured'),encircled=rows.filter(c=>c.state==='encircled'),moving=rows.filter(c=>['advancing','assault'].includes(c.state)),parts=[];
-  if(captured.length)parts.push(`Занято пунктов: ${captured.length} (в том числе ${captured.slice(0,2).map(c=>c.n).join(', ')}).`);
+  if(captured.length)parts.push(`Занято пунктов: ${captured.length} (в том числе ${captured.slice(0,2).map(c=>this.bare(c.n)).join(', ')}).`);
   if(encircled.length)parts.push(`Окружено гарнизонов: ${encircled.length}.`);
-  if(moving.length){const way=this.approach(moving),n=way.assault.length+way.near.length;if(n)parts.push(`Бои и штурм — ${n} ${this.plural(n,['направление','направления','направлений'])}.`);if(way.far.length)parts.push(`Продвижение к дальним целям — ${way.far.length} ${this.plural(way.far.length,['направление','направления','направлений'])}.`);if(way.landing.length)parts.push(`Высадка (плацдарм на берегу): ${way.landing.map(c=>c.n).slice(0,2).join(', ')}.`);}
+  if(moving.length){const way=this.approach(moving),n=way.assault.length+way.near.length;if(n)parts.push(`Бои и штурм — ${n} ${this.plural(n,['направление','направления','направлений'])}.`);if(way.far.length)parts.push(`Продвижение к дальним целям — ${way.far.length} ${this.plural(way.far.length,['направление','направления','направлений'])}.`);if(way.landing.length)parts.push(`Высадка (плацдарм на берегу): ${way.landing.map(c=>this.bare(c.n)).slice(0,2).join(', ')}.`);}
   const held=new Set(captured.map(c=>Front.norm(c.n))),failed=new Set((issue.frontRejected||[]).filter(scope).filter(f=>!held.has(Front.norm(f.place))&&!/уже под контролем/.test(f.reason||f.error||'')).map(f=>Front.norm(f.place)));
   if(failed.size)parts.push(`${failed.size} ${this.plural(failed.size,['участок не продвинулся','участка не продвинулись','участков не продвинулись'])}: намеченные рубежи не достигнуты.`);
   if(!parts.length)return r;
@@ -34,16 +34,17 @@ const WarReport={
  },
  forces(tag){return ({RUS:'российские войска',UKR:'украинские войска',DPR:'подразделения ДНР',LPR:'подразделения ЛНР'})[tag]||'войска государства «'+Game.cn(tag)+'»';},
  reason(r){
-  const s=String(r?.reason||r||'');
-  if(/неизвестный|пункт не найден|цель вне/.test(s))return 'Штаб уточняет район и исходные позиции для операции.';
-  if(/уже под контролем/.test(s))return 'Город уже под контролем этой стороны — повторный штурм не требовался.';
-  if(/исключает/.test(s))return 'Этот пункт исключён вашим приказом: наступление на него не велось.';
-  if(/нет действующего приказа/.test(s))return 'Наступление не велось: на это направление не было действующего приказа.';
-  if(/нейтраль|недружествен/.test(s))return 'Для выхода к цели потребовалось бы пересечь территорию другой стороны.';
-  if(/источник|снабжаем/.test(s))return 'Развернуть наступление помешали проблемы с выходом на исходные позиции и снабжением.';
-  if(/маршрут|проходим/.test(s))return 'Соединения не смогли выйти к намеченному рубежу по доступным путям.';
-  if(/местност/.test(s))return 'За отведённое время соединения не вышли к намеченному рубежу.';
-  if(/регион|област|полный контроль/.test(s))return 'В части региона остаются позиции противника.';
+  const s=typeof r==='string'?r:String(r?.reason||r?.error||'');
+  if(/неизвестный|пункт не найден|цель вне/i.test(s))return 'Штаб уточняет район и исходные позиции для операции.';
+  if(/уже под контролем/i.test(s))return 'Город уже под контролем этой стороны — повторный штурм не требовался.';
+  if(/исключает/i.test(s))return 'Этот пункт исключён вашим приказом: наступление на него не велось.';
+  if(/остановил наступление/i.test(s))return 'Наступление на этом направлении остановлено вашим приказом.';
+  if(/нет действующего приказа/i.test(s))return 'Наступление не велось: на это направление не было действующего приказа.';
+  if(/нейтраль|недружествен/i.test(s))return 'Для выхода к цели потребовалось бы пересечь территорию другой стороны.';
+  if(/источник|снабжаем/i.test(s))return 'Развернуть наступление помешали проблемы с выходом на исходные позиции и снабжением.';
+  if(/маршрут|проходим/i.test(s))return 'Соединения не смогли выйти к намеченному рубежу по доступным путям.';
+  if(/местност/i.test(s))return 'За отведённое время соединения не вышли к намеченному рубежу.';
+  if(/регион|област|полный контроль/i.test(s))return 'В части региона остаются позиции противника.';
   return 'Намеченные территориальные цели за этот период не достигнуты.';
  },
  // Захват без явного статуса (десант, прямой захват) — по фактическому владельцу.
@@ -120,8 +121,9 @@ const WarReport={
   const targets=TurnFlow.targets(order),names=new Set(targets.map(t=>Front.norm(t.name))),ids=new Set(regions.map(r=>r.id));
   return op=>{
    if(op.by&&!Front.side(G.player).has(op.by))return false;
-   if(ids.size){const t=Front.find(op.n||op.place);if(!t)return false;return ids.has(Front.F.regs[Front.reg[Combat.anchor(t)]]);}
-   return !names.size||names.has(Front.norm(op.n||op.place));
+   const name=this.bare(op.n||op.place);
+   if(ids.size){const t=Front.find(name);if(!t)return false;return ids.has(Front.F.regs[Front.reg[Combat.anchor(t)]]);}
+   return !names.size||names.has(Front.norm(name));
   };
  },
  // Several object lines share sentences («Ремонтные службы приступают к
@@ -133,14 +135,19 @@ const WarReport={
   for(const p of parts){const keep=[];for(const x of p){const k=x.trim().toLowerCase();if(count.get(k)>1&&!/^[^.:]{1,90}:/.test(x)){if(!common.some(c=>c.toLowerCase()===k))common.push(x.trim());}else keep.push(x.trim());}if(keep.length)out.push(keep.join(' '));}
   return [...out,...common].join(' ');
  },
+ // «Продвижение: Авдеевка», «Первый фланг: Купянск» → the town.
+ bare(name){return String(name||'').replace(/^[^:]{1,40}:\s*/,'').trim();},
  plural(n,forms){const a=Math.abs(n)%100,b=a%10;return forms[a>10&&a<20?2:b===1?0:b>=2&&b<=4?1:2];},
  // Engine facts of a ground order in one short paragraph, for the details view.
  facts(issue,order){
   const scope=this.scope(issue,order),ops=(issue.front||[]).filter(scope),failed=(issue.frontRejected||[]).filter(scope);
-  const unique=new Map();for(const c of ops)unique.set(Front.norm(c.n),c);
-  const rows=[...unique.values()],state=c=>this.capState(c),parts=[];
+  // One line per town: «Продвижение: Авдеевка» and «Первый фланг: Купянск» are
+  // the towns themselves; the furthest state of a town wins.
+  const rank={captured:5,encircled:4,assault:3,landing:2,advancing:1},state=c=>this.capState(c),parts=[];
+  const unique=new Map();for(const c of ops){const k=Front.norm(this.bare(c.n)),old=unique.get(k);if(!old||(rank[state(c)]||0)>=(rank[state(old)]||0))unique.set(k,c);}
+  const rows=[...unique.values()];
   const captured=rows.filter(c=>state(c)==='captured'),encircled=rows.filter(c=>state(c)==='encircled'),moving=rows.filter(c=>['advancing','assault','landing'].includes(state(c)));
-  const list=a=>a.slice(0,4).map(c=>c.label||c.n).join(', ')+(a.length>4?` и ещё ${a.length-4}`:'');
+  const list=a=>a.slice(0,4).map(c=>c.label||this.bare(c.n)).join(', ')+(a.length>4?` и ещё ${a.length-4}`:'');
   if(captured.length)parts.push(`Под контролем: ${list(captured)}.`);
   if(encircled.length)parts.push(`В окружении: ${list(encircled)}.`);
   // «Бои» only where the troops are: a far goal is a direction with the distance left.
@@ -150,8 +157,8 @@ const WarReport={
   if(way.near.length)parts.push(`Бои на подступах: ${list(way.near)}.`);
   if(way.far.length)parts.push(`Продвижение к целям: ${list(way.far)}.`);
   // A town already held is not a stalled sector.
-  const done=new Set(captured.map(c=>Front.norm(c.n))),outstanding=[...new Map(failed.filter(f=>!done.has(Front.norm(f.place))&&!/уже под контролем/.test(f.reason||f.error||'')).map(f=>[Front.norm(f.place),f])).values()];
-  if(outstanding.length===1)parts.push(`${outstanding[0].place}: ${this.reason(outstanding[0])}`);
+  const done=new Set([...captured,...encircled,...moving].map(c=>Front.norm(this.bare(c.n)))),outstanding=[...new Map(failed.filter(f=>!done.has(Front.norm(this.bare(f.place)))&&!/уже под контролем/i.test(f.reason||f.error||'')).map(f=>[Front.norm(this.bare(f.place)),f])).values()];
+  if(outstanding.length===1)parts.push(`${this.bare(outstanding[0].place)}: ${this.reason(outstanding[0])}`);
   else if(outstanding.length>1)parts.push(`${outstanding.length} ${this.plural(outstanding.length,['участок не продвинулся','участка не продвинулись','участков не продвинулись'])}: ${this.reason(outstanding[0])}`);
   return {text:parts.join(' '),captured,encircled,moving,outstanding,unique};
  },
@@ -162,8 +169,9 @@ const WarReport={
   for(const c of moving||[]){const st=this.capState(c);
    if(c.type==='landing'||st==='landing'){out.landing.push(c);continue;}
    if(st==='assault'){out.assault.push(c);continue;}
-   const t=Front.find(c.n);let e=null;try{e=t&&typeof Tempo!=='undefined'?Tempo.estimate(t,c.by||G.player):null;}catch(_){}
-   if(e&&!e.held&&(e.unreachable||e.km>30))out.far.push({...c,label:e.km?`${c.n} (~${e.km} км)`:c.n});else out.near.push(c);}
+   const name=this.bare(c.n),t=Front.find(name);let e=null;try{e=t&&typeof Tempo!=='undefined'?Tempo.estimate(t,c.by||G.player):null;}catch(_){}
+   if(e?.held)continue; // already ours: neither a battle nor a goal
+   if(e&&(e.unreachable||e.km>30))out.far.push({...c,label:e.km?`${name} (~${e.km} км)`:name});else out.near.push({...c,label:name});}
   return out;
  },
  // 2.0: the model's result stays the card text. Engine facts (captures,
@@ -171,10 +179,13 @@ const WarReport={
  result(r,issue){
   const order=issue.acts?.[Math.max(0,r.n-1)]||'';
   if(r.kind==='operation'||r.kind==='assignment')return;
+  // A question, a plan or an order still waiting for its condition is an
+  // answer, not a claim of done work: no fact check, no engine correction.
+  const decision=(issue.orderDecisions||[])[r.n-1];
+  if(decision&&(decision.mode!=='execute'||decision.pending)){r.text=this.clean(r.text);return;}
   if(typeof Intelligence!=='undefined'&&Intelligence.result(r,issue,order))return;
   if(r.error||r.kind==='civilian')return;
   r.text=this.clean(r.text);
-  const decision=(issue.orderDecisions||[])[r.n-1];
   if(decision&&(decision.mode!=='execute'||!['ground','strike','technology','adaptation','training','logistics','military_production'].includes(decision.kind)))return;
   const details=[];
   const development=typeof Operations!=='undefined'&&Operations.civilian(order)?[]:Military.kinds(order);
@@ -197,6 +208,9 @@ const WarReport={
     const facts=achieved&&!f.outstanding.length?'успех':f.captured.length||f.encircled.length||f.moving.length||states.some(s=>goal.includes(s))?'частично':'провал';
     this.overclaim(r,issue,facts,f.text,details);
     if(!r.text){r.text=f.text||'Намеченные рубежи за период не достигнуты.';const i=f.text?details.indexOf(f.text):-1;if(i>=0)details.splice(i,1);}
+    // A target of the order taken this period that the story does not mention.
+    else{const told=new Set(TurnFlow.targets(r.text).map(t=>Front.norm(t.name))),silent=explicit.filter(t=>!told.has(Front.norm(t.name))&&f.captured.some(c=>Front.norm(this.bare(c.n))===Front.norm(t.name))&&TurnFlow.status(t,G.player).status==='captured');
+     if(silent.length){r.text=String(r.text).trim().replace(/([^.!?…])$/,'$1.')+' '+silent.map(t=>t.name).join(', ')+' — под контролем.';}}
    }
   }
   if(details.length){r.details=[r.details,...details].filter(Boolean).join(' ');

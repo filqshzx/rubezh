@@ -30,7 +30,33 @@ const Strategy={
  stopped(s){return /отмен|приостанов|прекрат|останов|запрет|не\s+(?:наступ|атак)/i.test(s);},
  // "Do not attack X" is a local ban, not a cancellation of every operation.
  cancelOrder(s){return /отмен|приостанов|прекрат|останов|запрет/i.test(s);},
- ban(text){return this.clauses(text).some(c=>/(?:^|\s)(?:не|без|исключ\w*|кроме)\s+/i.test(c)&&/(наступ|атак|штурм|брать|взять|бомб|обстрел|удар|бо[йеё]|захват|окруж|клещ)/i.test(c));},
+ ban(text){return this.clauses(text).some(c=>this.negations(c,text).length>0);},
+ // Negated offensive acts of a clause: «не наступать на Херсон», «Киев не
+ // брать», «кроме Одессы», «в город не входить» (the town named in the
+ // clause). The negation must govern the verb: «не дожидаясь подкреплений»,
+ // «не только», «кроме того» ban nothing. Beside a positive encirclement
+ // («окружить Мариуполь, в город не входить») the ban covers the assault only.
+ OFFENSE:/(наступ|атак|штурм|брать|взять|бомб|обстрел|удар|бо[йеё]|захват|окруж|клещ)/i,
+ NEGATED:/(?:^|[\s,(])(?:не|без)\s+(?!только|просто|менее|более|позднее|позже|раньше|дожида|теряя|останавлива|снижая|прекраща|ослабля|медл|отвлека|считаясь|взирая|допуская\s+паузы)(?:[^\s,.;:]+\s+){0,2}?(?:наступ|атак|штурм|брать|бер[уиё]|взять|взят|бомб|обстрел|удар|бо[йеё]|захват|окруж|клещ|блокир|вход|вой(?:ти|д)|заход|трога|втягив|продвиг|приближ)/i,
+ negations(c,whole=c){
+  c=String(c||'');whole=String(whole||c);const out=[],parts=c.split(/\s*,\s*/).filter(Boolean),all=this.clauses(whole).flatMap(q=>q.split(/\s*,\s*/)).filter(Boolean),siege=/окруж|блокир|кольц|осад/i;
+  const except=p=>/(?:^|[\s(])(?:исключ\w*|кроме)\s+(?!того|этого|прочего|всего\s+прочего)/i.test(p)&&this.OFFENSE.test(c);
+  // The verb a negation governs: the first offensive word after «не»/«без».
+  const governed=p=>[...p.matchAll(new RegExp(this.NEGATED.source+'\\S*','gi'))].map(m=>m[0]);
+  const negSiege=p=>governed(p).some(x=>/(?:окруж|клещ|блокир|осад)\S*$/i.test(x)),negTake=p=>governed(p).some(x=>!/(?:окруж|клещ|блокир|осад)\S*$/i.test(x));
+  // What the order still says once the negated verbs are taken out.
+  const rest=p=>governed(p).reduce((s,x)=>s.replace(x,' '),p);
+  const positiveSiege=all.some(p=>siege.test(rest(p))),positiveTake=all.some(p=>/взять|взят|штурм|захват|наступ|брать/i.test(rest(p)));
+  for(const p of parts){if(!this.NEGATED.test(p)&&!except(p))continue;
+   // «Не окружать Чернигов, взять его штурмом»: a choice of method, not a ban.
+   if(negSiege(p)&&!negTake(p)&&positiveTake)continue;
+   let targets=TurnFlow.targets(p).map(t=>t.name),regions=this.regions(p);
+   // «в город не входить»: the town is the one the clause names.
+   if(!targets.length&&!regions.length&&/(?<![\p{L}])(?:город\S*|пункт\S*|него|его|туда|ним|центр\S*)(?![\p{L}])/iu.test(p)){targets=TurnFlow.targets(c).map(t=>t.name);regions=this.regions(c);}
+   out.push({targets,regions,assaultOnly:positiveSiege&&!negSiege(p),text:p});
+  }
+  return out;
+ },
  // A standing offensive is an order of the player, not the state of the war.
  // The old p_svo process used to generate a permanent "attack everywhere"
  // operation; it is kept only as a war record and never produces plans.
@@ -45,11 +71,9 @@ const Strategy={
  // positive order names the same place or region.
  exclusionsFrom(text){
   const out=[];
-  for(const c of this.clauses(text)){
-   const neg=/(?:^|\s)(?:не|без|исключ\w*|кроме)\s+/i.test(c);
-   if(!neg||!/(наступ|атак|штурм|брать|взять|бомб|обстрел|удар|бо[йеё]|захват|окруж|клещ)/i.test(c))continue;
-   for(const t of TurnFlow.targets(c))out.push({kind:'target',name:t.name,key:Front.norm(t.name),text:c});
-   for(const id of this.regions(c))out.push({kind:'region',id,key:id,text:c});
+  for(const c of this.clauses(text))for(const x of this.negations(c,text)){
+   for(const name of x.targets)out.push({kind:'target',name,key:Front.norm(name),text:c,...(x.assaultOnly?{assaultOnly:true}:{})});
+   for(const id of x.regions)out.push({kind:'region',id,key:id,text:c,...(x.assaultOnly?{assaultOnly:true}:{})});
   }
   return out;
  },
@@ -58,14 +82,17 @@ const Strategy={
   const state=this.ensure();state.exclusions=state.exclusions||[];const added=[];
   // Clauses are applied in order: a later ban overrides an earlier permission,
   // and a later positive order lifts an earlier ban.
+  const put=e=>{added.push(e);state.exclusions=state.exclusions.filter(x=>!(x.kind===e.kind&&x.key===e.key));state.exclusions.push(e);};
   for(const c of this.clauses(text)){
-   const neg=/(?:^|\s)(?:не|без|исключ\w*|кроме)\s+/i.test(c);
-   if(neg&&/(наступ|атак|штурм|брать|взять|бомб|обстрел|удар|бо[йеё]|захват|окруж|клещ)/i.test(c)){
-    for(const t of TurnFlow.targets(c)){const e={kind:'target',name:t.name,key:Front.norm(t.name),text:c,date:from};added.push(e);if(!state.exclusions.some(x=>x.kind===e.kind&&x.key===e.key))state.exclusions.push(e);}
-    for(const id of this.regions(c)){const e={kind:'region',id,key:id,text:c,date:from};added.push(e);if(!state.exclusions.some(x=>x.kind===e.kind&&x.key===e.key))state.exclusions.push(e);}
-    // A ban with no place at all («не наступать») is a general stand-down.
-    const anyPlace=TurnFlow.targets(c).length||this.regions(c).length;
-    if(!anyPlace&&!state.exclusions.some(x=>x.kind==='all')){state.exclusions.push({kind:'all',key:'all',text:c,date:from});added.push({kind:'all',key:'all',text:c});}
+   const bans=this.negations(c,text);
+   if(bans.length){
+    for(const x of bans){const flag=x.assaultOnly?{assaultOnly:true}:{};
+     for(const name of x.targets)put({kind:'target',name,key:Front.norm(name),text:c,date:from,...flag});
+     for(const id of x.regions)put({kind:'region',id,key:id,text:c,date:from,...flag});
+     // A ban with no place at all («не наступать») is a general stand-down;
+     // places this very order sends the troops to stay allowed.
+     if(!x.targets.length&&!x.regions.length&&!state.exclusions.some(e=>e.kind==='all')){const keep=[...new Set(this.clauses(text).flatMap(q=>q.split(/\s*,\s*/)).filter(q=>this.OFFENSE.test(q)&&!this.NEGATED.test(q)).flatMap(q=>TurnFlow.targets(q).map(t=>Front.norm(t.name))))];state.exclusions.push({kind:'all',key:'all',text:c,date:from,...(keep.length?{except:keep}:{})});added.push({kind:'all',key:'all',text:c});}
+    }
    }else{
     // Only a ground offensive lifts a ban. A missile strike on the same place
     // is not an order to storm it, and a stop order never lifts one.
@@ -85,12 +112,33 @@ const Strategy={
   state.exclusions=state.exclusions.slice(-40);
   return added;
  },
- excluded(t,by){
-  if(!t||Game.tag(by)!==G.player)return false;
+ // The player's bans bind the coalition: allies (ДНР, ЛНР) do not storm a
+ // town the player excluded either.
+ allied(by){const tag=Game.tag(by);return !!tag&&(tag===G.player||Front.side(G.player).has(tag));},
+ excluded(t,by,type=null){
+  if(!t||!this.allied(by))return false;
   const state=this.ensure(),name=Front.norm(t.name||t),region=Number.isFinite(t.lon)&&Number.isFinite(t.lat)?this.region(t):null;
-  return (state.exclusions||[]).some(e=>e.kind==='all'||(e.kind==='target'?e.key===name:e.kind==='region'?e.id===region:false));
+  return (state.exclusions||[]).some(e=>!(e.assaultOnly&&type==='encircle')&&(e.kind==='all'?!(e.except||[]).includes(name):e.kind==='target'?e.key===name:e.kind==='region'?e.id===region:false));
  },
- excludedRegion(id,by){return Game.tag(by)===G.player&&(this.ensure().exclusions||[]).some(e=>e.kind==='all'||e.kind==='region'&&e.id===id);},
+ // «Жёсткая оборона на всём фронте», «отменить все наступления»: the stand-down
+ // binds the allies too; a halt under a town or in a region stops them there.
+ // A later offensive order on the same scope lifts it.
+ halts(){const st=this.ensure();return st.halts||(st.halts=[]);},
+ everywhere(text){return /(?:на|по)\s+вс(?:ём|ем|ему|ей)\s+(?:фронт|лини)|на\s+всех\s+(?:направлениях|участках)|(?<![\p{L}])(?:везде|повсюду)(?![\p{L}])|(?<![\p{L}])вс[еёя]\s+(?:текущие\s+|наши\s+|активные\s+)?(?:наступлен|операци|атак|боев)/iu.test(String(text||''));},
+ halt(scope,from,text){const st=this.ensure(),list=this.halts(),targets=(scope.targets||[]).slice(0,8),regions=(scope.regions||[]).slice(0,8);
+  const key=scope.all?'all':[...targets.map(n=>Front.norm(n)),...regions].sort().join('|');if(!key)return;
+  const row={key,all:!!scope.all,targets,regions,date:from,text:String(text||'').slice(0,200)};st.halts=[...list.filter(h=>h.key!==key),row].slice(-20);},
+ lift(scope){const st=this.ensure();if(!st.halts?.length)return;if(scope.all){st.halts=[];return;}
+  const names=new Set((scope.targets||[]).map(n=>Front.norm(n))),regs=new Set(scope.regions||[]),near=(a,b)=>{const p=Front.find(a),q=Front.find(b);return !!p&&!!q&&Front.km([p.lon,p.lat],[q.lon,q.lat])<=60;};
+  // A new offensive after a front-wide stand-down opens its own sector only.
+  for(const h of st.halts)if(h.all){h.except=[...new Set([...(h.except||[]),...(scope.targets||[])])].slice(-12);h.exceptRegions=[...new Set([...(h.exceptRegions||[]),...(scope.regions||[])])].slice(-12);}
+  st.halts=st.halts.filter(h=>h.all||!(h.regions.some(r=>regs.has(r))||h.targets.some(x=>names.has(Front.norm(x))||[...(scope.targets||[])].some(y=>near(x,y)))));},
+ halted(t,by){const tag=Game.tag(by);if(!t||!tag||tag===G.player||!Front.side(G.player).has(tag))return false;
+  const st=this.ensure(),list=st.halts||[],general=(st.exclusions||[]).some(e=>e.kind==='all'&&!e.except?.length);if(!list.length&&!general)return false;if(general)return true;
+  const name=Front.norm(t.name||t),region=Number.isFinite(t.lon)&&Number.isFinite(t.lat)?this.region(t):null;
+  const at=x=>{if(Front.norm(x)===name)return true;const q=Front.find(x);return !!q&&Number.isFinite(t.lon)&&Front.km([q.lon,q.lat],[t.lon,t.lat])<=60;};
+  return list.some(h=>h.all?!((region&&(h.exceptRegions||[]).includes(region))||(h.except||[]).some(at)):(region&&h.regions.includes(region))||h.targets.some(at));},
+ excludedRegion(id,by){return Game.tag(by)===G.player&&(this.ensure().exclusions||[]).some(e=>e.kind==='all'||e.kind==='region'&&e.id===id&&!e.assaultOnly);},
  // Does an active player order cover this place? Used to stop the front from
  // advancing on its own: without an order the army holds.
  covers(t,by){
@@ -98,7 +146,8 @@ const Strategy={
   const ops=this.ensure().operations.filter(o=>o.by===by&&o.status==='active'&&o.kind!=='war');
   if(!ops.length)return false;
   const n=Front.norm(t.name),region=Number.isFinite(t.lon)&&Number.isFinite(t.lat)?this.region(t):null;
-  return ops.some(o=>o.targets.some(x=>Front.norm(x)===n)||(region&&o.regions.includes(region))||o.targets.some(x=>{const q=Front.find(x);return q&&Number.isFinite(t.lon)&&Front.km([q.lon,q.lat],[t.lon,t.lat])<=60;}));
+  // A pincer reaches further than a single assault: its jaws start up to ~95 km out.
+  return ops.some(o=>o.targets.some(x=>Front.norm(x)===n)||(o.jaws||[]).some(x=>Front.norm(x)===n)||(region&&o.regions.includes(region))||o.targets.some(x=>{const q=Front.find(x);return q&&Number.isFinite(t.lon)&&Front.km([q.lon,q.lat],[t.lon,t.lat])<=(o.kind==='maneuver'?95:60);}));
  },
  // Regions where the player currently touches the enemy. Used only when the
  // player gives an explicit "advance along the whole front" order.
@@ -138,27 +187,38 @@ const Strategy={
     for(const rule of p.restrictions||[]){
      const rows=[...(rule.targets||[]).map(name=>({kind:'target',name:Front.find(name).name,key:Front.norm(Front.find(name).name)})),...(rule.regions||[]).map(id=>({kind:'region',id,key:id})),...(rule.wide?[{kind:'all',key:'all'}]:[])];
      state.exclusions=state.exclusions||[];
-     for(const e of rows){state.exclusions=state.exclusions.filter(x=>!(x.kind===e.kind&&x.key===e.key));if(rule.action==='ban')state.exclusions.push({...e,date:from,text:contract.source});}
+     // «Окружить Мариуполь, в город не входить»: a ban on the order's own
+     // encirclement target forbids the assault, not the ring. A wide ban next
+     // to the order's own targets leaves those targets allowed.
+     const own=new Set([...(p.targets||[]),...(p.anchors||[])].map(n=>Front.norm(n))),ring=p.kind==='encircle'||/окруж|кольц|блокир/i.test(text);
+     for(const e of rows){state.exclusions=state.exclusions.filter(x=>!(x.kind===e.kind&&x.key===e.key));if(rule.action==='ban')state.exclusions.push({...e,date:from,text:contract.source,...(ring&&e.kind==='target'&&own.has(e.key)?{assaultOnly:true}:{}),...(e.kind==='all'&&own.size&&['offensive','encircle'].includes(p.kind)?{except:[...own]}:{})});}
     }
     if(contract.operation==='cancel'||['defend','withdraw'].includes(p.kind)){
-     for(const op of this.active(G.player))if(p.wide||op.targets.some(t=>p.targets.includes(t))||op.regions.some(r=>p.regions.includes(r))){op.status='cancelled';op.end=from;}
+     // Пустая отмена («отменить наступление») не глобальна; «на всём фронте», «все наступления» — глобальна.
+     const scoped=!!(p.targets?.length||p.regions?.length),all=!!p.wide||!scoped&&this.everywhere(text);
+     for(const op of this.active(G.player))if(all||op.targets.some(t=>p.targets.includes(t))||op.regions.some(r=>p.regions.includes(r))){op.status='cancelled';op.end=from;}
+     if(all)this.halt({all:true},from,text);else if(scoped)this.halt({targets:p.targets,regions:p.regions},from,text);
      continue;
     }
     // p.kind undefined (контракт без плана): падаем в текстовую ветку ниже —
     // её план0 достроит географию из текста приказа.
     if(p.kind&&!['offensive','encircle'].includes(p.kind))continue;
-    const rs=p.wide?this.contactRegions(G.player):(p.regions||[]).slice(),ts=(p.targets||[]).filter(n=>!this.excluded(Front.find(n),G.player));
+    const rs=p.wide?this.contactRegions(G.player):(p.regions||[]).slice(),ts=(p.targets||[]).filter(n=>!this.excluded(Front.find(n),G.player,p.kind==='encircle'?'encircle':null));
     if(!ts.length&&!rs.length)continue;
+    this.lift({all:!!p.wide,targets:ts,regions:rs});
     const kind=p.maneuver?'maneuver':rs.length?'regional':p.kind==='encircle'?'encircle':'capture',key=[G.player,kind,...ts.slice().sort(),...rs.slice().sort()].join('|');
     const old=state.operations.find(o=>o.key===key&&o.status!=='done');
     if(old){old.status='active';old.resumed=from;old.authorization=JSON.parse(JSON.stringify(contract));delete old.end;continue;}
-    state.operations.push({id:'op_'+G.turn+'_'+state.operations.length,key,by:G.player,title:text.slice(0,240),kind,targets:ts,regions:rs,status:'active',start:from,priority:1,targetRules:2,wide:p.wide,from:p.from,authorization:JSON.parse(JSON.stringify(contract))});continue;
+    state.operations.push({id:'op_'+G.turn+'_'+state.operations.length,key,by:G.player,title:text.slice(0,240),kind,targets:ts,regions:rs,status:'active',start:from,priority:1,targetRules:2,wide:p.wide,from:p.from,...(p.jaws?.length?{jaws:p.jaws.slice(0,4)}:{}),...(/десант|высад/i.test(text)?{landing:true}:{}),authorization:JSON.parse(JSON.stringify(contract))});continue;
    }
-   if(contract&&(contract.operation==='cancel'||['defend','withdraw'].includes(plan0?.kind))){for(const op of state.operations.filter(o=>o.by===G.player&&o.status==='active'&&o.kind!=='war'))if(plan0?.wide===true||op.targets.some(t=>names.some(n=>Front.norm(n.name)===Front.norm(t)))||op.regions.some(r=>regions.includes(r))){op.status='cancelled';op.end=from;}continue;}
+   if(contract&&(contract.operation==='cancel'||['defend','withdraw'].includes(plan0?.kind))){const all=plan0?.wide===true||!names.length&&!regions.length&&this.everywhere(text);
+    for(const op of state.operations.filter(o=>o.by===G.player&&o.status==='active'&&o.kind!=='war'))if(all||op.targets.some(t=>names.some(n=>Front.norm(n.name)===Front.norm(t)))||op.regions.some(r=>regions.includes(r))){op.status='cancelled';op.end=from;}
+    if(all)this.halt({all:true},from,text);else if(names.length||regions.length)this.halt({targets:names.map(t=>t.name),regions},from,text);continue;}
    if(!(plan0?.wide&&plan0.kind==='offensive')&&!Operations.offensive(text)&&!this.clauses(text).some(c=>Operations.offensive(c))&&!this.ban(text))continue;
    this.remember(text,from);
    if(this.cancelOrder(text)&&/наступ|операц|атак|клещ|коридор/i.test(text)){
     for(const op of state.operations.filter(o=>o.by===G.player&&o.status==='active'&&o.kind!=='war'))if(!names.length&&!regions.length||op.targets.some(t=>names.some(n=>Front.norm(n.name)===Front.norm(t)))||op.regions.some(r=>regions.includes(r))){op.status=/приостанов/i.test(text)?'paused':'cancelled';op.end=from;}
+    if(!names.length&&!regions.length)this.halt({all:true},from,text);else this.halt({targets:names.map(t=>t.name),regions},from,text);
     continue;
    }
    if(/возобнов|продолж/i.test(text)&&!names.length&&!regions.length){for(const op of state.operations.filter(o=>o.by===G.player&&o.kind!=='war'&&o.status==='paused')){op.status='active';op.resumed=from;delete op.end;}continue;}
@@ -168,8 +228,9 @@ const Strategy={
    const wide=!names.length&&!regions.length&&(!!plan0?.wide&&!this.stopped(text)||this.general(text));
    const useRegions=wide?this.contactRegions(G.player):regions;
    if(!names.length&&!useRegions.length)continue;
-   const kind=Maneuvers.kind(text)?'maneuver':useRegions.length?'regional':/окруж/i.test(text)?'encircle':'capture',targets=useRegions.length?[]:names.map(t=>t.name).filter(n=>!this.excluded({name:n},G.player));
+   const kind=Maneuvers.kind(text)?'maneuver':useRegions.length?'regional':/окруж/i.test(text)?'encircle':'capture',targets=useRegions.length?[]:names.map(t=>t.name).filter(n=>!this.excluded({name:n},G.player,kind==='encircle'?'encircle':null));
    if(kind==='capture'&&(!targets.length||targets.every(n=>Front.side(G.player).has(Operations.owner(Front.find(n))))))continue;
+   this.lift({all:!!wide,targets,regions:useRegions});
    const key=[G.player,kind,...targets.map(Front.norm).sort(),...useRegions.sort()].join('|');
    const old=state.operations.find(o=>o.key===key&&!['done','cancelled'].includes(o.status));
    if(old){if(/возобнов|продолж/i.test(text))old.status='active';continue;}
@@ -177,13 +238,15 @@ const Strategy={
   }
   state.operations=state.operations.slice(-80);return controls;
  },
- plans(date){return this.ensure().operations.filter(o=>o.status==='active'&&o.kind!=='maneuver'&&o.kind!=='regional'&&o.kind!=='war'&&Game.enemies(o.by).length).flatMap(o=>o.targets.filter(n=>{const t=Front.find(n);return t&&Game.enemies(o.by).includes(Operations.owner(t))&&!this.excluded(t,o.by);}).map(place=>({place,by:o.by,type:o.kind==='encircle'?'encircle':o.landing?'landing':'broad',date,operationId:o.id,width_km:40,...(o.from&&Front.side(o.by).has(Operations.owner(Front.find(o.from)))?{from:o.from}:{})}))).slice(0,12);},
+ // A landing is the model's call (sea, mines, ships): the engine never turns
+ // a landing order into its own land push; the order only authorises landings.
+ plans(date){return this.ensure().operations.filter(o=>o.status==='active'&&o.kind!=='maneuver'&&o.kind!=='regional'&&o.kind!=='war'&&!o.landing&&Game.enemies(o.by).length).flatMap(o=>o.targets.filter(n=>{const t=Front.find(n);return t&&Game.enemies(o.by).includes(Operations.owner(t))&&!this.excluded(t,o.by,o.kind==='encircle'?'encircle':null);}).map(place=>({place,by:o.by,type:o.kind==='encircle'?'encircle':o.landing?'landing':'broad',date,operationId:o.id,width_km:40,...(o.from&&Front.side(o.by).has(Operations.owner(Front.find(o.from)))?{from:o.from}:{})}))).slice(0,12);},
  regional(by){return this.ensure().operations.filter(o=>o.by===by&&o.status==='active'&&o.kind!=='war'&&o.regions.length).flatMap(o=>o.regions);},
  active(by){return this.ensure().operations.filter(o=>o.by===by&&o.status==='active'&&o.kind!=='war');},
  allowedPlan(o){if(Game.tag(o.by)!==G.player)return true;const target=Front.find(o.place);if(!target)return true;
   // A general stand-down removes player plans from the list outright; a
   // place-specific ban is better rejected loudly by the front engine.
-  if((this.ensure().exclusions||[]).some(x=>x.kind==='all'))return false;
+  if((this.ensure().exclusions||[]).some(x=>x.kind==='all'&&!(x.except||[]).includes(Front.norm(target.name))))return false;
   const region=this.region(target),matching=this.ensure().operations.filter(p=>p.by===G.player&&p.kind!=='war'&&(p.targets.some(n=>Front.norm(n)===Front.norm(target.name))||p.regions.includes(region))),specific=matching.some(p=>p.targets.length)?matching.filter(p=>p.targets.length):matching;return !specific.some(p=>['paused','cancelled'].includes(p.status))||specific.some(p=>p.status==='active');},
  movement(by,t,date){
   const region=this.region(t),s=this.ensure(),own=this.damage(by,region,date),defender=Operations.owner(t),enemy=this.damage(defender,region,date),load=s.fatigue[by+'|'+region],fatigue=load?Math.max(0,load.value-Math.max(0,D.diff(load.date,date))*.8):0;

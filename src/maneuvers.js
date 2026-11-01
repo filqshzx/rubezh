@@ -57,7 +57,7 @@ const Maneuvers={
   const list=G.front.maneuvers||(G.front.maneuvers=[]),id=by+'_'+Front.norm(anchor.name)+'_'+kind;
   let m=list.find(m=>m.id===id);if(m)return m;
   const neck=kind==='pincer'?this.neck(anchor,by):null,area=Combat.disk(Combat.anchor(anchor),65),enemy=new Set(Game.enemies(by));
-  m={id,by,kind,anchor:{name:anchor.name,lon:anchor.lon,lat:anchor.lat},start:G.date,anchorOwner:Operations.owner(anchor),cut:neck?.cut||[],ends:neck?.ends||[],aim:neck?.i??null,pocket:neck?.pocket||[],area,initialEnemy:area.filter(i=>enemy.has(G.front.tags[Front.own[i]])).length};
+  m={id,by,kind,anchor:{name:anchor.name,lon:anchor.lon,lat:anchor.lat},start:G.date,anchorOwner:Operations.owner(anchor),cut:neck?.cut||[],ends:neck?.ends||[],aim:neck?.i??null,pocket:neck?.pocket||[],area,initialEnemy:area.filter(i=>enemy.has(G.front.tags[Front.own[i]])).length,...(c?.plan?.jaws?.length?{jaws:c.plan.jaws.slice(0,4)}:{})};
   list.push(m);G.front.maneuvers=list.slice(-30);return m;
  },
  source(cell,by,band){
@@ -92,6 +92,10 @@ const Maneuvers={
   for(const c of candidates){if(used.has(c.direction))continue;const source=this.source(c.i,by,band);if(!source)continue;used.add(c.direction);
    out.push(this.point(c.i,source,by,end,`Фланг ${c.direction}: ${anchor.name}`,{maneuverId:m.id}));if(out.length>=3)break;
   }
+  // Far from the contact line the jaws first close up to their start towns
+  // («клещами от Купянска и Славянска на Изюм»).
+  if(out.length<2)for(const name of m.jaws||[]){const t=Front.find(name);if(!t||!en.has(Operations.owner(t))||out.some(o=>Front.norm(String(o.place))===Front.norm(t.name)))continue;
+   out.push({place:t.name,by,type:'broad',date:end,operation:'routine',plannedBy:'maneuver_jaw',maneuverId:m.id,width_km:32});if(out.length>=3)break;}
   return out;
  },
  status(m){
@@ -102,14 +106,18 @@ const Maneuvers={
   const cellArea=Front.kmx(m.anchor.lat)*Front.kmy,gapKm=cutLeft*(m.ends.length===2&&m.ends[0]%Front.W!==m.ends[1]%Front.W?Front.kmx(m.anchor.lat):Front.kmy);
   return {id:m.id,kind:m.kind,anchor:m.anchor.name,by:m.by,anchorWasHeld:Front.side(m.by).has(m.anchorOwner),initialEnemy:m.initialEnemy,remainingEnemy:hostile,newlyControlled:Math.max(0,m.initialEnemy-hostile),pocketCells:m.pocket.length,remainingPocket:remaining.length,isolated,cutLeft,cellArea,gapKm:+gapKm.toFixed(1),isolatedKm2:Math.round(isolated*cellArea),pocketKm2:Math.round(remaining.length*cellArea),complete};
  },
+ // Genitive of a one-word town name for «в районе Изюма»; other names stay quoted.
+ gen(name){const s=String(name||'');if(!/^[А-ЯЁ][а-яё]+$/.test(s))return `«${s}»`;
+  if(/[бвгджзклмнпрстфхцчшщ]$/.test(s))return s+'а';if(/ь$/.test(s))return s.slice(0,-1)+'я';if(/й$/.test(s))return s.slice(0,-1)+'я';
+  if(/[гкхжшчщ]а$/.test(s))return s.slice(0,-1)+'и';if(/а$/.test(s))return s.slice(0,-1)+'ы';if(/я$/.test(s))return s.slice(0,-1)+'и';if(/ье$/.test(s))return s.slice(0,-1)+'я';return `«${s}»`;},
  report(order,issue){
   const kind=this.kind(order);if(!kind)return null;const names=new Set(TurnFlow.targets(order).map(t=>Front.norm(t.name))),states=(issue.maneuvers||[]).filter(m=>m.kind===kind&&names.has(Front.norm(m.anchor))&&m.by===G.player);
   // No maneuver was set up this period: the order is reported by its ordinary front facts.
   if(!states.length)return null;
   const text=states.map(s=>{
-   if(s.complete)return (s.anchorWasHeld?`${s.anchor} удерживался ещё до операции. `:'')+(s.completedBefore?`В районе ${s.anchor} клещи уже были сомкнуты к началу хода; нового окружения за этот период нет.`:`В районе ${s.anchor} ${s.remainingPocket?'перекрыта сухопутная связь вражеского участка с тылом (около '+s.isolatedKm2+' км²)':'вражеский участок занят'}. Клещи сомкнуты; это результат изменения контроля вокруг города.`);
+   if(s.complete)return (s.anchorWasHeld?`${s.anchor} удерживался ещё до операции. `:'')+(s.completedBefore?`В районе ${this.gen(s.anchor)} клещи уже были сомкнуты к началу хода; нового окружения за этот период нет.`:`В районе ${this.gen(s.anchor)} ${s.remainingPocket?'перекрыта сухопутная связь вражеского участка с тылом (около '+s.isolatedKm2+' км²)':'вражеский участок занят'}. Клещи сомкнуты; это результат изменения контроля вокруг города.`);
    const changed=s.changedThisTurn??s.newlyControlled,progress=changed?`За этот ход под контроль перешло около ${Math.round(changed*(s.cellArea||1))} км² прилегающей территории. `:'';
-   return `У ${s.anchor}: ${progress}`+(s.kind==='pincer'?(s.pocketCells?`Клещи ещё не сомкнуты: остаётся проход около ${s.gapKm??s.cutLeft} км; отрезано от тыла около ${s.isolatedKm2??s.isolated} из ${s.pocketKm2??s.remainingPocket} км² намеченного участка.`:'Замкнутого котла пока нет; продолжается сближение флангов по соседним участкам.'):'Коридор расширяется по прилегающей территории; владение его центральным городом не является новым захватом.');
+   return `${s.anchor}: ${progress}`+(s.kind==='pincer'?(s.pocketCells?`Клещи ещё не сомкнуты: остаётся проход около ${s.gapKm??s.cutLeft} км; отрезано от тыла около ${s.isolatedKm2??s.isolated} из ${s.pocketKm2??s.remainingPocket} км² намеченного участка.`:'Замкнутого котла пока нет; продолжается сближение флангов по соседним участкам.'):'Коридор расширяется по прилегающей территории; владение его центральным городом не является новым захватом.');
   }).join(' ');
   return {ok:states.every(s=>s.complete)?'успех':states.some(s=>(s.changedThisTurn??s.newlyControlled)>0||s.isolatedThisTurn>0)?'частично':'провал',text};
  },

@@ -61,7 +61,11 @@ const Tempo={
      for(const x of TurnFlow.targets(t).slice(0,4)){const e=this.estimate(x,me);if(!e)continue;
       if(e.held)notes.push(`${x.name} уже под контролем вашей стороны — нового взятия не будет`);
       else if(e.unreachable)notes.push(`${x.name}: нет сухопутного пути с текущей линии фронта`);
-      else if(e.days>days)notes.push(`${x.name}: ~${e.km} км, нужно ~${e.days} дн. с учётом штурма — за ${days} дн. не взять`);}}
+      else if(e.days>days){
+       // A far goal is still a direction: say how far the troops can get.
+       // Movement on the map runs at about half the paper rate (terrain, rivers, frontage).
+       const step=Math.min(e.km,Math.round(.55*e.km*days/Math.max(1,e.approach))),left=Math.max(0,e.km-step);
+       notes.push(`${x.name}: ~${e.km} км, нужно ~${e.days} дн. с учётом штурма — за ${days} дн. не взять; `+(left<=30?`за период реален выход на подступы и начало штурма`:`за период реально продвижение ~${step} км (останется ~${left} км)`)+` — так и опиши, без «невыполнимо»`);}}}
     if(notes.length)rows.push(`${i+1}. ${notes.join('; ')}`);
    });
    return rows.length?`ПРОВЕРКА ПРИКАЗОВ ДВИЖКОМ (расчёт по карте и правилам; results и events не должны ему противоречить):\n${rows.join('\n')}`:'';

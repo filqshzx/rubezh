@@ -124,12 +124,16 @@ const EnemyAI={
       if(!enemies.length)continue;
       const intent=this.intent(by,date);
       if(intent==='hold')continue;
+      // The player's stand-down binds the coalition's junior partners.
+      const halted=typeof Strategy!=='undefined'&&typeof Strategy.halted==='function'?t=>Strategy.halted(t,by)||Strategy.excluded(t,by):()=>false;
+      if(halted({name:'',lon:NaN,lat:NaN}))continue;
       const budget=Math.min(60,Math.max(12,Front.advanceKm(by,span)));
       const band=this.band(by,budget),enemyTags=new Set(enemies),candidates=[],sector=this.sector(by,date);
       for(const t of Operations.towns()){
         if(t.pop<8000)continue;
         if(!enemyTags.has(Operations.owner(t)))continue;
         if(sector&&!sector.some(p=>Front.km(p,[t.lon,t.lat])<=80))continue;
+        if(halted(t))continue;
         const c=Combat.anchor(t);
         if(c<0)continue;
         const d=band.dist[c];

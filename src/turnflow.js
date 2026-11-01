@@ -1,7 +1,9 @@
 // TurnFlow v7: AI proposals -> dry-run/repair -> committed control -> verified reporting.
 // No reported success can paint land. Front.own remains the sole ownership authority.
 const TurnFlow={
- claim(s){return /захват|захвач|взят|взял|взяли|взяв|заня[лтв]|освобо[дж]|овлад|падени|пал\b|капитул|переш(?:[её]л|л[аи])|перешед|отбит|отвоев|установ.*контрол|контролир|под\s+(?:полны[йм]|контрол|охран)|контроль\s+над|очистил|зачист|разгром.*гарниз|установлен.*(?:контрол|лини|рубеж)|отведен|отведены|отвел|отвели|осад|окруж|блокир|блокад|кольцо.*сомк|отрезан.*снабж|вош(?:ли|[её]л|ла)\s+в\s/i.test(String(s||''));},
+ // «Остаются на ранее занятых рубежах», «заняли оборону»: positions, not a town taken.
+ positional(s){return String(s||'').replace(/(?<![\p{L}])(?:занят|занима|заня[влт]|удержива)\S*\s+(?:[^\s.,;:!?]+\s+){0,2}?(?:рубеж|позици|лини[ия]|район|участк|плацдарм|оборон|высот|опорн)\S*/giu,' ');},
+ claim(s){s=this.positional(s);return /захват|захвач|взят|взял|взяли|взяв|заня[лтв]|освобо[дж]|овлад|падени|пал\b|капитул|переш(?:[её]л|л[аи])|перешед|отбит|отвоев|установ.*контрол|контролир|под\s+(?:полны[йм]|контрол|охран)|контроль\s+над|очистил|зачист|разгром.*гарниз|установлен.*(?:контрол|лини|рубеж)|отведен|отведены|отвел|отвели|осад|окруж|блокир|блокад|кольцо.*сомк|отрезан.*снабж|вош(?:ли|[её]л|ла)\s+в\s/i.test(String(s||''));},
  military(s){return /фронт|во[йе]н|войск|вс\s*(?:рф|у)|гарнизон|наступ|контрудар|контратак|отступ|отвод|бо[йеё]|сво|оккуп|лнр|днр|оборон|штурм|снабжен|азовстал|захват|захвач|взят|освобожд|мариуп|аэс|осад|окруж|капитул|контроль\s+над/i.test(String(s||''));},
  // Alias table of all towns, built once: normalized stems and ending sets.
  _aliases(){const towns=Front.F.towns;if(this._at?.n===towns.length)return this._at.list;
@@ -135,6 +137,90 @@ const TurnFlow={
   d.processes=remap(d.processes,'order_n',['ground','industry','recovery','welfare','tax','technology','adaptation','training','logistics','military_production']);
   for(const a of orders)delete a.promptN;
  },
+ // Words for aligning model rows with orders: lower case, no stop words.
+ // Stems compare by a common prefix («налоги» ~ «налогов», «Харькову» ~ «Харьков»).
+ alignWords(s){
+  const stop=this._alignStop||(this._alignStop=new Set('и в во на по с со к ко о об от до из за для при над под про без или либо а но же ли не ни что как если когда пока затем потом после чтобы это этот эта эти тот та те все всех всем всё весь его ее её их наш наши нашу нашим наших свой свои своих мы нам нас вы он она они быть был была были будет который которая которые также уже ещё еще так там тут где куда через между перед около более менее очень только один одна одно два три раз приказ приказа поручение'.split(' ')));
+  return [...new Set((String(s||'').toLowerCase().replace(/ё/g,'е').match(/[\p{L}\d]+/gu)||[]).filter(w=>w.length>=3&&!stop.has(w)))];
+ },
+ stemEq(a,b){if(a===b)return true;const m=Math.min(a.length,b.length);if(m<4)return false;const need=m===4?3:m===5?4:5;return a.slice(0,need)===b.slice(0,need);},
+ alignScore(words,order){if(!words.length||!order.length)return 0;let hit=0;for(const w of words)if(order.some(o=>this.stemEq(w,o)))hit++;return hit/words.length;},
+ rowText(r){if(!r||typeof r!=='object')return '';const list=v=>Array.isArray(v)?v:[];
+  return [r.text,r.goal,r.source,...list(r.targets),r.from,...list(r.anchors),...list(r.conditions),...list(r.actions).flatMap(x=>[x?.text,x?.goal])].filter(x=>typeof x==='string').join(' ');},
+ // The model sometimes gives one compound order several decision rows with
+ // consecutive numbers, and every later order then inherits a neighbour's
+ // decision and result. Rows are re-aligned to the orders by wording
+ // (monotonic, the model's own numbering preferred); rows of one order become
+ // its parts. Results, strikes, projects and reviews that cite the shifted
+ // numbers move with the same map. Returns the map or null.
+ realign(d,listed,numbering){
+  const rows=Array.isArray(d?.decisions)?d.decisions:Array.isArray(d?.orders)?d.orders:null,N=listed.length;
+  if(!rows||!rows.length||!N)return null;
+  const items=rows.map((r,i)=>({r,i,n0:r&&Number.isInteger(+r.n)?+r.n:NaN})).filter(x=>x.r&&typeof x.r==='object');
+  const orderWords=listed.map(a=>this.alignWords(a.t)),blocked=listed.map(a=>!!(a.k==='ev'||a.projectCommand||typeof Intent!=='undefined'&&Intent.contract(a)));
+  const words=items.map(x=>this.alignWords(this.rowText(x.r))),sim=(j,k)=>this.alignScore(words[j],orderWords[k]);
+  const count=new Map();for(const x of items)if(Number.isFinite(x.n0))count.set(x.n0,(count.get(x.n0)||0)+1);
+  const structural=items.some(x=>!Number.isFinite(x.n0)||x.n0<1||x.n0>N||count.get(x.n0)>1);
+  // A row for a deferred order (numbered after the new ones) stays where it is.
+  const deferred=new Set(items.map((x,j)=>{const c=(numbering||[]).find(q=>q.assignmentId&&q.n===x.n0);if(!c)return -1;const w=this.alignScore(words[j],this.alignWords(c.source));return listed.every((a,k)=>sim(j,k)<=w)?j:-1;}).filter(j=>j>=0));
+  // Monotonic alignment over (row, last order used); a row may be skipped.
+  const PRIOR=.2,COVER=.1,SHARE=.1,SKIP=.05,BLOCK=.5,m=items.length,NEG=-1e9,S=N+1;
+  const gain=(j,k)=>sim(j,k)+(k===items[j].n0-1?PRIOR:0)-(blocked[k]?BLOCK:0);
+  let V=new Array(S).fill(NEG);V[0]=0;const back=[];
+  for(let j=0;j<m;j++){
+   const W=new Array(S).fill(NEG),B=new Array(S).fill(null);
+   for(let s=0;s<S;s++){if(V[s]<=NEG/2)continue;
+    if(V[s]+SKIP>W[s]){W[s]=V[s]+SKIP;B[s]={s,a:-1};}
+    const last=s-1;if(deferred.has(j))continue;
+    for(let k=Math.max(0,last);k<N;k++){const v=V[s]+gain(j,k)+(k===last?-SHARE:COVER);if(v>W[k+1]){W[k+1]=v;B[k+1]={s,a:k};}}
+   }
+   back.push(B);V=W;
+  }
+  let st=0;for(let q=1;q<S;q++)if(V[q]>V[st])st=q;
+  const assign=new Array(m).fill(-1);
+  for(let j=m-1;j>=0;j--){const b=back[j][st];assign[j]=b.a;st=b.s;}
+  const identity=items.map(x=>Number.isFinite(x.n0)&&x.n0>=1&&x.n0<=N?x.n0-1:-1);
+  const shared=assign.some((a,j)=>a>=0&&assign.indexOf(a)!==j);
+  if(assign.every((a,j)=>a===identity[j])&&!shared&&!items.some(x=>!Number.isFinite(x.n0)))return null;
+  if(!structural){
+   // A consistent numbering moves only on clear evidence.
+   const changed=items.map((x,j)=>j).filter(j=>assign[j]!==identity[j]);
+   if(changed.some(j=>assign[j]<0||sim(j,assign[j])<.5||sim(j,assign[j])-(identity[j]>=0?sim(j,identity[j]):0)<.3))return null;
+  }
+  // Rows of one order: one row stays; several execute rows become parts.
+  const groups=new Map();items.forEach((x,j)=>{if(assign[j]<0)return;if(!groups.has(assign[j]))groups.set(assign[j],[]);groups.get(assign[j]).push(j);});
+  const target=new Map(),out=[],split=[];
+  for(const [k0,js] of [...groups.entries()].sort((a,b)=>a[0]-b[0])){
+   const seen=new Set(),uniq=js.filter(j=>{const key=String(items[j].r.kind||'')+'|'+this.rowText(items[j].r).toLowerCase().trim();if(seen.has(key))return false;seen.add(key);return true;});
+   const parts=uniq.length>1&&uniq.length<=8&&uniq.every(j=>items[j].r.mode==='execute'&&!(Array.isArray(items[j].r.actions)&&items[j].r.actions.length));
+   if(parts){
+    const texts=new Set(),actions=uniq.map((j,p)=>{const {n,part,...rest}=items[j].r;let text=String(rest.text||rest.goal||'').trim()||`${listed[k0].t} (часть ${p+1})`;if(texts.has(text))text+=` (часть ${p+1})`;texts.add(text);return {...rest,text:text.slice(0,600)};});
+    out.push({n:k0+1,mode:'execute',kind:'initiative',goal:String(listed[k0].t).slice(0,1200),actors:[...new Set(uniq.flatMap(j=>Array.isArray(items[j].r.actors)?items[j].r.actors:[]))],conditions:[],prerequisites:[],next:uniq.map(j=>items[j].r.next).filter(x=>typeof x==='string'&&x.trim()).join(' ').slice(0,600),operation:'start',actions,realigned:true});
+    for(const j of js){const p=uniq.indexOf(j);this.alignMark(target,items[j].n0,{n:k0+1,part:p>=0?p+1:uniq.findIndex(u=>this.rowText(items[u].r)===this.rowText(items[j].r))+1||1});}
+    split.push({k:k0,count:uniq.length});
+   }else{
+    const keep=uniq.slice().sort((a,b)=>sim(b,k0)-sim(a,k0))[0];
+    out.push({...items[keep].r,n:k0+1});
+    for(const j of js)this.alignMark(target,items[j].n0,{n:k0+1,part:0});
+   }
+  }
+  if(Array.isArray(d.decisions))d.decisions=out;else d.orders=out;
+  // References in the model's other fields follow the rows they were written for.
+  const resultWords=new Map();
+  const move=(list,field,text)=>{if(!Array.isArray(list))return;for(const x of list){if(!x||typeof x!=='object'||x[field]==null||x[field]==='')continue;const n0=+x[field],opts=target.get(n0);if(!opts||!opts.length)continue;
+    let pick=opts[0];
+    if(text&&typeof x.text==='string'&&x.text.trim()){const w=this.alignWords(x.text);
+     if(opts.length>1)pick=opts.slice().sort((a,b)=>this.alignScore(w,orderWords[b.n-1])-this.alignScore(w,orderWords[a.n-1]))[0];
+     // The model numbered this text right after all: it reads as its own order.
+     if(pick.n!==n0&&n0>=1&&n0<=N&&this.alignScore(w,orderWords[n0-1])>=this.alignScore(w,orderWords[pick.n-1])+.2)continue;}
+    x[field]=pick.n;if(pick.part)x.part=pick.part;}};
+  move(d.results,'n',true);move(d.strike_targets,'n');move(d.site_projects,'n');move(d.project_plans,'n');move(d.assignment_reports,'n',true);move(d.processes,'order_n');
+  if(Array.isArray(d.condition_reviews))move(d.condition_reviews.filter(x=>x&&x.id==null),'n');
+  for(const s of split)this.note(null,{kind:'order',what:String(listed[s.k].t).slice(0,160),asked:`${s.count} отдельных строк разбора`,applied:'один составной приказ',reason:'ИИ разбил приказ на несколько номеров — номера решений и итогов выровнены по тексту приказов'});
+  if(!split.length)this.note(null,{kind:'order',what:'нумерация приказов',asked:'номера решений ИИ',applied:'номера по тексту приказов',reason:'ИИ сдвинул номера приказов — решения и итоги сопоставлены с приказами по их тексту'});
+  return target;
+ },
+ alignMark(map,n0,t){if(!Number.isFinite(n0))return;if(!map.has(n0))map.set(n0,[]);const list=map.get(n0);if(!list.some(x=>x.n===t.n&&x.part===t.part))list.push(t);},
  // Who makes a territorial claim in this sentence.
  actor(s,fallback){const found=this.doers(s);
   if(found.length===1)return found[0];
@@ -190,6 +276,9 @@ const TurnFlow={
    if(Game.tag(fs)||/^(беларус|белорус|росси|украин|крым)/i.test(fs)||Front.F.regs.includes(fs)||/област|обл\.?$|край|республик/i.test(fs))continue;
    const fp=Front.find(fs,null,o.from_lat,o.from_lon),t=Front.find(o.place,o.region,o.lat,o.lon);
    const bad=!fp?'исходный пункт не найден на карте':typeof Operations!=='undefined'&&!Front.side(by).has(Operations.owner(fp))?'исходный пункт не у наступающей стороны':t&&Front.km([fp.lon,fp.lat],[t.lon,t.lat])>260?'исходный пункт на другом участке фронта':null;
+   // «Взять Херсон, затем из Херсона — на Николаев»: the source is taken earlier
+   // in the same period. It is checked again when the operation runs.
+   if(bad==='исходный пункт не у наступающей стороны'&&(d.front||[]).some(x=>x&&x!==o&&Game.tag(x.by)&&Front.side(by).has(Game.tag(x.by))&&Front.norm(String(x.place||''))===Front.norm(fp.name)&&(!o.date||!x.date||String(x.date)<=String(o.date)))){o.fromChain=true;continue;}
    if(bad){this.note(null,{kind:'front',what:o.place,asked:'удар из «'+o.from+'»',applied:'удар с ближайшего снабжаемого участка',reason:bad});o.from=null;}
   }
  },
@@ -298,6 +387,9 @@ const TurnFlow={
   if(!body&&r.fallback){body=r.fallback;if(r.details&&r.details.includes(body)){r.details=r.details.replace(body,'').trim();if(!r.details)delete r.details;}}
   if(!body)return false;r.reportedText=r.reportedText||r.text;r.text=body;return true;
  },
+ // Questions, plans and orders waiting for a condition answer in words: their
+ // forecasts («можем взять Херсон») are not claims of done work.
+ answerOnly(iss,n){const d=(iss?.orderDecisions||[])[n-1];return !!d&&(d.mode!=='execute'||!!d.pending);},
  amend(body,why){body=String(body||'').trim();if(body&&!/[.!?…]["»”)]?$/.test(body))body+='.';return (body?body+' ':'')+'Поправка движка: '+why;},
  strip(text,bad){const set=new Set(bad.map(x=>x.sentence));return String(text||'').split(/(?<=[.!?])\s+|\n+/).filter(s=>!set.has(s)).join(' ').trim();},
  headlineFrom(text){let t=String(text||'').split(/(?<=[.!?])\s+/)[0]||'';t=t.replace(/[.!?\s]+$/,'');if(t.length>90){t=t.slice(0,90);const k=t.lastIndexOf(' ');t=(k>50?t.slice(0,k):t).replace(/[,;:\s—-]+$/,'')+'…';}return t;},
@@ -323,7 +415,7 @@ const TurnFlow={
   });
   for(const r of iss.results||[])WarReport.result(r,iss);
   scan('head',0,iss.head,G.player);
-  for(const r of iss.results||[])if(r.text&&!r.error)scan('result',r.n,r.text,G.player);
+  for(const r of iss.results||[])if(r.text&&!r.error&&!this.answerOnly(iss,r.n))scan('result',r.n,r.text,G.player);
   // Deterministic correction, applied at once: cut refuted sentences and say why.
   const groups=new Map();for(const x of found){const k=(x.where==='title'||x.where==='text'?'e':x.where)+':'+x.ref;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);}
   const contradictions=[];
@@ -460,6 +552,7 @@ const TurnFlow={
    const d=p.data;
    step(3,'Движок проверяет карту, сроки, деньги и силы…');
    const listed=G.drafts.filter(a=>a.k!=='ev');
+   this.realign(d,listed,numbering);
    const missing=Intent.adopt(listed,Array.isArray(d.decisions)?d.decisions:d.orders);
    // Only orders the main call left undecided go to the fallback interpreter.
    if(missing.length){try{await Intent.interpret(G.drafts,missing);}catch(e){console.warn('Intent',e);}}

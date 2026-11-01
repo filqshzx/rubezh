@@ -230,7 +230,8 @@ const Front={
       const t=point?{name:f.place,lon:this.cellLL(f.engineCell)[0],lat:this.cellLL(f.engineCell)[1],pop:0}:this.find(f.place,f.region,f.lat,f.lon);
       if(!t){rejected.push({place:f.place,by,reason:'пункт не найден'});return;}
       // The player's explicit prohibition is binding for every source of plans.
-      if(typeof Strategy!=='undefined'&&Strategy.excluded(t,by)){rejected.push({place:t.name,by,reason:'Приказ игрока исключает этот пункт',error:'Приказ игрока исключает этот пункт'});return;}
+      if(typeof Strategy!=='undefined'&&Strategy.excluded(t,by,f.type)){rejected.push({place:t.name,by,reason:'Приказ игрока исключает этот пункт',error:'Приказ игрока исключает этот пункт'});return;}
+      if(typeof Strategy!=='undefined'&&typeof Strategy.halted==='function'&&Strategy.halted(t,by)){rejected.push({place:t.name,by,reason:'Приказ игрока остановил наступление на этом направлении',error:'Приказ игрока остановил наступление на этом направлении'});return;}
       // No standing order — no advance. A general "attack everywhere" mood is
       // not an order; the player must name a target, a region or the whole front.
       if(typeof Strategy!=='undefined'&&by===G.player){
@@ -240,6 +241,8 @@ const Front={
        const maneuver=f.maneuverId&&(G.front.maneuvers||[]).some(m=>m.id===f.maneuverId&&m.by===by&&Maneuvers.active(m));
        if(!maneuver&&!Strategy.covers(t,by)){rejected.push({place:t.name,by,reason:'Нет действующего приказа на наступление',error:'Нет действующего приказа на наступление'});return;}
       }
+      // A source taken earlier in the period: used only if it is really held now.
+      if(f.fromChain){const fp=this.find(String(f.from||'').replace(/^(от|из|со?)\s+/i,''));if(!fp||typeof Operations==='undefined'||!Front.side(by).has(Operations.owner(fp)))f.from=null;}
       const restore=G.date,restoreDays=this._stepDays;G.date=date;this._stepDays=Math.max(1,D.diff(from,date));
       const targetCell=Combat.anchor(t),defender=targetCell>=0?G.front.tags[this.own[targetCell]]:null,combatDays=Math.min(this._stepDays,f.effortDays||this._stepDays);
       this.lastDiagnostics=null;let r;try{r=this.capture(t,by,f.size,f);}finally{G.date=restore;this._stepDays=restoreDays;}

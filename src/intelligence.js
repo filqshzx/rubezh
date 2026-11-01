@@ -154,7 +154,9 @@ const Intelligence={
    // enemy-held place the model named. Physics (range, ammo, defences) still applies.
    if(!targets.length&&typeof Infra!=='undefined'&&Infra.adhoc){
     for(const raw of (Array.isArray(data.strike_targets)?data.strike_targets:[]).filter(s=>s&&+s.n===i+1).slice(0,Math.max(1,limit))){
-     const t=Front.find(String(raw.place||''));if(!t)continue;const owner=Operations.owner(t);if(!Game.enemies(G.player).includes(owner)||country&&owner!==country)continue;
+     let t=Front.find(String(raw.place||''));if(!t)continue;const owner=Operations.owner(t);if(!Game.enemies(G.player).includes(owner)||country&&owner!==country)continue;
+     // «Склад под Чугуевом» named at Харьков: the object stands at the nearby town its name gives.
+     const near=typeof raw.object==='string'?TurnFlow.targets(raw.object).map(q=>Front.find(q.name)).find(q=>q&&Front.norm(q.name)!==Front.norm(t.name)&&Operations.owner(q)===owner&&Front.km([q.lon,q.lat],[t.lon,t.lat])<=60):null;if(near)t=near;
      const o=Infra.adhoc(owner,t,raw.type,typeof raw.object==='string'?raw.object:'');if(o)targets.push({name:o.name,place:o.city,lon:o.lon,lat:o.lat,objectId:o.id,objectType:o.type,targetType:o.type,targetName:o.name,area:false});
     }
    }
@@ -264,7 +266,13 @@ const Intelligence={
    else{
     // Towns the story names as hit, where the engine confirmed no hit nearby.
     const hit=attempted.filter(s=>s.success),enemy=new Set(Game.enemies(G.player));
-    const unconfirmed=claimsDamage?TurnFlow.targets(own).filter(t=>(typeof Operations==='undefined'||enemy.has(Operations.owner(t)))&&!hit.some(s=>Front.norm(s.place||'')===Front.norm(t.name)||Number.isFinite(s.lat)&&Number.isFinite(t.lat)&&Front.km([s.lon,s.lat],[t.lon,t.lat])<=25)):[];
+    // A hit confirms the towns its object is named by («склад под Чугуевом») and,
+    // for a campaign object placed at a town, the area around it (60 km).
+    const named=s=>TurnFlow.targets(String(s.targetName||s.name||'')).map(t=>Front.norm(t.name)),adhoc=s=>typeof Infra!=='undefined'&&!!(s.objectId&&Infra.byId(s.objectId)?.adhoc);
+    const confirmed=t=>hit.some(s=>Front.norm(s.place||'')===Front.norm(t.name)||named(s).includes(Front.norm(t.name))||Number.isFinite(s.lat)&&Number.isFinite(t.lat)&&Front.km([s.lon,s.lat],[t.lon,t.lat])<=(adhoc(s)?60:25));
+    let unconfirmed=claimsDamage?TurnFlow.targets(own).filter(t=>(typeof Operations==='undefined'||enemy.has(Operations.owner(t)))&&!confirmed(t)):[];
+    // «в районе Балаклеи/Чугуева»: one confirmed name confirms its alternative.
+    if(unconfirmed.length)for(const m of own.matchAll(/([\p{L}-]+(?:\s*\/\s*[\p{L}-]+)+)/gu)){const group=TurnFlow.targets(m[1].replace(/\s*\/\s*/g,', '));if(group.some(t=>confirmed(t)))unconfirmed=unconfirmed.filter(t=>!group.some(q=>Front.norm(q.name)===Front.norm(t.name)));}
     if(unconfirmed.length){const names=unconfirmed.map(t=>t.name).join(', ');r.text=TurnFlow.amend(own,`${names}: поражение не подтверждено — удары по ${unconfirmed.length===1?'этому пункту':'этим пунктам'} не засчитаны.`);r.engineFix=true;TurnFlow.note(issue,{kind:'strike',n:r.n,what:names,asked:own.slice(0,200),applied:'поражение не подтверждено',reason:'в расчёте ударов нет подтверждённого поражения в '+(unconfirmed.length===1?'этом пункте':'этих пунктах')});}
     else r.text=own;
     r.details=[engine,r.details].filter(Boolean).join(' ');}}
