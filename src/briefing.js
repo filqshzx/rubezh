@@ -16,7 +16,7 @@ const Briefing={
   const parts=[];
   if(took.length)parts.push('Взяты под контроль: '+this.list(took)+'.');
   if(ring.length)parts.push('Блокированы гарнизоны: '+this.list(ring)+'.');
-  if(moving.length)parts.push('Бои продолжаются у '+this.list(moving,3)+'.');
+  if(moving.length)parts.push('Бои продолжаются на подступах: '+this.list(moving,3)+'.');
   if(lost.length)parts.push('Противник занял '+this.list([...new Set(lost.map(f=>f.n))])+'.');
   const obst=[...new Set((issue.obstacles||[]).filter(o=>o.by===me&&o.label).map(o=>o.label))];
   if(obst.length)parts.push('Затруднения: '+obst.slice(0,2).join('; ').toLowerCase()+'.');

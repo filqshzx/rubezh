@@ -128,7 +128,10 @@ const WarEconomy = {
         s.announced = mark;
         // Если ИИ мира уже написал о санкциях в этом выпуске (с именами и
         // суммами), безликая заглушка не нужна — порог просто отмечается.
-        if (issue && (issue.events || []).some(e => e.world && /санкц|эмбарго|SWIFT/i.test((e.title || '') + ' ' + (e.text || '')))) continue;
+        // Any story of the issue counts, not only world events: the model's own
+        // headline about sanctions replaces the faceless filler.
+        if (issue && (issue.events || []).some(e => /санкц|эмбарго|swift|ограничени[яй].{0,40}(против|для) росси|запрет.{0,30}(экспорт|импорт)/i.test((e.title || '') + ' ' + (e.text || '')))) continue;
+        if (issue && /санкц|эмбарго/i.test(String(issue.head || ''))) continue;
         out.push({
           date: to,
           title: mark >= 5 ? 'Санкции: Россия в почти полной изоляции' : mark >= 3 ? 'Санкции ужесточены: банки, оборудование, технологии' : 'Запад ввёл санкции против финансов и экспорта России',
@@ -154,11 +157,18 @@ const WarEconomy = {
       const infl = Math.max(0, (c.s.inf || 0) - 5) / 100 * 0.5;
       const target = c.s.cur0 * (1 + press + infl);
       const old = c.s.cur[1];
-      const v = Math.min(old * 1.08, Math.max(old * 0.92, old + (target - old) * 0.35));
+      let v = Math.min(old * 1.08, Math.max(old * 0.92, old + (target - old) * 0.35));
+      // 2.0: the model's rate stands within a corridor around the engine's estimate.
+      const pr = (issue.statProposals || []).filter(x => x.tag === tag && x.f === 'cur').at(-1);
+      if (pr && Number.isFinite(pr.v) && pr.v > 0) {
+        const lo = Math.max(old * 0.88, v * 0.95), hi = Math.min(old * 1.12, v * 1.05), got = Math.max(lo, Math.min(hi, pr.v));
+        if (Math.abs(got - pr.v) / pr.v > 0.005 && typeof TurnFlow !== 'undefined') TurnFlow.note(issue, {kind: 'stat', what: Game.cn(tag) + ': курс', asked: pr.v, applied: +got.toPrecision(4), reason: 'вне коридора расчёта курса (санкции, инфляция, предел недельного движения)'});
+        v = got;
+      }
       if (Math.abs(v - old) < 1e-6) continue;
       c.s.cur = [c.s.cur[0], +v.toPrecision(4)];
       issue.stats = issue.stats || [];
-      issue.stats.push({tag, f: 'cur', from: old, to: c.s.cur[1], why: 'Курс под давлением войны и санкций.'});
+      issue.stats.push({tag, f: 'cur', from: old, to: c.s.cur[1], why: pr && pr.why ? pr.why : 'Курс под давлением войны и санкций.'});
     }
   },
   // Human-readable summary for the newspaper and the secret report.

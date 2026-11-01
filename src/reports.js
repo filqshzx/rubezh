@@ -11,14 +11,32 @@ const WarReport={
   if(encircled.length)parts.push(`Окружено гарнизонов: ${encircled.length}.`);
   if(moving.length)parts.push(`Бои и продвижение продолжаются на ${moving.length} направлениях.`);
   const held=new Set(captured.map(c=>Front.norm(c.n))),failed=new Set((issue.frontRejected||[]).filter(scope).filter(f=>!held.has(Front.norm(f.place))).map(f=>Front.norm(f.place)));
-  if(failed.size)parts.push(`${failed.size} участка не продвинулись: намеченные рубежи не достигнуты.`);
+  if(failed.size)parts.push(`${failed.size} ${this.plural(failed.size,['участок не продвинулся','участка не продвинулись','участков не продвинулись'])}: намеченные рубежи не достигнуты.`);
   if(!parts.length)return r;
   r.details=r.details||r.text;r.text=parts.join(' ');return r;
+ },
+ // The model's verdict stands unless it claims more than the map shows. Then
+ // the verdict follows the map; sentences claiming the whole goal («Операция
+ // полностью выполнена», «Город взят» without a name) are cut and the
+ // engine's facts are said instead.
+ overclaim(r,issue,facts,factText,details){
+  const rank={'провал':0,'частично':1,'успех':2},said=/усп/i.test(r.ok)?'успех':/част/i.test(r.ok)?'частично':/пров|ошиб/i.test(r.ok)?'провал':null;
+  if(said!=null&&rank[said]<=rank[facts]){r.ok=said;return false;}
+  r.ok=facts;if(said==null||!r.text)return false;
+  const full=/полност|вс[её]\s+(?:выполн|сделан|достигнут)|все\s+(?:цели|задачи|рубежи)|в\s+полном\s+объ[её]ме|успешно\s+(?:заверш|выполн)|(?:задач[аи]|приказ)\s+выполнен|цел[ьи]\s+достигнут/i;
+  const parts=String(r.text).split(/(?<=[.!?])\s+|\n+/),bad=x=>full.test(x)||TurnFlow.claim(x)&&!TurnFlow.targets(x).length&&/взят|взял|захвач|захват|заня[лт]|освобо|пал[аи]?\b|сомкн|окруж/i.test(x),keep=parts.filter(x=>!bad(x));
+  if(keep.length===parts.length)return false;
+  r.reportedText=r.reportedText||r.text;
+  r.text=TurnFlow.amend(keep.join(' '),(facts==='провал'?'приказ не выполнен.':'приказ выполнен частично.')+(factText?' '+factText:''));r.engineFix=true;
+  const i=factText?details.indexOf(factText):-1;if(i>=0)details.splice(i,1);
+  TurnFlow.note(issue,{kind:'order',n:r.n,what:'приказ '+r.n,asked:parts.filter(bad).join(' ').slice(0,200),applied:facts,reason:factText||'цели приказа достигнуты не полностью'});
+  return true;
  },
  forces(tag){return ({RUS:'российские войска',UKR:'украинские войска',DPR:'подразделения ДНР',LPR:'подразделения ЛНР'})[tag]||'войска государства «'+Game.cn(tag)+'»';},
  reason(r){
   const s=String(r?.reason||r||'');
   if(/неизвестный|пункт не найден|цель вне/.test(s))return 'Штаб уточняет район и исходные позиции для операции.';
+  if(/уже под контролем/.test(s))return 'Город уже под контролем этой стороны — повторный штурм не требовался.';
   if(/исключает/.test(s))return 'Этот пункт исключён вашим приказом: наступление на него не велось.';
   if(/нет действующего приказа/.test(s))return 'Наступление не велось: на это направление не было действующего приказа.';
   if(/нейтраль|недружествен/.test(s))return 'Для выхода к цели потребовалось бы пересечь территорию другой стороны.';
@@ -43,7 +61,7 @@ const WarReport={
  // "третью неделю" instead of a bare number of days in the newspaper.
  cap(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1);},
  weekWord(days){const w=Math.max(1,Math.round(days/7));const forms=['первую','вторую','третью','четвёртую','пятую','шестую','седьмую','восьмую'];return (forms[w-1]||(w+'ю'))+' неделю';},
- title(name,status){return (status==='captured'?'Установлен контроль: ':status==='encircled'?'Окружение: ':status==='assault'?'Бои на подступах: ':status==='advancing'?'Продвижение: ':status==='landing'?'Десант: ':'Положение у населённого пункта: ')+name;},
+ title(name,status){return (status==='captured'?'Установлен контроль: ':status==='encircled'?'Окружение: ':status==='assault'?'Бои на подступах: ':status==='advancing'?'Продвижение: ':status==='landing'?'Десант: ':'Обстановка: ')+name;},
  text(s,by,date,issue){
   if(!TurnFlow.claim(s))return this.clean(s);
   // Only territorial claims need a rewrite. Keep the rest of the news story,
@@ -106,53 +124,66 @@ const WarReport={
    return !names.size||names.has(Front.norm(op.n||op.place));
   };
  },
+ // Several object lines share sentences («Ремонтные службы приступают к
+ // восстановлению.»): such a sentence is said once, after the list.
+ merge(texts){
+  const parts=(texts||[]).map(t=>String(t||'').trim()).filter(Boolean).map(t=>t.split(/(?<=[.!?])\s+/).filter(Boolean));
+  const count=new Map();for(const p of parts)for(const x of new Set(p.map(x=>x.trim().toLowerCase())))count.set(x,(count.get(x)||0)+1);
+  const common=[],out=[];
+  for(const p of parts){const keep=[];for(const x of p){const k=x.trim().toLowerCase();if(count.get(k)>1&&!/^[^.:]{1,90}:/.test(x)){if(!common.some(c=>c.toLowerCase()===k))common.push(x.trim());}else keep.push(x.trim());}if(keep.length)out.push(keep.join(' '));}
+  return [...out,...common].join(' ');
+ },
+ plural(n,forms){const a=Math.abs(n)%100,b=a%10;return forms[a>10&&a<20?2:b===1?0:b>=2&&b<=4?1:2];},
+ // Engine facts of a ground order in one short paragraph, for the details view.
+ facts(issue,order){
+  const scope=this.scope(issue,order),ops=(issue.front||[]).filter(scope),failed=(issue.frontRejected||[]).filter(scope);
+  const unique=new Map();for(const c of ops)unique.set(Front.norm(c.n),c);
+  const rows=[...unique.values()],state=c=>this.capState(c),parts=[];
+  const captured=rows.filter(c=>state(c)==='captured'),encircled=rows.filter(c=>state(c)==='encircled'),moving=rows.filter(c=>['advancing','assault'].includes(state(c)));
+  const list=a=>a.slice(0,4).map(c=>c.n).join(', ')+(a.length>4?` и ещё ${a.length-4}`:'');
+  if(captured.length)parts.push(`Под контролем: ${list(captured)}.`);
+  if(encircled.length)parts.push(`В окружении: ${list(encircled)}.`);
+  if(moving.length)parts.push(`Бои и продвижение: ${list(moving)}.`);
+  const done=new Set(captured.map(c=>Front.norm(c.n))),outstanding=[...new Map(failed.filter(f=>!done.has(Front.norm(f.place))).map(f=>[Front.norm(f.place),f])).values()];
+  if(outstanding.length===1)parts.push(`${outstanding[0].place}: ${this.reason(outstanding[0])}`);
+  else if(outstanding.length>1)parts.push(`${outstanding.length} ${this.plural(outstanding.length,['участок не продвинулся','участка не продвинулись','участков не продвинулись'])}: ${this.reason(outstanding[0])}`);
+  return {text:parts.join(' '),captured,encircled,moving,outstanding,unique};
+ },
+ // 2.0: the model's result stays the card text. Engine facts (captures,
+ // stalled sectors, development indices) go to details; ok follows the facts.
  result(r,issue){
-  const order=issue.acts?.[Math.max(0,r.n-1)]||r.reportedText||r.text;
+  const order=issue.acts?.[Math.max(0,r.n-1)]||'';
   if(r.kind==='operation'||r.kind==='assignment')return;
-  const decision=(issue.orderDecisions||[])[r.n-1];
-  if(decision&&(decision.mode!=='execute'||!['ground','strike','technology','adaptation','training','logistics','military_production'].includes(decision.kind))){r.text=this.clean(r.text);return;}
   if(typeof Intelligence!=='undefined'&&Intelligence.result(r,issue,order))return;
   if(r.error||r.kind==='civilian')return;
-  const development=typeof Operations!=='undefined'&&Operations.civilian(order)?[]:Military.kinds(order),offensive=typeof Operations!=='undefined'?Operations.offensive(order):/наступ|штурм|окруж|захват|взят|освобожд|продвин|атак|ввод.{0,35}войск|вве[сд]т.{0,35}войск/i.test(order);let developmentText='';
+  r.text=this.clean(r.text);
+  const decision=(issue.orderDecisions||[])[r.n-1];
+  if(decision&&(decision.mode!=='execute'||!['ground','strike','technology','adaptation','training','logistics','military_production'].includes(decision.kind)))return;
+  const details=[];
+  const development=typeof Operations!=='undefined'&&Operations.civilian(order)?[]:Military.kinds(order);
   const interpreted=typeof Intent==='undefined'?null:Intent.military({intent:(issue.orderIntents||[]).find(a=>a.n===r.n)?.kind});if(interpreted&&!development.includes(interpreted)&&Military.devWords.test(String(order)))development.push(interpreted);
   if(development.length){
-   r.reportedText=r.reportedText||r.text;
    const changes=(issue.military||[]).filter(x=>x.tag===G.player&&development.includes(x.kind));
-   developmentText=changes.map(x=>`${Game.cn(x.tag)}: ${Military.labels[x.kind].toLowerCase()} — ${x.from} → ${x.to} из 100.`).join(' ')+(changes.length?' Программа продолжается; результаты внедряются постепенно.':' Изменение программы принято. Накопленные возможности армии сохраняются.');
-   const narrative=Military.narrative(development,issue,order);if(narrative){r.details=developmentText;developmentText=narrative;r.kind='development';}
-   if(!offensive){r.text=developmentText;r.ok=changes.length?'частично':'успех';return;}
+   if(changes.length)details.push(changes.map(x=>`${Game.cn(x.tag)}: ${Military.labels[x.kind].toLowerCase()} — ${x.from} → ${x.to} из 100.`).join(' '));
+   const narrative=Military.narrative(development,issue,order);if(!r.text&&narrative)r.text=narrative;
+   if(!r.kind)r.kind='development';
   }
-  if(!offensive){
-   if(typeof Operations!=='undefined'&&Operations.civilian(order)&&/территориальн|обороняющ|сохранили контроль|захвачен|наступлени|штурм/i.test(r.text)&&!/льгот|пособи|выплат|налог|жиль|граждан|пенси/i.test(r.text)){
-    r.reportedText=r.reportedText||r.text;r.text='По гражданскому поручению ИИ не предоставил проверяемого результата. Нужны сведения об исполнителях, расходах и сроках; военный отчёт не засчитывается.';r.ok='частично';
-   }else r.text=this.clean(r.text);
-   return;
+  const offensive=typeof Operations!=='undefined'?Operations.offensive(order):/наступ|штурм|окруж|захват|взят|освобожд|продвин|атак|ввод.{0,35}войск|вве[сд]т.{0,35}войск/i.test(order);
+  if(offensive||decision?.kind==='ground'){
+   if(typeof Maneuvers!=='undefined'&&Maneuvers.kind(order)){const m=Maneuvers.report(order,issue)||{};if(m.text)details.push(m.text);
+    if(!r.text){r.text=m.text||'';if(m.ok)r.ok=m.ok;if(m.text)details.splice(details.indexOf(m.text),1);}else if(m.ok)this.overclaim(r,issue,m.ok,m.text,details);}
+   else{
+    const f=this.facts(issue,order);if(f.text)details.push(f.text);
+    const explicit=/по всей линии|везде|на всех направлениях|област|направлен|участ/i.test(order)?[]:TurnFlow.targets(order),goal=/окруж/i.test(order)?['captured','encircled']:['captured'];
+    const states=explicit.map(t=>TurnFlow.status(t,G.player).status),achieved=states.length?states.every(s=>goal.includes(s)):f.unique.size&&[...f.unique.values()].every(c=>goal.includes(this.capState(c)));
+    const facts=achieved&&!f.outstanding.length?'успех':f.captured.length||f.encircled.length||f.moving.length||states.some(s=>goal.includes(s))?'частично':'провал';
+    this.overclaim(r,issue,facts,f.text,details);
+    if(!r.text){r.text=f.text||'Намеченные рубежи за период не достигнуты.';const i=f.text?details.indexOf(f.text):-1;if(i>=0)details.splice(i,1);}
+   }
   }
-  if(typeof Maneuvers!=='undefined'&&Maneuvers.kind(order)){
-   r.reportedText=r.reportedText||r.text;Object.assign(r,Maneuvers.report(order,issue));return;
-  }
-  const scope=this.scope(issue,order),ops=(issue.front||[]).filter(scope),failed=(issue.frontRejected||[]).filter(scope);
-  r.reportedText=r.reportedText||r.text;
-  const unique=new Map();for(const c of ops)unique.set(Front.norm(c.n),c);
-  const broadOrder=/по всей линии|везде|на всех направлениях|немедленн.{0,30}ввод войск|начать наступлен/i.test(order),sentences=[...unique.values()].map(c=>this.describe(Front.find(c.n)||{name:c.n},c.by,this.capState(c)));
-  // Every explicitly named goal matters, including a goal already held before
-  // the turn. A single successful operation must not imply that all goals fell.
-  const explicit=broadOrder||/област|направлен|участ/i.test(order)?[]:TurnFlow.targets(order),states=explicit.map(t=>({t,status:TurnFlow.status(t,G.player).status}));
-  for(const {t,status} of states)if(!unique.has(Front.norm(t.name)))sentences.push(this.describe(t,G.player,status));
-  const done=new Set([...unique.keys(),...states.filter(s=>s.status==='captured').map(s=>Front.norm(s.t.name))]),outstanding=failed.filter(f=>!done.has(Front.norm(f.place)));
-  if(broadOrder&&outstanding.length){
-   // Broad orders can produce many locally rejected proposals. Do not dump
-   // an AI-generated shopping list of cities into the player's order card.
-   sentences.push(`${outstanding.length} участка не продвинулись: ${this.reason(outstanding[0])}`);
-  }else for(const f of outstanding)sentences.push(`${f.place}: ${this.reason(f)}`);
-  if(!sentences.length){
-   const names=TurnFlow.targets(order);for(const t of names)sentences.push(this.describe(t,G.player,TurnFlow.status(t,G.player).status));
-  }
-  r.text=(sentences.join(' ')||'На этом направлении намеченные рубежи за период не достигнуты.')+(developmentText?' '+developmentText:'');
-  const goal=/окруж/i.test(order)?['captured','encircled']:['captured'];
-  const achieved=states.length?states.every(s=>goal.includes(s.status)):unique.size&&[...unique.values()].every(c=>goal.includes(c.state));
-  r.ok=achieved&&!outstanding.length?'успех':ops.some(c=>['captured','encircled','assault','advancing'].includes(c.state))||states.some(s=>goal.includes(s.status))||unique.size?'частично':'провал';
-  this.concise(r,issue);
+  if(details.length){r.details=[r.details,...details].filter(Boolean).join(' ');
+   // If verification cuts the model's whole text, the engine's account of the order remains.
+   Object.defineProperty(r,'fallback',{value:details.join(' '),enumerable:false,configurable:true,writable:true});}
  },
  upgrade(issue){
   // Reword historical reports using their recorded outcomes, never today's map.

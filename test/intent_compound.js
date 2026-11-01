@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');const {run,c}=require('./harness')();
 (async()=>{
 run(`G.drafts=[{k:'act',t:'Снизить налоги и поддержать кино'}]`);
 const row={n:1,mode:'execute',kind:'initiative',goal:'Налоги и кино',conditions:[],actions:[{text:'Снизить налоги',mode:'execute',kind:'tax',goal:'Снижение налогов',conditions:[],amount:-2},{text:'Поддержать кино',mode:'execute',kind:'initiative',goal:'Поддержка кино',conditions:[]}]};
-c.AI={hasKey:()=>false,call:async(k,p)=>({data:p.system.includes('интерпретатор')?{orders:[row]}:{front:[],assignment_reports:[{n:2,status:'in_progress',text:'Открыт приём заявок кинематографистов',facts:[{domain:'cultural',actor:'RUS',text:'Открыт приём заявок'}]}]}})};
+c.AI={hasKey:()=>false,call:async(k,p)=>({data:p.system.includes('интерпретатор')?{orders:[row]}:{decisions:[row],front:[],assignment_reports:[{n:1,status:'in_progress',text:'Открыт приём заявок кинематографистов',facts:[{domain:'cultural',actor:'RUS',text:'Открыт приём заявок'}]}]}})};
 await run('Game.runTurn("w")');
 assert.equal(run('G.economy.policies.RUS.tax.amount'),-2);
 assert.equal(run('G.economy.policies.RUS.industry'),undefined);

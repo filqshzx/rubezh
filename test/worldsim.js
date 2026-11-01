@@ -21,13 +21,20 @@ assert.ok(run('Intent.evidence().some(f=>f.domain==="project")'));
 assert.equal(run(`WorldSim.validate({...plan,steps:[{title:'Бесплатный бонус',days:7,cost:0,effects:[{channel:'research',strength:1,reason:'Подарок'}]}]},'RUS')`),null);
 assert.equal(run(`WorldSim.validate({...plan,steps:[{title:'Захват',days:7,cost:1,effects:[{channel:'capture',strength:1,reason:'Карта'}]}]},'RUS')`),null);
 assert.equal(run(`WorldSim.validate({...plan,steps:[null]},'RUS')`),null);
-run(`G.drafts=[order('Обсудить программу',{mode:'plan'})];globalThis.no=Game.apply({project_plans:[{...plan,title:'Нельзя запустить обсуждение'}]},'w','2022-03-17',G.drafts.slice());`);
-assert.equal(run('G.worldSim.projects.length'),1);assert.equal(run('no.projectRejected.length'),1);
-run(`G.drafts=[order('Условная программа',{conditions:['Нет подтверждения']})];Game.apply({project_plans:[plan]},'w','2022-03-24',G.drafts.slice())`);
-assert.equal(run('G.worldSim.projects.length'),1);
-run(`G.drafts=[order('Программа с выбором')];Game.apply({project_plans:[{...plan,title:'Выбор',steps:[{title:'Новый этап',days:7,cost:.01,decision:'Нужно утвердить расходы',effects:[]}]}]},'w','2022-03-31',G.drafts.slice())`);
+// A plan the player only asked to think through becomes a proposal awaiting approval, not a stub headline.
+run(`G.drafts=[order('Обсудить программу',{mode:'plan'})];globalThis.no=Game.apply({project_plans:[{...plan,title:'Предложение штаба'}]},'w','2022-03-17',G.drafts.slice());`);
+assert.equal(run('G.worldSim.projects.length'),2);assert.equal(run('no.projectRejected.length'),0);
+assert.equal(run('G.worldSim.projects[1].status'),'waiting');assert.equal(run('G.worldSim.projects[1].spent'),0);assert.ok(run('G.worldSim.projects[1].proposal'));
+assert.ok(run('!no.events.some(e=>/не запущена/i.test(e.title))&&no.events.filter(e=>e.projectId===G.worldSim.projects[1].id).length===1'));
+assert.ok(run('globalThis.Overview=globalThis.Overview||{h:s=>String(s),details:(t,b)=>t+b};WorldSim.panel().includes("Утвердить запуск")'));
+run(`G.drafts=[order('Условная программа',{conditions:['Нет подтверждения']})];globalThis.cond=Game.apply({project_plans:[plan]},'w','2022-03-24',G.drafts.slice())`);
+assert.equal(run('G.worldSim.projects.length'),2);assert.ok(run('cond.journal.some(j=>j.kind==="project")&&!cond.events.some(e=>e.stub)'));
+// Approval from the programs panel starts spending from the approval date.
+run(`globalThis.prop=G.worldSim.projects[1];G.drafts=[{k:'act',t:'Продолжить программу «'+prop.title+'»',projectCommand:{id:prop.id,command:'Продолжить'}}];Intent.prepareCommands(G.drafts);globalThis.approved=Game.apply({},'w','2022-03-31',G.drafts.slice())`);
+assert.equal(run('prop.index'),1);assert.equal(run('prop.status'),'active');assert.ok(run('prop.spent>0&&!!prop.assignmentId&&G.assignments.find(r=>r.id===prop.assignmentId).projectId===prop.id'));
+run(`G.drafts=[order('Программа с выбором')];Game.apply({project_plans:[{...plan,title:'Выбор',steps:[{title:'Новый этап',days:7,cost:.01,decision:'Нужно утвердить расходы',effects:[]}]}]},'w','2022-04-03',G.drafts.slice())`);
 assert.equal(run('G.worldSim.projects.at(-1).status'),'waiting');assert.equal(run('G.worldSim.projects.at(-1).spent'),0);
-run(`G.drafts=[order('Продолжить программу Выбор',{assignmentId:G.worldSim.projects.at(-1).assignmentId})];Game.apply({},'w','2022-04-07',G.drafts.slice())`);
+run(`G.drafts=[order('Продолжить программу Выбор',{assignmentId:G.worldSim.projects.at(-1).assignmentId})];Game.apply({},'w','2022-04-10',G.drafts.slice())`);
 assert.equal(run('G.worldSim.projects.at(-1).status'),'completed');
 // The provided save stays untouched, and old prose does not create capabilities or costs.
 c.saved=JSON.parse(fs.readFileSync(require('path').join(__dirname,'../saves/rubezh_RUS_2022-07-07.json'),'utf8'));

@@ -11,7 +11,7 @@ await test('Гражданская помощь не считается наст
 });
 await test('Мировые события между приказами не сдвигают номера результатов',()=>{
  const issue=run('Game.apply({front:[],results:[{n:1,text:"Налоговая мера"},{n:2,text:"Помощь"}]},"w","2022-03-03",[{k:"ev",t:"Мировое событие"},{k:"act",t:"Поднять налоги на 2 п.п."},{k:"ev",t:"Другое событие"},{k:"act",t:aid}])');
- assert.equal(issue.acts.length,2);assert.equal(issue.acts[1],aid);assert(issue.results.find(r=>r.n===2).text.includes('Поддержка пострадавших'));assert.equal(run('G.acts.length'),4);
+ assert.equal(issue.acts.length,2);assert.equal(issue.acts[1],aid);{const r2=issue.results.find(r=>r.n===2);assert.equal(r2.kind,'civilian');assert(r2.text.includes('Помощь'));assert(/Оценка за/.test(r2.details));}assert.equal(run('G.acts.length'),4);
 });
 await test('Повторное взятие города возвращает точную структурированную ошибку',()=>{
  run('Front.capture(Front.find("Попасная"),"RUS",null,{});Front.save()');

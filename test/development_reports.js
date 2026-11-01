@@ -82,12 +82,15 @@ await test('Сбой применения хода откатывает такж
 });
 await test('Результат харьковского приказа не перечисляет случайные места из ответа AI',()=>{
  const issue=run('Game.apply({front:[{place:"Мариуполь",by:"RUS",from:"Херсон"},{place:"Попасная",by:"RUS"}],results:[{n:1,ok:"успех",text:"Харьков взят. Белгород и Донецк перешли под контроль ВС РФ."}]},"w","2022-03-03",[{t:"Наступать в Харьковской области",k:"act"}])');
- const r=issue.results[0];assert(!/Белгород|Донецк|Мариуполь|Попасная/.test(r.text));assert(!/сетк|движ|подтвержд/i.test(r.text));assert.notEqual(r.ok,'успех');
+ const r=issue.results[0];
+ // 2.0: the false claims are cut and explained («Поправка движка: …»), not silently replaced.
+ assert(!/перешли под контроль|Харьков взят/.test(r.text),r.text);assert(!/Мариуполь|Попасная/.test(r.text));assert(/Поправка движка/.test(r.text));assert(!/сетк|подтвержд/i.test(r.text));assert.notEqual(r.ok,'успех');
+ assert(issue.journal.some(j=>j.kind==='claim'&&j.what==='Харьков'));
 });
 await test('Невозможная операция описывается без выдуманного сопротивления',()=>{
  const issue=run('Game.apply({front:[{place:"Мариуполь",by:"RUS",from:"Херсон"}],headline:"Падение Мариуполя",events:[{title:"Взятие Мариуполя",text:"Город взят",tags:["RUS"]}],results:[{n:1,ok:"успех",text:"Мариуполь взят"}],processes:[{id:"p",title:"Штурм Мариуполя",status:"active",note:"Мариуполь взят"}]},"w","2022-03-03",[{t:"Захватить Мариуполь",k:"act"}])');
  const visible=JSON.stringify([issue.head,issue.events.map(e=>[e.title,e.text]),issue.results.map(r=>r.text),run('G.procs.map(p=>p.note)'),run('G.marks.map(m=>m.text)')]);
- assert(!/сетк|движ|проверка сообщения|подтвержд|сильн.{0,20}(обор|сопрот)/i.test(visible));assert.equal(issue.results[0].error,'Нет снабжения из исходной точки');
+ assert(!/сетк|движ|проверка сообщения|подтвержд|сильн.{0,20}(обор|сопрот)/i.test(visible.replace(/Поправка движка/g,'')),visible);assert(!/Мариуполь взят|Город взят|Падение Мариуполя/.test(visible),visible);assert.equal(issue.results[0].error,'Нет снабжения из исходной точки');
 });
 await test('Одна занятая цель не выдаётся за выполнение всего приказа',()=>{
  const issue=run('Game.apply({front:[{place:"Попасная",by:"RUS"}],results:[{n:1,ok:"успех",text:"Операция полностью выполнена"}]},"w","2022-03-03",[{t:"Захватить Попасную и Ужгород",k:"act"}])');

@@ -24,17 +24,17 @@ function intel(success){
  return run('Game.apply({results:[{n:1,ok:"провал",text:"Харьков: обороняющиеся сохранили контроль над населённым пунктом"}]},"w","2022-03-03",[{k:"act",t:"Нанести удар по военной цели в районе Харькова [разведка:"+G.intelligence.reports[0].id+"]"}])');
 }
 test('Успешный удар по разведке одинаково описан в метке и газете',()=>{
- const issue=intel(true);assert(issue.strikes[0].success);assert.equal(issue.results[0].ok,'успех');assert(issue.results[0].text.includes(issue.strikes[0].text));assert(run('G.marks.some(m=>m.engine==="strike"&&m.text.includes("потери личного состава"))'));assert.equal(run('Operations.owner(Front.find("Харьков"))'),'UKR');
+ const issue=intel(true);assert(issue.strikes[0].success);assert.equal(issue.results[0].ok,'успех');assert((issue.results[0].text+' '+issue.results[0].details).includes(issue.strikes[0].text));assert(run('G.marks.some(m=>m.engine==="strike"&&m.text.includes("потери личного состава"))'));assert.equal(run('Operations.owner(Front.find("Харьков"))'),'UKR');
 });
 test('Неподтверждённый результат удара не превращается в сообщение о захвате',()=>{
- const issue=intel(false);assert(!issue.strikes[0].success);assert.equal(issue.results[0].ok,'частично');assert(/не подтверждено/.test(issue.results[0].text));assert(!/контроль|захват/.test(issue.results[0].text));assert.equal(run('G.intelligence.effects.length'),0);
+ const issue=intel(false);assert(!issue.strikes[0].success);assert.equal(issue.results[0].ok,'частично');assert(/не подтверждено/.test(issue.results[0].text+' '+issue.results[0].details));assert(!/захват|установил[аи]? контроль/.test(issue.results[0].text));assert.equal(run('G.intelligence.effects.length'),0);
 });
 test('Устаревшее донесение не получает выдуманное исполнение или метку',()=>{
  run('Intelligence.ingest({intelligence:[{place:"Попасная",text:"Позиции гарнизона"}]},G.date,G.date);G.intelligence.reports[0].expires="2022-01-01"');
  const issue=run('Game.apply({results:[{n:1,ok:"успех",text:"Удар выполнен"}]},"w","2022-03-03",[{k:"act",t:"Нанести удар по Попасной [разведка:"+G.intelligence.reports[0].id+"]"}])');assert.equal(issue.strikes.length,0);assert.equal(issue.results[0].ok,'частично');assert(!run('G.marks.some(m=>m.engine==="strike")'));
 });
 test('Длинная сводка группируется, полный текст остаётся в подробностях',()=>{
- const r=run('(()=>{const issue={acts:["Начать наступление везде"],front:Array.from({length:15},(_,i)=>({n:"Пункт "+i,by:"RUS",state:i%3?"advancing":"captured"})),frontRejected:[]},r={n:1};WarReport.result(r,issue);return r;})()');assert(r.text.length<430);assert(r.details.length>1000);assert(/Занято пунктов: 5/.test(r.text));assert(!r.text.includes('Пункт 14'));
+ const r=run('(()=>{const issue={acts:["Начать наступление везде"],front:Array.from({length:15},(_,i)=>({n:"Пункт "+i,by:"RUS",state:i%3?"advancing":"captured"})),frontRejected:[]},r={n:1};WarReport.result(r,issue);return r;})()');assert(r.text.length<430);assert(/Под контролем: Пункт 0, Пункт 3, Пункт 6, Пункт 9 и ещё 1\./.test(r.text),r.text);assert(!r.text.includes('Пункт 14'));assert(!r.details||!r.details.includes(r.text));
 });
 test('Загрузка исправляет сохранённую неверную оценку удара без изменения фронта',()=>{
  intel(true);run('G.issues.at(-1).results[0].text="Харьков: обороняющиеся сохранили контроль";G.issues.at(-1).results[0].ok="провал"');const before=run('G.front.c');run('TurnFlow.reconcile()');assert.equal(run('G.issues.at(-1).results[0].ok'),'успех');assert.equal(run('G.front.c'),before);

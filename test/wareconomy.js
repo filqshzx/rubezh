@@ -58,10 +58,12 @@ test('ВВП воюющей страны падает, а не растёт',()=
 
 test('Модель не может объявить рост ВВП во время войны',()=>{
  const before=run('G.C.RUS.s.gdp');
- run('Game.apply({stats:[{tag:"RUS",gdp:9999,gr:25}]},"w",D.add(G.date,7),[])');
+ const iss=run('Game.apply({stats:[{tag:"RUS",gdp:9999,gr:25}]},"w",D.add(G.date,7),[])');
  const after=run('G.C.RUS.s.gdp');
- assert(after<before,'предложение модели должно быть отброшено');
+ // 2.0: the proposal stands only inside the engine corridor; the trend keeps its sign.
+ assert(after<=before,'ВВП не растёт по предложению модели: '+before+' → '+after);
  assert(run('G.C.RUS.s.gr')<5,'рост не должен подскочить до 25');
+ assert(iss.journal.some(j=>j.kind==='stat'),'поправка записана в журнал');
 });
 
 test('Темп роста не разгоняется от повторного применения',()=>{

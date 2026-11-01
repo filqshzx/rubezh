@@ -2,9 +2,9 @@ const assert=require('node:assert/strict');const {run,c}=require('./harness')();
 (async()=>{
  run(`G.procs=[];G.drafts=[{k:'act',t:'Учредить награду за поиск пропавшего человека'}]`);
  let calls=0;
- c.AI={hasKey:()=>false,call:async(k,p)=>{calls++;if(p.system.includes('интерпретатор'))return {data:{orders:[{n:1,mode:'execute',kind:'initiative',goal:'Поиск пропавшего человека',actors:['RUS'],conditions:[],next:'Собрать сведения'}]}};assert.ok(p.prompt.includes('ПОДСКАЗКА ШТАБА'));return {data:{assignment_reports:[{n:1,status:'in_progress',text:'Объявлен сбор сведений.',facts:[{domain:'administrative',actor:'RUS',text:'Открыт приём сведений о пропавшем.'}]}],processes:[{owner:'RUS',order_n:1,title:'Завод поиска',status:'active'}]}};}};
+ c.AI={hasKey:()=>false,call:async(k,p)=>{calls++;if(p.system.includes('интерпретатор'))return {data:{orders:[{n:1,mode:'execute',kind:'initiative',goal:'Поиск пропавшего человека',actors:['RUS'],conditions:[],next:'Собрать сведения'}]}};assert.ok((p.system+p.prompt).includes('РАЗБОР ПРИКАЗОВ'));return {data:{decisions:[{n:1,mode:'execute',kind:'initiative',goal:'Поиск пропавшего человека',actors:['RUS'],conditions:[],next:'Собрать сведения'}],assignment_reports:[{n:1,status:'in_progress',text:'Объявлен сбор сведений.',facts:[{domain:'administrative',actor:'RUS',text:'Открыт приём сведений о пропавшем.'}]}],processes:[{owner:'RUS',order_n:1,title:'Завод поиска',status:'active'}]}};}};
  await run('Game.runTurn("w")');
- assert.equal(calls,2);assert.equal(run('G.assignments.length'),1);assert.equal(run('G.procs.some(p=>p.title==="Завод поиска")'),false);assert.equal(run('G.acts.at(-1).decision.kind'),'initiative');
+ assert.equal(calls,1,'2.0: один основной вызов — разбор приказов внутри него');assert.equal(run('G.assignments.length'),1);assert.equal(run('G.procs.some(p=>p.title==="Завод поиска")'),false);assert.equal(run('G.acts.at(-1).decision.kind'),'initiative');
  run('G=JSON.parse(JSON.stringify(G));TurnFlow.reset()');
  c.AI.call=async(k,p)=>{assert.ok(p.prompt.includes('Открыт приём сведений'));return {data:{assignment_reports:[{id:run('G.assignments[0].id'),status:'completed',text:'Поиск завершён, личность установлена.'}]}};};
  await run('Game.runTurn("w")');assert.equal(run('G.assignments[0].status'),'completed');assert.ok(run('G.issues.at(-1).events.some(e=>e.assignmentId)'));
@@ -24,5 +24,5 @@ const assert=require('node:assert/strict');const {run,c}=require('./harness')();
  await run('Game.runTurn("w")');
  assert.ok(run('G.assignments.find(r=>r.id==="legacy").dispatched'),'зависшая запись разряжена ядром');
  assert.ok(run('(G.strategy?.operations||[]).some(o=>o.status==="active"&&o.kind!=="war")'),'приказ исполняется по тексту');
- console.log('intent_turn: full two-turn flow, saved contract, process rejection, reload, continuation, rollback and condition deadlock passed');
+ console.log('intent_turn: single-call turn flow, saved contract, process rejection, reload, continuation, rollback and condition deadlock passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

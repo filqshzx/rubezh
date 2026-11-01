@@ -1,6 +1,6 @@
-﻿const fs=require('fs'),vm=require('vm');
+const fs=require('fs'),vm=require('vm');
 module.exports=function(){
  const c=vm.createContext({console,Date,Math,Set,Map,Uint8Array,Uint16Array,Int16Array,Int32Array,Float32Array,Float64Array,IMG:{},PHOTO_HINT:{},KV:{setItem(){},getItem(){return null}}});c.window=c;
- for(const f of ['geo','data','front_data','terrain_data','military','frontage','surface','combat','front','infra_data','zone','infra','operations','enemyai','maneuvers','wareconomy','mood','economy','strategy','intelligence','reports','turnflow','narrator','formations','orders','game','routes','worldsim','intent','worldprojects','experience','briefing'])vm.runInContext(fs.readFileSync(`${__dirname}/../src/${f}.js`,'utf8'),c);
+ for(const f of ['geo','data','leaders_data','front_data','terrain_data','military','frontage','surface','combat','front','infra_data','zone','infra','operations','enemyai','maneuvers','wareconomy','mood','economy','strategy','intelligence','reports','turnflow','narrator','formations','orders','game','routes','worldsim','intent','worldprojects','experience','briefing','tempo'])vm.runInContext(fs.readFileSync(`${__dirname}/../src/${f}.js`,'utf8'),c);
  const run=s=>vm.runInContext(s,c);run('Game.init();Game.newGame("RUS","normal");G.planFirst=false;Front.ensure();Front.terr()');return {c,run};
 };

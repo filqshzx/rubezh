@@ -78,7 +78,7 @@ const Maneuvers={
    const remaining=m.cut.filter(i=>en.has(G.front.tags[Front.own[i]]));
    for(let n=0;n<m.ends.length;n++){
     const aim=remaining.slice().sort((a,b)=>Front.km(Front.cellLL(a),Front.cellLL(m.ends[n]))-Front.km(Front.cellLL(b),Front.cellLL(m.ends[n])))[Math.floor(remaining.length/2)],ll=Front.cellLL(m.ends[n]);
-    out.push(this.point(aim,{from:'Исходный рубеж',from_lon:ll[0],from_lat:ll[1]},by,end,`${n===0?'Первый':'Второй'} фланг у ${anchor.name}`,{maneuverId:m.id,width_km:22}));
+    out.push(this.point(aim,{from:'Исходный рубеж',from_lon:ll[0],from_lat:ll[1]},by,end,`${n===0?'Первый':'Второй'} фланг: ${anchor.name}`,{maneuverId:m.id,width_km:22}));
    }
    return out;
   }
@@ -90,7 +90,7 @@ const Maneuvers={
   }
   candidates.sort((a,b)=>a.score-b.score);const used=new Set();
   for(const c of candidates){if(used.has(c.direction))continue;const source=this.source(c.i,by,band);if(!source)continue;used.add(c.direction);
-   out.push(this.point(c.i,source,by,end,`Фланг ${c.direction} у ${anchor.name}`,{maneuverId:m.id}));if(out.length>=3)break;
+   out.push(this.point(c.i,source,by,end,`Фланг ${c.direction}: ${anchor.name}`,{maneuverId:m.id}));if(out.length>=3)break;
   }
   return out;
  },
@@ -133,15 +133,19 @@ const Maneuvers={
    if(!regions.length)continue;
    // A whole-front order presses on more sectors at once than a regional one.
    const cap=typeof Strategy!=='undefined'&&Strategy.active(by).some(o=>o.wide)?8:4;
-   const budget=Math.min(55,Math.max(10,Front.advanceKm(by,span)*.85)),band=Combat.contactBand(by,budget),en=new Set(Game.enemies(by)),candidates=[],guarded=Front.cityMask();
+   const budget=Math.min(55,Math.max(10,Front.advanceKm(by,span)*.85)),band=Combat.contactBand(by,budget),en=new Set(Game.enemies(by)),guarded=Front.cityMask();let candidates=[];
    for(const id of regions){if(by===G.player&&typeof Strategy!=='undefined'&&Strategy.excludedRegion(id,by))continue;const cells=Front.regCells[Front.ridx[id]]||[];let best=null;
     for(const i of cells){if(!Front.pass(i)||!en.has(G.front.tags[Front.own[i]])||Front.T[i]===3||guarded[i]||band.dist[i]<5||band.dist[i]>budget||blocked.some(t=>Front.km(Front.cellLL(i),[t.lon,t.lat])<=65))continue;
      const score=Math.abs(band.dist[i]-budget*.7);if(!best||score<best.score)best={i,score,id};
     }if(best)candidates.push(best);
    }
+   // With the period's concept (Tempo.focus) the effort stays on its main
+   // axes: only sectors near the planned thrusts, at most one per thrust.
+   const focus=typeof Tempo!=='undefined'?Tempo.focus(by,date):null;let limit=cap;
+   if(focus){const near=c=>Math.min(...focus.map(f=>Front.km(Front.cellLL(c.i),[f.lon,f.lat])));candidates=candidates.filter(c=>near(c)<=160).sort((a,b)=>near(a)-near(b));limit=Math.min(cap,focus.length);}
    // Rotate theaters instead of spending every pulse on the first region.
-   const shift=(Math.floor(D.diff(START_DATE,date)/7)%Math.max(1,candidates.length));
-   for(let n=0;n<candidates.length&&out.filter(o=>o.by===by).length<cap;n++){
+   const shift=focus?0:(Math.floor(D.diff(START_DATE,date)/7)%Math.max(1,candidates.length));
+   for(let n=0;n<candidates.length&&out.filter(o=>o.by===by).length<limit;n++){
     const c=candidates[(n+shift)%candidates.length],source=this.source(c.i,by,band);if(!source)continue;
     out.push(this.point(c.i,source,by,date,`Продвижение: ${Game.regById[c.id].n}`,{plannedBy:'campaign_continuation',width_km:46}));
    }

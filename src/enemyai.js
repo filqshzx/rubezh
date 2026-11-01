@@ -106,6 +106,14 @@ const EnemyAI={
     return 'hold';
   });},
   band(tag,km){const b=Math.max(5,Math.round(km/5)*5);return this.memo('b'+tag,b,()=>Combat.contactBand(tag,b));},
+  // Junior co-belligerents (ДНР, ЛНР…) fight on their own sector: a target must
+  // lie within 80 km of territory the side itself holds. Without this the
+  // shared contact band of the coalition sent ДНР to Бурынь in Сумская область.
+  sector(tag,date=G.date){return this.memo('s'+tag,date,()=>{
+    const F=Front,k=G.front.tags.indexOf(tag);if(k<0)return null;const side=F.side(tag);let mine=0,all=0;const edge=[];
+    for(let i=0;i<F.own.length;i++){const o=F.own[i];if(!side.has(G.front.tags[o]))continue;all++;if(o!==k)continue;mine++;if(F.N4(i).some(j=>F.own[j]!==k))edge.push(F.cellLL(i));}
+    if(!mine||mine>all*.35)return null;const step=Math.max(1,Math.ceil(edge.length/400));return edge.filter((_,n)=>n%step===0);
+  });},
   plans(date,span=7,acts=[]){
     if(typeof Military==='undefined'||typeof Maneuvers==='undefined')return [];
     this.ensure(date);
@@ -117,10 +125,11 @@ const EnemyAI={
       const intent=this.intent(by,date);
       if(intent==='hold')continue;
       const budget=Math.min(60,Math.max(12,Front.advanceKm(by,span)));
-      const band=this.band(by,budget),enemyTags=new Set(enemies),candidates=[];
+      const band=this.band(by,budget),enemyTags=new Set(enemies),candidates=[],sector=this.sector(by,date);
       for(const t of Operations.towns()){
         if(t.pop<8000)continue;
         if(!enemyTags.has(Operations.owner(t)))continue;
+        if(sector&&!sector.some(p=>Front.km(p,[t.lon,t.lat])<=80))continue;
         const c=Combat.anchor(t);
         if(c<0)continue;
         const d=band.dist[c];

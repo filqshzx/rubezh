@@ -76,6 +76,16 @@ const Infra = {
       G.infra.sides[o.side]=G.infra.sides[o.side]||{stockDays:this.STOCK_DAYS,priority:'army'};
     }
   },
+  // 2.0: an object the catalog does not have becomes a small campaign object
+  // at the named enemy-held place. Unknown kinds map to the nearest known type.
+  adhoc(side, t, type, name) {
+    this.ensure(); if (!t || !side) return null;
+    const kind = Object.hasOwn(this.TYPE_RU, type) ? type : ((this.typeHint(name || '') || [])[0] || 'command');
+    const label = String(name || this.TYPE_RU[kind] || 'Военный объект').trim().slice(0, 80);
+    const id = 'adhoc_' + side + '_' + Front.norm(t.name) + '_' + Front.norm(label).slice(0, 24);
+    G.infra.sides[side] = G.infra.sides[side] || {stockDays: this.STOCK_DAYS, priority: 'army'};
+    return G.infra.objects[id] || (G.infra.objects[id] = {id, side, type: kind, name: label + ' · ' + t.name, city: t.name, lon: t.lon, lat: t.lat, capacity: .02, criticality: .3, repairDays: 30, pvo: 0, dmg: 0, work: 0, need: 0, hits: 0, since: null, lastHit: null, adhoc: true});
+  },
   // Reports are observations of campaign entities, never authority to replace
   // a named military target with a nearby civilian installation.
   reportTarget(report) {
@@ -372,7 +382,7 @@ const Infra = {
     const list=[...groups].map(([type,cities])=>(this.TYPE_PL[type]||'предприятия')+' — '+[...cities].join(', ')).join('; ');
     const channels=[...new Set(hits.flatMap(({o})=>Object.keys(this.CHANNEL[o.type]||{})))];
     const consequence=channels.includes('fuel')?'Повреждены мощности и запасы топлива; дальнейшие поставки зависят от резервов и восстановления.':channels.includes('power')?'Выработка и передача электроэнергии ограничены; масштаб отключений уточняется.':channels.includes('rail')?'Повреждения затрудняют перевозки.':'Работа поражённых объектов ограничена.';
-    return {title:rows.some(s=>s.mass)?'Массированная воздушная атака':'Удары по инфраструктуре',text:'Подтверждены попадания: '+list+'. '+consequence+uncertain,detail:hits.map(({s})=>s.text).join('\n')};
+    return {title:rows.some(s=>s.mass)?'Массированная воздушная атака':'Удары по инфраструктуре',text:'Подтверждены попадания: '+list+'. '+consequence+uncertain,detail:typeof WarReport!=='undefined'?WarReport.merge(hits.map(({s})=>s.text)):hits.map(({s})=>s.text).join('\n')};
   },
 
   // Short factual line for the newspaper: object, effect, repair estimate.

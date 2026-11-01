@@ -1,0 +1,4734 @@
+{
+"ZWE": {
+"name": "Зимбабве",
+"kind": "hos",
+"first": {
+"q": "Q510523",
+"ru": "Эммерсон Мнангагва",
+"en": "Emmerson Mnangagwa",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Emmerson%20Mnangagwa%20Official%20Portrait%20%28cropped%29.jpg",
+"start": "2017-11-24",
+"end": ""
+},
+"succ": []
+},
+"ZMB": {
+"name": "Замбия",
+"kind": "hos",
+"first": {
+"q": "Q717185",
+"ru": "Хакаинде Хичилема",
+"en": "Hakainde Hichilema",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Hakainde%20Hichilema%20in%20Japan%20on%20February%206%2C%202025%20%28cropped%29.jpg",
+"start": "2021-08-24",
+"end": ""
+},
+"succ": []
+},
+"YEM": {
+"name": "Йемен",
+"kind": "hos",
+"first": {
+"q": "Q57480",
+"ru": "Абд-Раббу Мансур Хади",
+"en": "Abdrabbuh Mansour Hadi",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Abdrabbuh%20Mansur%20Hadi.jpg",
+"start": "2012-01-01",
+"end": "2022-04-07"
+},
+"succ": [
+{
+"q": "Q12213376",
+"ru": "Ришад Мухаммед Алими",
+"en": "Rashad al-Alimi",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Rashad%20al-Alimi%20-%202022.jpg",
+"start": "2022-04-07",
+"end": ""
+}
+]
+},
+"VNM": {
+"name": "Вьетнам",
+"kind": "hog",
+"first": {
+"q": "Q10806940",
+"ru": "Фам Минь Чинь",
+"en": "Phạm Minh Chính",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Pham%20Minh%20Chinh%202021.jpg",
+"start": "2021-04-05",
+"end": ""
+},
+"succ": [
+{
+"q": "Q24254499",
+"ru": "Ле Минь Хынг",
+"en": "Lê Minh Hưng",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/L%C3%AA%20Minh%20H%C6%B0ng%2002052026.jpg",
+"start": "2026-04-07",
+"end": ""
+}
+]
+},
+"VEN": {
+"name": "Венесуэла",
+"kind": "hos",
+"first": {
+"q": "Q58833335",
+"ru": "Хуан Гуайдо",
+"en": "Juan Guaidó",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Juan%20Guaid%C3%B3%202019%20portrait.jpg",
+"start": "2019-01-23",
+"end": "2023-01-05"
+},
+"succ": [
+{
+"q": "Q15081116",
+"ru": "Дельси Родригес",
+"en": "Delcy Rodriguez",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Delcy%20Rodr%C3%ADguez%20-%2002%20%2819-01-2026%29%20%28cropped%202%29.jpg",
+"start": "2026-01-03",
+"end": ""
+}
+]
+},
+"VAT": {
+"name": "Ватикан",
+"kind": "hos",
+"first": {
+"q": "Q450675",
+"ru": "Франциск",
+"en": "Pope Francis",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Pope%20Francis%20Korea%20Haemi%20Castle%2019.jpg",
+"start": "2013-03-13",
+"end": "2025-04-21"
+},
+"succ": [
+{
+"q": "Q6109517",
+"ru": "Лев XIV",
+"en": "Leo XIV",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Leo%20XIV%20%2813%20October%202025%29.jpg",
+"start": "2025-05-08",
+"end": ""
+}
+]
+},
+"VUT": {
+"name": "Вануату",
+"kind": "hog",
+"first": {
+"q": "Q16190741",
+"ru": "Боб Лафман",
+"en": "Bob Loughman",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Bob%20Loughman%202022.jpg",
+"start": "2020-04-20",
+"end": ""
+},
+"succ": [
+{
+"q": "Q24950945",
+"ru": "Ишмаэль Калсакау",
+"en": "Ishmael Kalsakau",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Ishmael%20Alatoi%20Kalsakau%20opposition%20%28profile%29.png",
+"start": "2022-11-04",
+"end": "2023-09-04"
+}
+]
+},
+"UZB": {
+"name": "Узбекистан",
+"kind": "hos",
+"first": {
+"q": "Q57808",
+"ru": "Шавкат Миромонович Мирзиёев",
+"en": "Shavkat Mirziyoyev",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Shavkat%20Mirziyoyev%20official%20portrait%20%28cropped%202%29.jpg",
+"start": "2016-09-08",
+"end": ""
+},
+"succ": []
+},
+"URY": {
+"name": "Уругвай",
+"kind": "hos",
+"first": {
+"q": "Q6800406",
+"ru": "Луис Альберто Лакалье Поу",
+"en": "Luis Lacalle Pou",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Foto%20Oficial%20Presidente%20Luis%20Lacalle%20Pou%20%28cropped%29.jpg",
+"start": "2020-03-01",
+"end": "2025-03-01"
+},
+"succ": [
+{
+"q": "Q19946921",
+"ru": "Яманду Орси",
+"en": "Yamandú Orsi",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Yamand%C3%BA%20Orsi.jpg",
+"start": "2025-03-01",
+"end": ""
+}
+]
+},
+"FSM": {
+"name": "Микронезия",
+"kind": "hos",
+"first": {
+"q": "Q63872093",
+"ru": "Дэвид Пануэло",
+"en": "David W. Panuelo",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/David%20W.%20Panuelo%209th%20President%20of%20the%20FSM.jpg",
+"start": "2019-05-11",
+"end": "2023-05-11"
+},
+"succ": [
+{
+"q": "Q7984081",
+"ru": "Уэсли Симина",
+"en": "Wesley Simina",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Wesley%20Simina%2C%20Federated%20States%20of%20Micronesia%20President%2C%20at%20the%20Department%20of%20State%20in%20Washington%2C%20D.C.%20on%20March%2018%2C%202024%20%28cropped%29.jpg",
+"start": "2023-01-01",
+"end": ""
+}
+]
+},
+"MHL": {
+"name": "Маршалловы Острова",
+"kind": "hos",
+"first": {
+"q": "Q20658229",
+"ru": "Дэвид Кабуа",
+"en": "David Kabua",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/President%20of%20the%20Marshall%20Islands%20David%20Kabua.jpg",
+"start": "2020-01-13",
+"end": "2024-01-03"
+},
+"succ": [
+{
+"q": "Q20090884",
+"ru": "Хильда Хайн",
+"en": "Hilda Heine",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Hilda%20Heine%202022.jpg",
+"start": "2024-01-03",
+"end": ""
+}
+]
+},
+"MNP": {
+"name": "Северные Марианские острова",
+"kind": "hog",
+"first": {
+"q": "Q21863882",
+"ru": "Ральф Торрес",
+"en": "Ralph Torres",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Ralph%20Torres.jpg",
+"start": "2015-12-29",
+"end": "2023-01-09"
+},
+"succ": [
+{
+"q": "Q4795194",
+"ru": null,
+"en": "Arnold Palacios",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Arnold%20Palacios.jpg",
+"start": "2023-01-09",
+"end": "2025-07-23"
+},
+{
+"q": "Q108413751",
+"ru": "Дэвид Апатанг",
+"en": "David M. Apatang",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/2025%20David%20Apatang%20Governor%20of%20the%20Northern%20Mariana%20Islands%20%28cropped%29.jpg",
+"start": "2025-07-23",
+"end": ""
+}
+]
+},
+"VIR": {
+"name": "Американские Виргинские острова",
+"kind": "hog",
+"first": {
+"q": "Q59302363",
+"ru": null,
+"en": "Albert Bryan Jr.",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Albert%20Bryan%20with%20Del%20Plaskett%20and%20Doug%20Domenech%20cropped.jpg",
+"start": "2019-01-07",
+"end": ""
+},
+"succ": []
+},
+"GUM": {
+"name": "Гуам",
+"kind": "hog",
+"first": {
+"q": "Q21066675",
+"ru": null,
+"en": "Lou Leon Guerrero",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Lou%20Leon%20Guerrero%202025%20%28cropped%29.jpg",
+"start": "2019-01-07",
+"end": ""
+},
+"succ": []
+},
+"ASM": {
+"name": "Американское Самоа",
+"kind": "hog",
+"first": {
+"q": "Q6521013",
+"ru": null,
+"en": "Lemanu Peleti Mauga",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Governor%20Lemanu%20Peleti%20Mauga%20in%20Washington%2C%20D.C.%20on%203%20May%202023%20-%20%28cropped%29.jpg",
+"start": "2021-01-03",
+"end": ""
+},
+"succ": [
+{
+"q": "Q131299388",
+"ru": null,
+"en": "Pula Nikolao Pula",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Governor%20of%20American%20Samoa%20Pulaali%27i%20Tuiteleleapaga%20Iuli%20Nikolao%20Pula.jpg",
+"start": "2025-01-01",
+"end": ""
+}
+]
+},
+"PRI": {
+"name": "Пуэрто-Рико",
+"kind": "hog",
+"first": {
+"q": "Q2277878",
+"ru": "Педро Пьерлуиси",
+"en": "Pedro Pierluisi",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Pedro%20R.%20Pierluisi.jpg",
+"start": "2021-01-01",
+"end": ""
+},
+"succ": [
+{
+"q": "Q16215793",
+"ru": null,
+"en": "Jenniffer González",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Hon.%20Jennifer%20Gonzales.jpg",
+"start": "2025-01-01",
+"end": ""
+}
+]
+},
+"SGS": {
+"name": "Южная Георгия и Южные Сандвичевы острова",
+"kind": "hos",
+"first": null,
+"succ": []
+},
+"IOT": {
+"name": "Британская территория в Индийском океане",
+"kind": "hos",
+"first": null,
+"succ": []
+},
+"SHN": {
+"name": "Остров Святой Елены",
+"kind": "hos",
+"first": null,
+"succ": []
+},
+"PCN": {
+"name": "Острова Питкэрн",
+"kind": "hog",
+"first": {
+"q": "Q75462006",
+"ru": "Шарлин Уоррен-Пё",
+"en": "Charlene Warren-Peu",
+"img": null,
+"start": "2020-01-01",
+"end": "2022-12-31"
+},
+"succ": [
+{
+"q": "Q115917098",
+"ru": "Саймон Янг",
+"en": "Simon Young",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Pitcairn%20Deputy%20Mayor%20Simon%20Young.jpg",
+"start": "2022-11-01",
+"end": ""
+},
+{
+"q": "Q16215208",
+"ru": "Шон Кристиан",
+"en": "Shawn Christian",
+"img": null,
+"start": "2026-01-01",
+"end": ""
+}
+]
+},
+"AIA": {
+"name": "Ангилья",
+"kind": "hog",
+"first": {
+"q": "Q98079363",
+"ru": null,
+"en": "Ellis Webster",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Ellis%20Webster%202021.jpg",
+"start": "2020-06-30",
+"end": ""
+},
+"succ": [
+{
+"q": "Q56235950",
+"ru": "Кора Ричардсон-Ходж",
+"en": "Cora Richardson-Hodge",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Cora%20Richardson-Hodge.jpg",
+"start": "2025-02-27",
+"end": ""
+}
+]
+},
+"FLK": {
+"name": "Фолклендские острова",
+"kind": "hos",
+"first": {
+"q": "Q34970383",
+"ru": "Найджел Филлипс",
+"en": "Nigel Phillips",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Nigel%20Phillips.jpg",
+"start": "2017-09-12",
+"end": "2022-07-01"
+},
+"succ": [
+{
+"q": "Q56808509",
+"ru": "Элисон Блейк",
+"en": "Alison Blake",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Alison%20Blake.jpg",
+"start": "2022-07-23",
+"end": ""
+},
+{
+"q": "Q43274",
+"ru": "Карл III",
+"en": "Charles III",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/King%20Charles%20III%20%28July%202023%29.jpg",
+"start": "2022-09-08",
+"end": ""
+},
+{
+"q": "Q135494387",
+"ru": null,
+"en": "Colin Martin-Reynolds",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Colin%20Martin-Reynolds.jpg",
+"start": "2025-07-29",
+"end": ""
+}
+]
+},
+"CYM": {
+"name": "острова Кайман",
+"kind": "hog",
+"first": {
+"q": "Q106622643",
+"ru": null,
+"en": "Wayne Panton",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/G%20Wayne%20Panton%20%28cropped%29.jpg",
+"start": "2021-04-21",
+"end": "2023-11-15"
+},
+"succ": [
+{
+"q": "Q6307840",
+"ru": "Джулианна О’Коннор-Коннолли",
+"en": "Julianna O'Connor-Connolly",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Juliana%20O%E2%80%99Connor-Connolly%2C%20Premier%20%28cropped%29.jpg",
+"start": "2023-11-15",
+"end": "2025-05-06"
+},
+{
+"q": "Q109772130",
+"ru": null,
+"en": "Andre M. Ebanks",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Andr%C3%A9%20Ebanks%202021.jpg",
+"start": "2025-05-06",
+"end": ""
+}
+]
+},
+"BMU": {
+"name": "Бермудские Острова",
+"kind": "hog",
+"first": {
+"q": "Q33120852",
+"ru": "Эдвард Дэвид Бёрт",
+"en": "E. David Burt",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/E.%20David%20Burt%20official%20portrait%20%282023%2C%20cropped%29.jpg",
+"start": "2017-07-19",
+"end": ""
+},
+"succ": []
+},
+"VGB": {
+"name": "Британские Виргинские острова",
+"kind": "hog",
+"first": {
+"q": "Q28709152",
+"ru": null,
+"en": "Andrew Fahie",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Andrew%20Fahie%202021.jpg",
+"start": "2019-02-26",
+"end": ""
+},
+"succ": [
+{
+"q": "Q109887658",
+"ru": null,
+"en": "Natalio D. Wheatley",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Natalio%20D.%20Wheatley%20%28cropped%29.jpg",
+"start": "2022-05-05",
+"end": ""
+}
+]
+},
+"TCA": {
+"name": "Тёркс и Кайкос",
+"kind": "hog",
+"first": {
+"q": "Q7972058",
+"ru": null,
+"en": "Washington Misick",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Premier%20Washington%20Misick%20in%20Belize%20%28cropped%29.jpg",
+"start": "2021-02-20",
+"end": ""
+},
+"succ": []
+},
+"MSR": {
+"name": "Монтсеррат",
+"kind": "hog",
+"first": {
+"q": "Q71333507",
+"ru": "Истон Тэйлор-Фаррелл",
+"en": "Joseph E. Farrell",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/J%20E%20Taylor-Farrell%20%28cropped%29.jpg",
+"start": "2019-11-19",
+"end": "2024-10-25"
+},
+"succ": [
+{
+"q": "Q1862326",
+"ru": null,
+"en": "Reuben Meade",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Reuben%20Meade%20%28cropped%29.jpg",
+"start": "2024-10-25",
+"end": ""
+}
+]
+},
+"JEY": {
+"name": "Джерси",
+"kind": "hog",
+"first": {
+"q": "Q16196549",
+"ru": null,
+"en": "John Le Fondré",
+"img": null,
+"start": "2018-06-07",
+"end": ""
+},
+"succ": [
+{
+"q": "Q6438257",
+"ru": null,
+"en": "Kristina Moore",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Royal%20Visit%202012%200048.jpg",
+"start": "2022-07-12",
+"end": "2024-01-30"
+}
+]
+},
+"GGY": {
+"name": "Гернси",
+"kind": "hog",
+"first": null,
+"succ": [
+{
+"q": "Q135400747",
+"ru": null,
+"en": "Lindsay de Sausmarez",
+"img": null,
+"start": "2025-07-01",
+"end": ""
+}
+]
+},
+"IMN": {
+"name": "остров Мэн",
+"kind": "hog",
+"first": {
+"q": "Q25752002",
+"ru": "Альфред Каннан",
+"en": "Alfred Cannan",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Official%20Portrait%20of%20Alfred%20Cannan%2C%202023.jpg",
+"start": "2021-10-12",
+"end": ""
+},
+"succ": []
+},
+"GBR": {
+"name": "Великобритания",
+"kind": "hog",
+"first": {
+"q": "Q180589",
+"ru": "Борис Джонсон",
+"en": "Boris Johnson",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Boris%20Johnson%20official%20portrait%20%28cropped%29.jpg",
+"start": "2019-07-24",
+"end": "2022-09-06"
+},
+"succ": [
+{
+"q": "Q272201",
+"ru": "Лиз Трасс",
+"en": "Liz Truss",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Official%20portrait%20of%20Liz%20Truss%2002.jpg",
+"start": "2022-09-06",
+"end": "2022-10-25"
+},
+{
+"q": "Q20055561",
+"ru": "Риши Сунак",
+"en": null,
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Portrait%20of%20Prime%20Minister%20Rishi%20Sunak.jpg",
+"start": "2022-10-25",
+"end": "2024-07-05"
+},
+{
+"q": "Q6383803",
+"ru": "Кир Стармер",
+"en": "Keir Starmer",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Prime%20Minister%20Keir%20Starmer%20Portrait%20%28cropped%29.jpg",
+"start": "2024-07-05",
+"end": "2026-07-20"
+},
+{
+"q": "Q269909",
+"ru": "Энди Бёрнем",
+"en": "Andy Burnham",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Prime%20Minister%20Andy%20Burnham%20portrait%20%28cropped%29.jpg",
+"start": "2026-07-20",
+"end": ""
+}
+]
+},
+"ARE": {
+"name": "Объединённые Арабские Эмираты",
+"kind": "hos",
+"first": {
+"q": "Q1059948",
+"ru": "Халифа ибн Зайд аль-Нахайян",
+"en": "Khalifa bin Zayed Al Nahyan",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Sheikh%20Khalifa.jpg",
+"start": "2004-11-03",
+"end": "2022-05-13"
+},
+"succ": [
+{
+"q": "Q1951896",
+"ru": "Мухаммад бен Зайд аль-Нахайян",
+"en": "Mohammed Bin Zayed Al Nahyan",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Mohamed%20bin%20Zayed%20Al%20Nahyan%20-%202024%20%28cropped%29.jpg",
+"start": "2022-05-14",
+"end": ""
+}
+]
+},
+"UGA": {
+"name": "Уганда",
+"kind": "hos",
+"first": {
+"q": "Q57274",
+"ru": "Йовери Кагута Мусевени",
+"en": "Yoweri Museveni",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Yoweri%20Museveni%20September%202015.jpg",
+"start": "1986-01-29",
+"end": ""
+},
+"succ": []
+},
+"TKM": {
+"name": "Туркмения",
+"kind": "hos",
+"first": {
+"q": "Q57530",
+"ru": "Гурбангулы Мяликгулыевич Бердымухамедов",
+"en": "Gurbanguly Berdimuhamedow",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Gurbanguly%20Berdimuhamedov%20on%20July%2016%2C%202025.jpg",
+"start": "2007-02-14",
+"end": "2022-03-19"
+},
+"succ": [
+{
+"q": "Q51874548",
+"ru": "Сердар Гурбангулыевич Бердымухамедов",
+"en": "Serdar Berdimuhamedow",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Serdar%20Berdimuhamedow%20%282022-06-10%29.jpg",
+"start": "2022-03-19",
+"end": ""
+}
+]
+},
+"TUR": {
+"name": "Турция",
+"kind": "hos",
+"first": {
+"q": "Q39259",
+"ru": "Реджеп Таййип Эрдоган",
+"en": "Recep Tayyip Erdoğan",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Recep%20Tayyip%20Erdogan%20in%20Ukraine.jpg",
+"start": "2014-08-28",
+"end": ""
+},
+"succ": []
+},
+"TUN": {
+"name": "Тунис",
+"kind": "hos",
+"first": {
+"q": "Q16120878",
+"ru": "Каис Саид",
+"en": "Kais Saied",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Kais%20Saied%202023.jpg",
+"start": "2019-10-23",
+"end": ""
+},
+"succ": []
+},
+"TTO": {
+"name": "Тринидад и Тобаго",
+"kind": "hog",
+"first": {
+"q": "Q6384971",
+"ru": "Кит Роули",
+"en": "Keith Rowley",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Trinidad%20and%20Tobago%20Prime%20Minister%20Keith%20Rowley%20at%20the%20United%20States%20Department%20of%20State%20in%20Washington%2C%20D.C.%2C%20January%2029%2C%202024%20%28cropped%29.jpg",
+"start": "2015-09-09",
+"end": "2025-03-17"
+},
+"succ": [
+{
+"q": "Q107504646",
+"ru": "Стюарт Янг",
+"en": "Stuart Young",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Stuart%20Young%202016%20%28cropped%29.jpg",
+"start": "2025-03-17",
+"end": "2025-05-01"
+},
+{
+"q": "Q57712",
+"ru": "Камла Персад-Биссессар",
+"en": "Kamla Persad-Bissessar",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/2025%20Kamla%20Persad-Bissessar%20%28cropped%29.jpg",
+"start": "2025-05-01",
+"end": ""
+}
+]
+},
+"TON": {
+"name": "Тонга",
+"kind": "hog",
+"first": {
+"q": "Q19631293",
+"ru": "Сиаоси Совалени",
+"en": "Hu'akavameiliku",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Siaosi%20Sovaleni%20June%202022.jpg",
+"start": "2021-12-27",
+"end": "2024-12-09"
+},
+"succ": [
+{
+"q": "Q8083950",
+"ru": "Эке, Аисаке",
+"en": "ʻAisake Eke",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Aisake%20Eke%20NZHC%20%28cropped%29.jpg",
+"start": "2025-01-22",
+"end": "2025-12-18"
+},
+{
+"q": "Q5437258",
+"ru": "Фатафехи Факафануа",
+"en": "Fatafehi Fakafānua, 8th Lord Fakafānua",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Fatafehi%20Fakaf%C4%81nua%20January%202026.jpg",
+"start": "2025-12-18",
+"end": ""
+}
+]
+},
+"TGO": {
+"name": "Того",
+"kind": "hog",
+"first": {
+"q": "Q16682496",
+"ru": "Виктуар Сидемехо Томега-Догбе",
+"en": "Victoire Dogbé Tomegah",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Victoire%20Tom%C3%A9gah-Dogb%C3%A9%20-%20P060895-274846.jpg",
+"start": "2020-09-28",
+"end": "2025-05-03"
+},
+"succ": [
+{
+"q": "Q4414",
+"ru": "Фор Эссозимна Гнассингбе",
+"en": "Faure Essozimna Gnassingbé",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/President%20of%20Togo%20Faure%20Gnassingb%C3%A9%20on%20November%2013%2C%202024%20%28cropped%29.jpg",
+"start": "2025-05-03",
+"end": ""
+}
+]
+},
+"TLS": {
+"name": "Восточный Тимор",
+"kind": "hog",
+"first": {
+"q": "Q57519",
+"ru": "Таур Матан Руак",
+"en": "Taur Matan Ruak",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Prime%20Minister%20of%20Timor-Leste%20Taur%20Matan%20Ruak.jpg",
+"start": "2018-01-01",
+"end": "2023-07-01"
+},
+"succ": [
+{
+"q": "Q11509",
+"ru": "Шанана Гужмау",
+"en": "Xanana Gusmão",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Xanana%202011.jpg",
+"start": "2023-01-01",
+"end": ""
+}
+]
+},
+"THA": {
+"name": "Таиланд",
+"kind": "hog",
+"first": {
+"q": "Q2108126",
+"ru": "Прают Чан-оча",
+"en": "Prayut Chanocha",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Fumio%20Kishida%20and%20Prayut%20Chan-o-cha%20at%20the%20Prime%20Minister%27s%20Office%202022%20%281%29%20%28altered%29.jpg",
+"start": "2014-08-24",
+"end": "2023-08-22"
+},
+"succ": [
+{
+"q": "Q15724737",
+"ru": "Правит Вонгсуван",
+"en": "Prawit Wongsuwon",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Prawit%20Wongsuwan%20%282018%29%20%28cropped%29.jpg",
+"start": "2022-08-24",
+"end": "2022-09-30"
+},
+{
+"q": "Q118213697",
+"ru": "Сеттха Тхависин",
+"en": "Srettha Thavisin",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/PM%20Srettha%20Thavisin%202023%20%28cropped%29.jpg",
+"start": "2023-08-22",
+"end": "2024-08-16"
+},
+{
+"q": "Q13018661",
+"ru": "Пхумтам Вечаячай",
+"en": "Phumtham Wechayachai",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Phumtham%20Wechayachai%2030%20May%202025.jpg",
+"start": "2024-08-14",
+"end": ""
+},
+{
+"q": "Q13026319",
+"ru": "Пеатхонгтарн Чиннават",
+"en": "Paetongtarn Shinawatra",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/PM%20Paetongtarn%20of%20Thailand%20%282024%29%20%28cropped-4%29.jpg",
+"start": "2024-08-16",
+"end": ""
+},
+{
+"q": "Q16139757",
+"ru": "Анутхин Чанвиракун",
+"en": "Anutin Charnvirakul",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/2025%20Anutin%20Charnvirakul%20%E0%B8%AD%E0%B8%99%E0%B8%B8%E0%B8%97%E0%B8%B4%E0%B8%99%20%E0%B8%8A%E0%B8%B2%E0%B8%8D%E0%B8%A7%E0%B8%B5%E0%B8%A3%E0%B8%81%E0%B8%B9%E0%B8%A5%20%282568%29%20%28cropped%29.jpg",
+"start": "2025-09-07",
+"end": ""
+}
+]
+},
+"TZA": {
+"name": "Танзания",
+"kind": "hos",
+"first": {
+"q": "Q16193885",
+"ru": "Самия Хасан Сулуху",
+"en": "Samia Suluhu Hassan",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Samia%20Suluhu%20at%20the%20XXIX%20St%20Petersburg%20International%20Economic%20Forum%20-%202026%20%28cropped%29.jpg",
+"start": "2021-03-19",
+"end": ""
+},
+"succ": []
+},
+"TJK": {
+"name": "Таджикистан",
+"kind": "hos",
+"first": {
+"q": "Q57366",
+"ru": "Эмомали Рахмон",
+"en": "Emomali Rahmon",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Emomali%20Rahmon%20in%202026.jpg",
+"start": "1994-11-19",
+"end": ""
+},
+"succ": []
+},
+"TWN": {
+"name": "Тайвань",
+"kind": "hos",
+"first": {
+"q": "Q233984",
+"ru": "Цай Инвэнь",
+"en": "Tsai Ing-wen",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/%E8%94%A1%E8%8B%B1%E6%96%87%E5%AE%98%E6%96%B9%E5%85%83%E9%A6%96%E8%82%96%E5%83%8F%E7%85%A7.png",
+"start": "2016-05-20",
+"end": "2024-05-20"
+},
+"succ": [
+{
+"q": "Q3847080",
+"ru": "Лай Циндэ",
+"en": "Lai Ching-te",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/%E8%B3%B4%E6%B8%85%E5%BE%B7%E7%B8%BD%E7%B5%B1%201.jpg",
+"start": "2024-05-20",
+"end": ""
+}
+]
+},
+"SYR": {
+"name": "Сирия",
+"kind": "hos",
+"first": {
+"q": "Q44329",
+"ru": "Башар Асад",
+"en": "Bashar al-Assad",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/%28cropped%202%29%20%D8%AF%DB%8C%D8%AF%D8%A7%D8%B1%20%D8%A8%D8%B4%D8%A7%D8%B1%20%D8%A7%D8%B3%D8%AF%20%D9%88%20%D9%87%DB%8C%D8%A6%D8%AA%20%D9%87%D9%85%D8%B1%D8%A7%D9%87%20%D8%A8%D8%A7%20%D8%B3%DB%8C%D8%AF%20%D8%B9%D9%84%DB%8C%20%D8%AE%D8%A7%D9%85%D9%86%D9%87%20%D8%A7%DB%8C%D8%8C%20%DB%B1%DB%B0%20%D8%AE%D8%B1%D8%AF%D8%A7%D8%AF%20%DB%B1%DB%B4%DB%B0%DB%B3%20%2805%29.jpg",
+"start": "2000-07-17",
+"end": "2024-12-08"
+},
+"succ": [
+{
+"q": "Q7934206",
+"ru": "Ахмед аш-Шараа",
+"en": "Ahmed al-Sharaa",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Ahmed%20al-Sharaa%2C%20President%20of%20Syria%2C%20in%20March%202026.jpg",
+"start": "2025-01-29",
+"end": ""
+}
+]
+},
+"CHE": {
+"name": "Швейцария",
+"kind": "hog",
+"first": {
+"q": "Q117254",
+"ru": "Иньяцио Кассис",
+"en": "Ignazio Cassis",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Ignazio%20Cassis%20%282026%29%20%28cropped%29.jpg",
+"start": "2022-01-01",
+"end": "2023-01-01"
+},
+"succ": [
+{
+"q": "Q123939",
+"ru": "Ален Берсе",
+"en": "Alain Berset",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Alain%20Berset%20%282023%29.jpg",
+"start": "2023-01-01",
+"end": "2024-01-01"
+},
+{
+"q": "Q120917",
+"ru": "Виола Амерд",
+"en": "Viola Amherd",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Viola%20Amherd%20%282024%2C%20cropped%29.jpg",
+"start": "2024-01-01",
+"end": "2024-12-31"
+},
+{
+"q": "Q115881",
+"ru": "Карин Келлер-Зуттер",
+"en": "Karin Keller-Sutter",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Karin%20Keller-Sutter%20%282026%29%20%28cropped%29.jpg",
+"start": "2025-01-01",
+"end": "2025-12-31"
+},
+{
+"q": "Q121160",
+"ru": "Ги Пармелен",
+"en": "Guy Parmelin",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Guy%20Parmelin%20%282026%29%20%28cropped%29.jpg",
+"start": "2026-01-01",
+"end": ""
+}
+]
+},
+"SWE": {
+"name": "Швеция",
+"kind": "hog",
+"first": {
+"q": "Q4935873",
+"ru": "Магдалена Андерссон",
+"en": "Magdalena Andersson",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Swedish%20Prime%20Minister%20Andersson%20%282021%29.jpg",
+"start": "2021-11-30",
+"end": "2022-10-18"
+},
+"succ": [
+{
+"q": "Q1780398",
+"ru": "Ульф Кристерссон",
+"en": "Ulf Kristersson",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Ulf%20Kristersson%20on%2029%20June%202023.jpg",
+"start": "2022-10-18",
+"end": ""
+}
+]
+},
+"SWZ": {
+"name": "Эсватини",
+"kind": "hos",
+"first": {
+"q": "Q57340",
+"ru": "Мсвати III",
+"en": "Mswati III",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Mswati%20III%20in%20Yokohama%20%28cropped%29.jpg",
+"start": "1986-04-25",
+"end": ""
+},
+"succ": []
+},
+"SUR": {
+"name": "Суринам",
+"kind": "hos",
+"first": {
+"q": "Q333135",
+"ru": "Чан Сантохи",
+"en": "Chan Santokhi",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/%D0%A7%D0%B0%D0%BD%D0%B4%D1%80%D0%B8%D0%BA%D0%B0%D0%BF%D0%B5%D1%80%D1%81%D0%B0%D0%B4%20%D0%A1%D0%B0%D0%BD%D1%82%D0%BE%D1%85%D0%B8%20%28cropped%29.jpg",
+"start": "2020-07-16",
+"end": "2025-07-06"
+},
+"succ": [
+{
+"q": "Q440403",
+"ru": "Дженнифер Гирлингс-Саймонс",
+"en": "Jennifer Geerlings-Simons",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Jennifer%20Geerlings-Simons%2C%20November%202025.jpg",
+"start": "2025-07-06",
+"end": ""
+}
+]
+},
+"SDS": {
+"name": "Южный Судан",
+"kind": "hos",
+"first": {
+"q": "Q57315",
+"ru": "Салва Киир",
+"en": "Salva Kiir Mayardit",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Salva%20Kiir%20Mayardit.jpg",
+"start": "2011-07-09",
+"end": ""
+},
+"succ": []
+},
+"SDN": {
+"name": "Судан",
+"kind": "hos",
+"first": {
+"q": "Q63111184",
+"ru": "Абдель Фаттах аль-Бурхан",
+"en": "Abdel Fattah al-Burhan",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Abdel%20Fattah%20al-Burhan%20in%20April%202025%20%28cropped%29.jpg",
+"start": "2019-04-12",
+"end": ""
+},
+"succ": []
+},
+"LKA": {
+"name": "Шри-Ланка",
+"kind": "hos",
+"first": {
+"q": "Q1538702",
+"ru": "Готабхая Раджапакса",
+"en": "Gotabaya Rajapaksa",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Gotabaya%20Rajapaksa%20November%202019%20crop.jpg",
+"start": "2019-11-18",
+"end": "2022-07-14"
+},
+"succ": [
+{
+"q": "Q983402",
+"ru": "Ранил Викрамасингхе",
+"en": "Ranil Wickremesinghe",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Prime%20Minister%20of%20the%20Democratic%20Socialist%20Republic%20of%20Sri%20Lanka%2C%20Mr.%20Ranil%20Wickremesinghe%2C%20at%20Hyderabad%20House%2C%20in%20New%20Delhi%20on%20November%2023%2C%202017.jpg",
+"start": "2022-07-14",
+"end": "2024-09-23"
+},
+{
+"q": "Q4777855",
+"ru": "Анура Кумара Диссанаяке",
+"en": "Anura Kurankan Dissanayake",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Dissanayake%202026.jpg",
+"start": "2024-09-23",
+"end": ""
+}
+]
+},
+"ESP": {
+"name": "Испания",
+"kind": "hog",
+"first": {
+"q": "Q6070218",
+"ru": "Педро Санчес",
+"en": "Pedro Sánchez",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Obisk%20%C5%A1panskega%20predsednika%20vlade%20v%20Sloveniji%20%2853658605930%29%20%28cropped%29.jpg",
+"start": "2018-06-02",
+"end": ""
+},
+"succ": []
+},
+"KOR": {
+"name": "Республика Корея",
+"kind": "hos",
+"first": {
+"q": "Q21001",
+"ru": "Мун Чжэ Ин",
+"en": "Moon Jae-in",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/President%20Moon%20Jae%20In.jpg",
+"start": "2017-05-10",
+"end": "2022-05-09"
+},
+"succ": [
+{
+"q": "Q16090635",
+"ru": "Юн Сок Ёль",
+"en": "Yoon Suk Yeol",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/South%20Korea%20President%20Yoon%20Suk%20Yeol%20portrait.jpg",
+"start": "2022-05-10",
+"end": "2025-04-04"
+},
+{
+"q": "Q12612463",
+"ru": "Ли Чжэ Мён",
+"en": "Lee Jae Myung",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/President%20Lee%20Jae-myung%202025%20%28cropped%29.jpg",
+"start": "2025-06-04",
+"end": ""
+}
+]
+},
+"ZAF": {
+"name": "ЮАР",
+"kind": "hos",
+"first": {
+"q": "Q1148669",
+"ru": "Сирил Рамафоса",
+"en": "Cyril Ramaphosa",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/21.11.2025%20%E2%80%93%20Presidente%20da%20Rep%C3%BAblica%20da%20%C3%81frica%20do%20Sul%2C%20Cyril%20Ramaphosa%20%2854938010569%29%20%28cropped%29.jpg",
+"start": "2018-02-15",
+"end": ""
+},
+"succ": []
+},
+"SOM": {
+"name": "Сомали",
+"kind": "hos",
+"first": {
+"q": "Q558575",
+"ru": "Мохамед Абдуллахи Мохамед",
+"en": "Mohamed Abdullahi Mohamed",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Mohamed%20Abdullahi%20Mohamed%20%282020-07-22%29%20%28cropped%29.jpg",
+"start": "2017-02-08",
+"end": "2022-05-15"
+},
+"succ": [
+{
+"q": "Q319153",
+"ru": "Хасан Шейх Махмуд",
+"en": "Hassan Sheikh Mohamud",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Hassan%20Sheikh%20Mohamud--StateDept%20Portrait--%20%28cropped%29.jpg",
+"start": "2022-05-15",
+"end": ""
+}
+]
+},
+"SOL": {
+"name": "Сомалиленд",
+"kind": "hos",
+"first": null,
+"succ": []
+},
+"SLB": {
+"name": "Соломоновы Острова",
+"kind": "hog",
+"first": {
+"q": "Q536063",
+"ru": "Манассе Согаваре",
+"en": "Manasseh Sogavare",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/%D0%9C%D0%B0%D0%BD%D0%B0%D1%81%D1%81%D0%B5%20%D0%A1%D0%BE%D0%B3%D0%B0%D0%B2%D0%B0%D1%80%D0%B5%20%2828532489095%29.jpg",
+"start": "2019-04-24",
+"end": "2024-05-02"
+},
+"succ": [
+{
+"q": "Q6180897",
+"ru": "Джереми Манеле",
+"en": "Jeremiah Manele",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Jeremiah%20Manele%20January%202026.jpg",
+"start": "2024-05-02",
+"end": ""
+},
+{
+"q": "Q6791373",
+"ru": null,
+"en": "Matthew Wale",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Matthew%20Wale%20in%202026%20%28cropped%29.jpg",
+"start": "2026-05-15",
+"end": ""
+}
+]
+},
+"SVK": {
+"name": "Словакия",
+"kind": "hog",
+"first": {
+"q": "Q46227987",
+"ru": "Эдуард Хегер",
+"en": "Eduard Heger",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Eduard%20Heger%20in%20Finland%2C%202022%20%28cropped%29.jpg",
+"start": "2021-04-01",
+"end": "2023-05-15"
+},
+"succ": [
+{
+"q": "Q96747230",
+"ru": "Людовит Одор",
+"en": "Ľudovít Ódor",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/%C4%BDudov%C3%ADt%20%C3%93dor%20%E2%80%94%20%C3%93dor%20Lajos%20%E2%80%94%2021.%20august%20%E2%80%94%20pietna%20spomienka%2C%20%C5%A0af%C3%A1rikovo%20n%C3%A1mestie%20%28cropped%29.jpg",
+"start": "2023-05-15",
+"end": "2023-10-25"
+},
+{
+"q": "Q57606",
+"ru": "Роберт Фицо",
+"en": "Robert Fico",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Robert%20Fico%20%2854359433078%29%20%28cropped%29.jpg",
+"start": "2023-10-25",
+"end": ""
+}
+]
+},
+"SVN": {
+"name": "Словения",
+"kind": "hog",
+"first": {
+"q": "Q57627",
+"ru": "Янез Янша",
+"en": "Janez Janša",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Janez%20Jan%C5%A1a%20official%20portrait%202026%20%28cropped%203%29.jpg",
+"start": "2020-03-13",
+"end": ""
+},
+"succ": [
+{
+"q": "Q18645045",
+"ru": "Роберт Голоб",
+"en": "Robert Golob",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Izjava%20predsednika%20vlade%20o%20%2855052776117%29%20%28cropped%29.jpg",
+"start": "2022-05-25",
+"end": "2026-06-04"
+}
+]
+},
+"SGP": {
+"name": "Сингапур",
+"kind": "hog",
+"first": {
+"q": "Q57643",
+"ru": "Ли Сяньлун",
+"en": "Lee Hsien Loong",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Lee%20Hsien%20Loong%202016%20%28cropped%29.jpg",
+"start": "2004-08-12",
+"end": "2024-05-15"
+},
+"succ": [
+{
+"q": "Q6504758",
+"ru": "Лоуренс Вонг",
+"en": "Lawrence Wong",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Lawrence%20Wong%2C%20August%202026%20%28cropped%29.jpg",
+"start": "2024-05-15",
+"end": ""
+}
+]
+},
+"SLE": {
+"name": "Сьерра-Леоне",
+"kind": "hos",
+"first": {
+"q": "Q283829",
+"ru": "Джулиус Маада Био",
+"en": "Julius Maada Bio",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Julius%20Maada%20Bio%20-%202023%20%28cropped%29.jpg",
+"start": "2018-04-04",
+"end": ""
+},
+"succ": []
+},
+"SYC": {
+"name": "Сейшельские Острова",
+"kind": "hos",
+"first": {
+"q": "Q1568174",
+"ru": "Вавел Рамкалаван",
+"en": "Wavel Ramkalawan",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Wavel%20Ramkalawan%20-%20president%20of%20Seychelles%20%28cropped%29.jpg",
+"start": "2020-10-26",
+"end": ""
+},
+"succ": [
+{
+"q": "Q16190544",
+"ru": "Патрик Эрмини",
+"en": "Patrick Herminie",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Patrick%20Herminie%20-%20President%20of%20Seychelles%20%28cropped%29.jpg",
+"start": "2025-10-26",
+"end": ""
+}
+]
+},
+"SRB": {
+"name": "Сербия",
+"kind": "hos",
+"first": {
+"q": "Q222031",
+"ru": "Александр Вучич",
+"en": "Aleksandar Vučić",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Aleksandar%20Vu%C4%8Di%C4%87%20%282024%29.jpg",
+"start": "2017-05-31",
+"end": "2026-09-27"
+},
+"succ": [
+{
+"q": "Q26258815",
+"ru": "Ана Брнабич",
+"en": "Ana Brnabić",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Ana%20Brnabi%C4%87%20in%202026%203x4%20%28cropped%29.jpg",
+"start": "2026-09-27",
+"end": ""
+}
+]
+},
+"SEN": {
+"name": "Сенегал",
+"kind": "hos",
+"first": {
+"q": "Q57438",
+"ru": "Маки Салл",
+"en": "Macky Sall",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Macky%20Sall%20-%202008.jpg",
+"start": "2012-04-01",
+"end": "2024-04-02"
+},
+"succ": [
+{
+"q": "Q124382437",
+"ru": "Бассиру Диомай Фай",
+"en": "Bassirou Diomaye Faye",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Bassirou%20Diomaye%20Faye%209%20juillet%202025%20Washington%20DC%20%28cropped%29.jpg",
+"start": "2024-04-02",
+"end": ""
+}
+]
+},
+"SAU": {
+"name": "Саудовская Аравия",
+"kind": "hog",
+"first": {
+"q": "Q367825",
+"ru": "Салман ибн Абдул-Азиз Аль Сауд",
+"en": "Salman bin Abdulaziz Al Saud",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/%D8%A7%D9%84%D8%B5%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B1%D8%B3%D9%85%D9%8A%D8%A9%20%D9%84%D8%AE%D8%A7%D8%AF%D9%85%20%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86%20%D8%A7%D9%84%D8%B4%D8%B1%D9%8A%D9%81%D9%8A%D9%86%20%D8%A7%D9%84%D9%85%D9%84%D9%83%20%D8%B3%D9%84%D9%85%D8%A7%D9%86%20%D8%A8%D9%86%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B2%D9%8A%D8%B2%20%D8%A2%D9%84%20%D8%B3%D8%B9%D9%88%D8%AF.jpg",
+"start": "2015-01-23",
+"end": ""
+},
+"succ": [
+{
+"q": "Q6892571",
+"ru": "Мухаммед ибн Салман Аль Сауд",
+"en": "Mohammed bin Salman Al Saud",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/%D8%A7%D9%84%D8%B5%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B1%D8%B3%D9%85%D9%8A%D8%A9%20%D9%84%D9%84%D8%A3%D9%85%D9%8A%D8%B1%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A8%D9%86%20%D8%B3%D9%84%D9%85%D8%A7%D9%86%20%D8%A8%D9%86%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B2%D9%8A%D8%B2%20%D8%A2%D9%84%20%D8%B3%D8%B9%D9%88%D8%AF%20%28%D9%85%D9%82%D8%B5%D9%88%D8%B5%D8%A9%29.jpg",
+"start": "2022-09-27",
+"end": ""
+}
+]
+},
+"STP": {
+"name": "Сан-Томе и Принсипи",
+"kind": "hog",
+"first": {
+"q": "Q57085436",
+"ru": "Жорже Бом Жесуш",
+"en": "Jorge Bom Jesus",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Jorge%20Bom%20Jesus%20%28cropped%29.jpg",
+"start": "2018-12-03",
+"end": "2022-11-09"
+},
+"succ": [
+{
+"q": "Q459822",
+"ru": "Патрис Тровоада",
+"en": "Patrice Trovoada",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Dr.%20Partice%20Emery%20Trovoda%2C%20October%2028%2C%202015%20%28cropped%29.jpg",
+"start": "2022-11-10",
+"end": ""
+},
+{
+"q": "Q131749390",
+"ru": null,
+"en": "Américo Ramos",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Am%C3%A9rico%20Ramos%20%2814-01-2025%29.jpg",
+"start": "2025-01-12",
+"end": ""
+}
+]
+},
+"SMR": {
+"name": "Сан-Марино",
+"kind": "hos",
+"first": {
+"q": "Q108584119",
+"ru": "Джакомо Симончини",
+"en": "Giacomo Simoncini",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Giacomo%20Simoncini%2020220310.jpg",
+"start": "2021-10-01",
+"end": "2022-04-01"
+},
+"succ": [
+{
+"q": "Q7132238",
+"ru": "Паоло Ронделли",
+"en": "Paolo Rondelli",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Giuramento%20del%20Capitano%20reggente%20Paolo%20Rondelli.jpg",
+"start": "2022-04-01",
+"end": "2022-10-01"
+},
+{
+"q": "Q888482",
+"ru": "Оскар Мина",
+"en": "Oscar Mina",
+"img": null,
+"start": "2022-04-01",
+"end": "2022-10-01"
+},
+{
+"q": "Q289413",
+"ru": "Мария Луиза Берти",
+"en": "Maria Luisa Berti",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Maria%20Luisa%20Berti.jpg",
+"start": "2022-10-01",
+"end": ""
+},
+{
+"q": "Q114239945",
+"ru": "Мануэль Чаватта",
+"en": "Manuel Ciavatta",
+"img": null,
+"start": "2022-10-01",
+"end": ""
+},
+{
+"q": "Q117197974",
+"ru": "Алессандро Скарано",
+"en": "Alessandro Scarano",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Captains%20Regent%20of%20San%20Marino%202023%20%28Funerale%20di%20Silvio%20Berlusconi%29.jpg",
+"start": "2023-04-01",
+"end": "2023-10-01"
+},
+{
+"q": "Q117199896",
+"ru": "Адель Тоннини",
+"en": "Adele Tonnini",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Captains%20Regent%20of%20San%20Marino%202023%20%28Funerale%20di%20Silvio%20Berlusconi%29.jpg",
+"start": "2023-04-01",
+"end": "2023-10-01"
+},
+{
+"q": "Q879064",
+"ru": "Филиппо Таманьини",
+"en": "Filippo Tamagnini",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Filippo%20Tamagnini.png",
+"start": "2023-10-01",
+"end": "2024-04-01"
+},
+{
+"q": "Q82919",
+"ru": "Алессандро Росси",
+"en": "Alessandro Rossi",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Alessandro%20Rossi.jpg",
+"start": "2024-04-01",
+"end": "2024-09-30"
+},
+{
+"q": "Q125102936",
+"ru": "Милена Гасперони",
+"en": "Milena Gasperoni",
+"img": null,
+"start": "2024-04-01",
+"end": "2024-09-30"
+},
+{
+"q": "Q130360479",
+"ru": "Далибор Риккарди",
+"en": "Dalibor Riccardi",
+"img": null,
+"start": "2024-10-01",
+"end": ""
+},
+{
+"q": "Q130390817",
+"ru": "Франческа Чиверкья",
+"en": "Francesca Civerchia",
+"img": null,
+"start": "2024-10-01",
+"end": ""
+},
+{
+"q": "Q1353628",
+"ru": "Итало Риги",
+"en": "Italo Righi",
+"img": null,
+"start": "2025-04-01",
+"end": ""
+},
+{
+"q": "Q57546",
+"ru": "Денизе Бронцетти",
+"en": "Denise Bronzetti",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Denise%20Bronzetti.jpg",
+"start": "2025-04-01",
+"end": ""
+},
+{
+"q": "Q106519616",
+"ru": "Лоренцо Бульи",
+"en": "Lorenzo Bugli",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Lorenzo%20Bugli.jpg",
+"start": "2025-10-01",
+"end": "2026-04-01"
+},
+{
+"q": "Q123678970",
+"ru": "Маттео Росси",
+"en": "Matteo Rossi",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Capitano%20Reggente%20Matteo%20Rossi%201%20Ottobre%202025%20IMG%200757.jpg",
+"start": "2025-10-01",
+"end": "2026-04-01"
+},
+{
+"q": "Q141531158",
+"ru": "Касали, Уильям",
+"en": "William Casali",
+"img": null,
+"start": "2026-10-01",
+"end": ""
+}
+]
+},
+"WSM": {
+"name": "Самоа",
+"kind": "hog",
+"first": {
+"q": "Q5446290",
+"ru": "Наоми Матаафа",
+"en": "Fiamē Naomi Mataʻafa",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Fiam%C4%93%20Naomi%20Mata%CA%BBafa%20in%202024%20%28cropped%29.jpg",
+"start": "2021-05-24",
+"end": ""
+},
+"succ": [
+{
+"q": "Q16734600",
+"ru": null,
+"en": "Laʻauli Leuatea Schmidt",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/La%CA%BBauli%20Leuatea%20Schmidt%20in%202023.jpg",
+"start": "2025-09-16",
+"end": ""
+}
+]
+},
+"VCT": {
+"name": "Сент-Винсент и Гренадины",
+"kind": "hog",
+"first": {
+"q": "Q57800",
+"ru": "Ральф Гонсалвеш",
+"en": "Ralph Gonsalves",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Ralph%20Gonsalves%20%28cropped%29.jpg",
+"start": "2001-03-28",
+"end": ""
+},
+"succ": []
+},
+"LCA": {
+"name": "Сент-Люсия",
+"kind": "hog",
+"first": {
+"q": "Q7184214",
+"ru": "Филип Пьер",
+"en": "Philip J. Pierre",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Philip%20Pierre%202025%20%28cropped%29.jpg",
+"start": "2021-07-28",
+"end": ""
+},
+"succ": []
+},
+"KNA": {
+"name": "Сент-Китс и Невис",
+"kind": "hog",
+"first": {
+"q": "Q113443525",
+"ru": "Терренс Дрю",
+"en": "Terrance Drew",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Terrance%20Drew%202022.jpg",
+"start": "2022-01-01",
+"end": ""
+},
+"succ": []
+},
+"RWA": {
+"name": "Руанда",
+"kind": "hos",
+"first": {
+"q": "Q1231345",
+"ru": "Поль Кагаме",
+"en": "Paul Kagame",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Paul%20Kagame%202024%20%28cropped%29.jpg",
+"start": "2000-03-24",
+"end": ""
+},
+"succ": []
+},
+"ROU": {
+"name": "Румыния",
+"kind": "hos",
+"first": {
+"q": "Q701484",
+"ru": "Клаус Йоханнис",
+"en": "Klaus Iohannis",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Klaus%20Iohannis%20-%20Feb%202024.jpg",
+"start": "2014-12-21",
+"end": "2025-02-12"
+},
+"succ": [
+{
+"q": "Q18538164",
+"ru": "Илие Боложан",
+"en": "Ilie Bolojan",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Ilie%20Bolojan%20%2816%20April%202026%29%20%28cropped%29.jpg",
+"start": "2025-02-12",
+"end": "2025-05-26"
+},
+{
+"q": "Q11163124",
+"ru": "Никушор Дан",
+"en": "Nicușor Dan",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Nicu%C8%99or%20Dan%2C%20Sept.%202025.jpg",
+"start": "2025-05-26",
+"end": ""
+}
+]
+},
+"QAT": {
+"name": "Катар",
+"kind": "hos",
+"first": {
+"q": "Q1855372",
+"ru": "Тамим ибн Хамад Аль Тани",
+"en": "Tamim bin Hamad Al Thani",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Tamim%20bin%20Hamad%20Al%20Thani%20Moscow%202026.jpg",
+"start": "2013-06-25",
+"end": ""
+},
+"succ": []
+},
+"PRT": {
+"name": "Португалия",
+"kind": "hog",
+"first": {
+"q": "Q610788",
+"ru": "Антониу Кошта",
+"en": null,
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Antonio%20Costa%20Portrait%202024%20%28cropped%29.jpg",
+"start": "2015-11-26",
+"end": "2024-04-02"
+},
+"succ": [
+{
+"q": "Q11764394",
+"ru": "Луиш Монтенегру",
+"en": "Luís Montenegro",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Lu%C3%ADs%20Montenegro%2C%202025.06.26%20%2805%29%20%28cropped%29.jpg",
+"start": "2024-04-02",
+"end": ""
+}
+]
+},
+"POL": {
+"name": "Польша",
+"kind": "hos",
+"first": {
+"q": "Q9151911",
+"ru": "Анджей Дуда",
+"en": "Andrzej Duda",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/President%20of%20Poland%20Andrzej%20Duda%20Full%20Resolution%20%28cropped%29.jpg",
+"start": "2015-08-06",
+"end": "2025-08-06"
+},
+"succ": [
+{
+"q": "Q17704749",
+"ru": "Кароль Тадеуш Навроцкий",
+"en": "Karol Nawrocki",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Karol%20Nawrocki%20%282025%29%20%28cropped%29.jpg",
+"start": "2025-08-06",
+"end": ""
+}
+]
+},
+"PHL": {
+"name": "Филиппины",
+"kind": "hos",
+"first": {
+"q": "Q457786",
+"ru": "Родриго Роа Дутерте",
+"en": "Rodrigo Duterte",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/President%20Rodrigo%20Duterte%20portrait%20%28half-body%20crop%29.jpg",
+"start": "2016-06-30",
+"end": "2022-06-30"
+},
+"succ": [
+{
+"q": "Q983324",
+"ru": "Фердинанд Маркос-младший",
+"en": "Bongbong Marcos",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Portrait%20of%20President%20Ferdinand%20R.%20Marcos%2C%20Jr%20%28cropped%29.jpg",
+"start": "2022-06-30",
+"end": ""
+}
+]
+},
+"PER": {
+"name": "Перу",
+"kind": "hos",
+"first": {
+"q": "Q103838608",
+"ru": "Педро Кастильо",
+"en": "Pedro Castillo",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Pedro%20Castillo%20portrait.png",
+"start": "2021-07-28",
+"end": "2022-12-07"
+},
+"succ": [
+{
+"q": "Q106474688",
+"ru": "Дина Болуарте",
+"en": "Dina Boluarte",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Dina%20Boluarte%20October%202022%20%28cropped%29.jpg",
+"start": "2022-12-07",
+"end": "2025-10-10"
+},
+{
+"q": "Q107480088",
+"ru": "Хосе Хери",
+"en": "José Jerí",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/C%C3%A9sar%20Quispe%20Luj%C3%A1n%20juramenta%20como%20nuevo%20ministro%20de%20la%20Producci%C3%B3n%202%20%28cropped%29.jpg",
+"start": "2025-10-10",
+"end": "2026-02-17"
+},
+{
+"q": "Q108414587",
+"ru": "Хосе Мария Балькасар",
+"en": "José María Balcázar",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Jos%C3%A9%20Mar%C3%ADa%20Balc%C3%A1zar.jpg",
+"start": "2026-02-18",
+"end": ""
+},
+{
+"q": "Q235137",
+"ru": "Кейко Фухимори",
+"en": "Keiko Fujimori",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Keiko%20Fujimori%2C%20septiembre%20de%202026.jpg",
+"start": "2026-07-28",
+"end": ""
+}
+]
+},
+"PRY": {
+"name": "Парагвай",
+"kind": "hos",
+"first": {
+"q": "Q48136013",
+"ru": "Марио Абдо Бенитес",
+"en": null,
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Mario%20Abdo%20Ben%C3%ADtez%20Marzo%202023.jpg",
+"start": "2018-08-15",
+"end": "2023-08-15"
+},
+"succ": [
+{
+"q": "Q22695687",
+"ru": "Сантьяго Пенья",
+"en": "Santiago Peña Palacios",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Santiago%20Pe%C3%B1a%20junio%202026.jpg",
+"start": "2023-04-30",
+"end": ""
+}
+]
+},
+"PNG": {
+"name": "Папуа — Новая Гвинея",
+"kind": "hog",
+"first": {
+"q": "Q6138903",
+"ru": "Джеймс Марапе",
+"en": "James Marape",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Papua%20New%20Guinea%20Prime%20Minister%20James%20Marape%20in%20Port%20Moresby%2C%20Papua%20New%20Guinea%20on%20July%2027%2C%202023%20-%20230727-D-TT977-0140%20%28cropped%29.jpg",
+"start": "2019-05-30",
+"end": ""
+},
+"succ": []
+},
+"PAN": {
+"name": "Панама",
+"kind": "hos",
+"first": {
+"q": "Q28122455",
+"ru": "Лаурентино Кортисо",
+"en": "Laurentino Cortizo",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Laurentino%20Cortizo%20%2852134360482%29%20%28cropped%29.jpg",
+"start": "2019-07-01",
+"end": "2024-07-01"
+},
+"succ": [
+{
+"q": "Q108454869",
+"ru": "Хосе Рауль Мулино",
+"en": "José Raúl Mulino",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Jos%C3%A9%20Ra%C3%BAl%20Mulino%202025.jpg",
+"start": "2024-07-01",
+"end": ""
+}
+]
+},
+"PLW": {
+"name": "Палау",
+"kind": "hos",
+"first": {
+"q": "Q26703072",
+"ru": "Сурангель Уиппс",
+"en": "Surangel Whipps Jr.",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Surangel%20Whipps%20Jr%202026.jpg",
+"start": "2021-01-21",
+"end": ""
+},
+"succ": []
+},
+"PAK": {
+"name": "Пакистан",
+"kind": "hog",
+"first": {
+"q": "Q155164",
+"ru": "Имран Хан",
+"en": null,
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Prime%20Minister%20Imran%20Khan%20Adresses%20the%20Forum%2001.jpg",
+"start": "2018-08-18",
+"end": "2022-04-10"
+},
+"succ": [
+{
+"q": "Q2096387",
+"ru": "Шахбаз Шариф",
+"en": "Shehbaz Sharif",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Shehbaz%20Sharif%20in%202024.jpg",
+"start": "2022-04-11",
+"end": ""
+}
+]
+},
+"OMN": {
+"name": "Оман",
+"kind": "hos",
+"first": {
+"q": "Q12250314",
+"ru": "Хейсам бен Тарик Аль Саид",
+"en": "Haitham bin Tarik Al Said",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Official%20portrait%20of%20Sultan%20Haitham%20bin%20Tariq%20%282021%29.jpg",
+"start": "2020-01-11",
+"end": ""
+},
+"succ": []
+},
+"NOR": {
+"name": "Норвегия",
+"kind": "hog",
+"first": {
+"q": "Q467948",
+"ru": "Йонас Гар Стёре",
+"en": "Jonas Gahr Støre",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Jonas%20Gahr%20St%C3%B8re%20under%20%C3%A5pningen%20av%20det%20nye%20regjeringskvartalet%20130426%20%28cropped%29.jpg",
+"start": "2021-10-14",
+"end": ""
+},
+"succ": []
+},
+"PRK": {
+"name": "КНДР",
+"kind": "hos",
+"first": {
+"q": "Q56226",
+"ru": "Ким Чен Ын",
+"en": "Kim Jong-un",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Kim%20Jong-un%20and%20Vladimir%20Putin%20%282023-09-13%29%2012%20%28cropped%29.jpg",
+"start": "2011-12-17",
+"end": ""
+},
+"succ": []
+},
+"NGA": {
+"name": "Нигерия",
+"kind": "hos",
+"first": {
+"q": "Q361567",
+"ru": "Мохаммаду Бухари",
+"en": "Muhammadu Buhari",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Muhammadu%20Buhari%2C%20President%20of%20the%20Federal%20Republic%20of%20Nigeria%20%28cropped3%29.jpg",
+"start": "2015-05-29",
+"end": "2023-05-29"
+},
+"succ": [
+{
+"q": "Q3510872",
+"ru": "Бола Тинубу",
+"en": "Bola Tinubu",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Bola%20Tinubu%20portrait.jpg",
+"start": "2023-05-29",
+"end": ""
+}
+]
+},
+"NER": {
+"name": "Нигер",
+"kind": "hos",
+"first": {
+"q": "Q3318398",
+"ru": "Мохамед Базум",
+"en": "Mohamed Bazoum",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Mohamed%20Bazoum%20at%20the%20European%20Commission%20-%20P060245-844068%20%28cropped%29.jpg",
+"start": "2021-04-02",
+"end": "2023-07-26"
+},
+"succ": [
+{
+"q": "Q5680106",
+"ru": "Хассуми Массауду",
+"en": "Hassoumi Massoudou",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Hassoumi%20Massoudou.jpg",
+"start": "2023-07-27",
+"end": ""
+},
+{
+"q": "Q120965176",
+"ru": "Омар Чиани",
+"en": "Abdourahamane Tiani",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Abdourahamane%20Tchiani%20in%202025%20%28cropped%29.jpg",
+"start": "2023-07-28",
+"end": ""
+}
+]
+},
+"NIC": {
+"name": "Никарагуа",
+"kind": "hos",
+"first": {
+"q": "Q57402",
+"ru": "Даниэль Ортега",
+"en": "Daniel Ortega",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Daniel%20Ortega%20on%20July%2020%2C%202024.jpg",
+"start": "2007-01-10",
+"end": ""
+},
+"succ": [
+{
+"q": "Q3034382",
+"ru": "Росарио Мурильо",
+"en": "Rosario Murillo",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/2017%20Rosario%20Murillo%20%28cropped%29.jpg",
+"start": "2025-02-18",
+"end": ""
+}
+]
+},
+"NZL": {
+"name": "Новая Зеландия",
+"kind": "hog",
+"first": {
+"q": "Q3606816",
+"ru": "Джасинда Ардерн",
+"en": "Jacinda Ardern",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Jacinda%20Ardern%20-%20Waitangi%202022%20%28cropped%29.jpg",
+"start": "2017-10-26",
+"end": "2023-01-25"
+},
+"succ": [
+{
+"q": "Q5106890",
+"ru": "Крис Хипкинс",
+"en": "Chris Hipkins",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Chris%20Hipkins%20NZ%20Labour%20%28cropped%29.jpg",
+"start": "2023-01-25",
+"end": "2023-11-27"
+},
+{
+"q": "Q74370310",
+"ru": "Кристофер Лаксон",
+"en": "Christopher Luxon",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Christopher%20Luxon%202025%20%28mid%20cropped%29.jpg",
+"start": "2023-11-27",
+"end": ""
+}
+]
+},
+"NIU": {
+"name": "Ниуэ",
+"kind": "hog",
+"first": {
+"q": "Q19876617",
+"ru": "Далтон Тагелаги",
+"en": "Dalton Tagelagi",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Niue%20Premier%20Dalton%20Tagelagi%20on%2025%20September%202023%20-%2053214108645%20%28cropped%29.jpg",
+"start": "2020-06-11",
+"end": ""
+},
+"succ": []
+},
+"COK": {
+"name": "Острова Кука",
+"kind": "hog",
+"first": {
+"q": "Q6766871",
+"ru": "Марк Браун",
+"en": "Mark Brown",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Mark%20Brown%2C%20Cook%20Island%20Prime%20Minister%20in%202024%20%28cropped%29.jpg",
+"start": "2020-10-01",
+"end": ""
+},
+"succ": []
+},
+"NLD": {
+"name": "Нидерланды",
+"kind": "hog",
+"first": {
+"q": "Q57792",
+"ru": "Марк Рютте",
+"en": "Mark Rutte",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Mark%20Rutte%2C%2023.03.23%20%28cropped%29.jpg",
+"start": "2010-10-14",
+"end": "2024-07-02"
+},
+"succ": [
+{
+"q": "Q22338116",
+"ru": "Дик Схоф",
+"en": "Dick Schoof",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Dick%20Schoof%20in%202025.jpg",
+"start": "2024-01-01",
+"end": "2026-02-23"
+},
+{
+"q": "Q28860866",
+"ru": "Роб Йеттен",
+"en": "Rob Jetten",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Rob%20Jetten%2C%20March%202026%20-%2002.jpg",
+"start": "2026-02-23",
+"end": ""
+}
+]
+},
+"ABW": {
+"name": "Аруба",
+"kind": "hog",
+"first": {
+"q": "Q23038705",
+"ru": "Эвелин Уэвер-Крус",
+"en": "Evelyn Wever-Croes",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Evelyn%20Wever-Croes%2C%202022.jpg",
+"start": "2017-11-17",
+"end": ""
+},
+"succ": [
+{
+"q": "Q1268462",
+"ru": "Майк Эман",
+"en": "Mike Eman",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Mike%20Eman.jpg",
+"start": "2025-03-28",
+"end": ""
+}
+]
+},
+"CUW": {
+"name": "Кюрасао",
+"kind": "hog",
+"first": {
+"q": "Q29030093",
+"ru": "Гилмар Пизас",
+"en": "Gilmar Pisas",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Gilmar%20Pisas%2C%202022.jpg",
+"start": "2021-03-20",
+"end": ""
+},
+"succ": []
+},
+"NPL": {
+"name": "Непал",
+"kind": "hog",
+"first": {
+"q": "Q470903",
+"ru": "Шер Бахадур Деуба",
+"en": "Sher Bahadur Deuba",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/The%20Prime%20Minister%20of%20Nepal%2C%20Mr.%20Sher%20Bahadur%20Deuba%2C%20at%20Hyderabad%20House%2C%20in%20New%20Delhi%20on%20August%2024%2C%202017.jpg",
+"start": "2021-07-13",
+"end": "2022-12-26"
+},
+"succ": [
+{
+"q": "Q315500",
+"ru": "Прачанда",
+"en": "Pushpa Kamal Dahal",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Pushpa%20Kamal%20Dahal%202016.jpg",
+"start": "2022-12-26",
+"end": ""
+},
+{
+"q": "Q23842116",
+"ru": "Сушила Карки",
+"en": "Sushila Karki",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Summit%20for%20Democracy%202021%20-%20Sushila%20Karki%20%28cropped%29.jpg",
+"start": "2025-09-12",
+"end": "2026-03-27"
+},
+{
+"q": "Q111772343",
+"ru": "Бален Шах",
+"en": "Balendra Shah",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Balen%20Shah%20in%20May%202024%2001%20%28cropped%29.jpg",
+"start": "2026-03-27",
+"end": ""
+}
+]
+},
+"NRU": {
+"name": "Науру",
+"kind": "hos",
+"first": {
+"q": "Q66765492",
+"ru": "Лайонел Энгимеа",
+"en": "Lionel Aingimea",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Lionel%20Aingimea.jpg",
+"start": "2019-08-27",
+"end": "2022-09-29"
+},
+"succ": [
+{
+"q": "Q109781648",
+"ru": "Расс Кун",
+"en": "Russ J Kun",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Russ%20Kun%202023.jpg",
+"start": "2022-09-29",
+"end": "2023-10-30"
+},
+{
+"q": "Q58096",
+"ru": "Дэвид Аданг",
+"en": "David Adeang",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/David%20Adeang%20in%20July%202024%20%28cropped%29.jpg",
+"start": "2023-09-30",
+"end": ""
+}
+]
+},
+"NAM": {
+"name": "Намибия",
+"kind": "hos",
+"first": {
+"q": "Q1568274",
+"ru": "Хаге Гейнгоб",
+"en": "Hage Geingob",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Hage%20Geingob%20%28cropped%29%20%282023%29.jpg",
+"start": "2015-03-21",
+"end": "2024-02-04"
+},
+"succ": [
+{
+"q": "Q287100",
+"ru": "Нанголо Мбумба",
+"en": "Nangolo Mbumba",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Nangolo%20Mbumba%20June%202023.png",
+"start": "2024-02-04",
+"end": "2025-03-21"
+},
+{
+"q": "Q527020",
+"ru": "Нетумбо Нанди-Ндайтва",
+"en": "Netumbo Nandi-Ndaitwah",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Netumbo%20Nandi-Ndaitwah%202025.jpg",
+"start": "2025-03-21",
+"end": ""
+}
+]
+},
+"MOZ": {
+"name": "Мозамбик",
+"kind": "hos",
+"first": {
+"q": "Q5448556",
+"ru": "Филипе Ниуссе",
+"en": "Filipe Nyusi",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Filipe%20Nyusi%20-%202019%20%28cropped%29.jpg",
+"start": "2015-01-15",
+"end": "2025-01-15"
+},
+"succ": [
+{
+"q": "Q97058466",
+"ru": "Даниэл Шапу",
+"en": "Daniel Chapo",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Daniel%20Chapo%20on%20November%2024%2C%202025%20%28cropped%29.jpg",
+"start": "2025-01-15",
+"end": ""
+}
+]
+},
+"MAR": {
+"name": "Марокко",
+"kind": "hos",
+"first": {
+"q": "Q57553",
+"ru": "Мухаммед VI",
+"en": "Mohammed VI of Morocco",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/King%20Mohammed%20VI%20%28cropped%29.jpg",
+"start": "1999-07-23",
+"end": ""
+},
+"succ": []
+},
+"SAH": {
+"name": "Западная Сахара",
+"kind": "hos",
+"first": null,
+"succ": []
+},
+"MNE": {
+"name": "Черногория",
+"kind": "hog",
+"first": {
+"q": "Q97999161",
+"ru": "Здравко Кривокапич",
+"en": "Zdravko Krivokapić",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Zdravko%20Krivokapi%C4%87%20%28cropped%29.jpg",
+"start": "2020-12-04",
+"end": "2022-04-28"
+},
+"succ": [
+{
+"q": "Q16353146",
+"ru": "Дритан Абазович",
+"en": "Dritan Abazović",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Dritan%20Abazovic%20%28cropped%29.jpg",
+"start": "2022-04-28",
+"end": "2023-10-31"
+},
+{
+"q": "Q101225458",
+"ru": "Милойко Спаич",
+"en": "Milojko Spajić",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Milojko%20Spaji%C4%87%20at%20EU-Montenegro%20Intergovernmental%20Conference%20European%20Council%20on%2026%20June%202024%20%28cropped%29.jpg",
+"start": "2023-10-31",
+"end": ""
+}
+]
+},
+"MNG": {
+"name": "Монголия",
+"kind": "hos",
+"first": {
+"q": "Q27058418",
+"ru": "Ухнаагийн Хурэлсух",
+"en": "Khurelsukh Ukhnaa",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Ukhnaagiin%20Kh%C3%BCrels%C3%BCkh%20%28Kh%C3%BCrels%C3%BCkh%20Ukhnaa%29%20%28%D0%A3%D1%85%D0%BD%D0%B0%D0%B0%D0%B3%D0%B8%D0%B9%D0%BD%20%D0%A5%D2%AF%D1%80%D1%8D%D0%BB%D1%81%D2%AF%D1%85%29%2C%20President%20of%20Mongolia%20on%2026%20April%202024%20%28cropped%29.jpg",
+"start": "2021-06-25",
+"end": ""
+},
+"succ": []
+},
+"MDA": {
+"name": "Молдавия",
+"kind": "hos",
+"first": {
+"q": "Q15071069",
+"ru": "Майя Григорьевна Санду",
+"en": "Maia Sandu",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Maia%20Sandu%2C%20September%202025.jpg",
+"start": "2020-12-24",
+"end": ""
+},
+"succ": []
+},
+"MCO": {
+"name": "Монако",
+"kind": "hos",
+"first": {
+"q": "Q3910",
+"ru": "Альбер II",
+"en": "Albert II, Prince of Monaco",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Prince%20Albert%20II%202016.jpg",
+"start": "2005-04-06",
+"end": ""
+},
+"succ": []
+},
+"MEX": {
+"name": "Мексика",
+"kind": "hos",
+"first": {
+"q": "Q318508",
+"ru": "Андрес Мануэль Лопес Обрадор",
+"en": null,
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Conferencia%20de%20prensa%20del%20Presidente%20de%20M%C3%A9xico%20-%20Mi%C3%A9rcoles%2024%20de%20junio%20de%202020%206%20%28cropped%29.jpg",
+"start": "2018-12-01",
+"end": "2024-09-30"
+},
+"succ": [
+{
+"q": "Q5771800",
+"ru": "Клаудия Шейнбаум",
+"en": null,
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Claudia%20Sheinbaum%20Argentina%20v%20Spain%2019%20July%202026-283.jpg",
+"start": "2024-10-01",
+"end": ""
+}
+]
+},
+"MUS": {
+"name": "Маврикий",
+"kind": "hog",
+"first": {
+"q": "Q3401447",
+"ru": "Правинд Джагнот",
+"en": "Pravind Jugnauth",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/The%20Prime%20Minister%2C%20Shri%20Narendra%20Modi%20meeting%20the%20Prime%20Minister%20of%20the%20Republic%20of%20Mauritius%2C%20Mr.%20Pravind%20Kumar%20Jugnauth%2C%20in%20New%20Delhi%20on%20December%2006%2C%202019%20%281%29%20%28cropped%29.jpg",
+"start": "2017-01-23",
+"end": ""
+},
+"succ": []
+},
+"MRT": {
+"name": "Мавритания",
+"kind": "hos",
+"first": {
+"q": "Q12241106",
+"ru": "Мухаммед ульд аш-Шейх аль-Газуани",
+"en": "Mohamed Ould Ghazouani",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/President%20Mohamed%20Ould%20Ghazouani%20%282026-03-26%29%20%28cropped%29.jpg",
+"start": "2019-08-01",
+"end": ""
+},
+"succ": []
+},
+"MLT": {
+"name": "Мальта",
+"kind": "hog",
+"first": {
+"q": "Q37860840",
+"ru": "Роберт Абела",
+"en": "Robert Abela",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Robert%20Abela%2C%202025.06.26%20%2803%29%20%28cropped%29.jpg",
+"start": "2020-01-01",
+"end": ""
+},
+"succ": []
+},
+"MLI": {
+"name": "Мали",
+"kind": "hos",
+"first": {
+"q": "Q98497406",
+"ru": "Ассими Гоита",
+"en": "Assimi Goïta",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Assimi%20Go%C3%AFta%20in%20July%202023.jpg",
+"start": "2021-05-24",
+"end": ""
+},
+"succ": []
+},
+"MDV": {
+"name": "Мальдивы",
+"kind": "hos",
+"first": {
+"q": "Q55614252",
+"ru": "Ибрагим Мохаммед Солих",
+"en": "Ibrahim Mohamed Solih",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Ibrahim%20Mohamed%20Solih%20official%20portrait.jpg",
+"start": "2018-11-17",
+"end": "2023-11-17"
+},
+"succ": [
+{
+"q": "Q116293030",
+"ru": "Мохамед Муиззу",
+"en": "Mohamed Muizzu",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Dr%20Muizzu%20in%20December%202023.jpg",
+"start": "2023-11-17",
+"end": ""
+}
+]
+},
+"MYS": {
+"name": "Малайзия",
+"kind": "hog",
+"first": {
+"q": "Q6084858",
+"ru": "Исмаил Сабри Яакоб",
+"en": "Ismail Sabri Yaakob",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Ismail%20Sabri%20Yaakob%2001042022%20%28cropped%29.jpg",
+"start": "2021-08-21",
+"end": "2022-11-24"
+},
+"succ": [
+{
+"q": "Q299574",
+"ru": "Анвар Ибрагим",
+"en": "Anwar Ibrahim",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Anwar%20Ibrahim%20in%20June%202026.jpg",
+"start": "2022-11-24",
+"end": ""
+}
+]
+},
+"MWI": {
+"name": "Малави",
+"kind": "hos",
+"first": {
+"q": "Q16202782",
+"ru": "Лазарус Чаквера",
+"en": "Lazarus Chakwera",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Lazarus%20Chakwera%202017.jpg",
+"start": "2020-06-28",
+"end": ""
+},
+"succ": [
+{
+"q": "Q7176020",
+"ru": "Питер Мутарика",
+"en": "Peter Mutharika",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Arthur%20Peter%20Mutharika%202014%20%28cropped%29.jpg",
+"start": "2025-10-04",
+"end": ""
+}
+]
+},
+"MDG": {
+"name": "Мадагаскар",
+"kind": "hos",
+"first": {
+"q": "Q57363",
+"ru": "Андри Радзуэлина",
+"en": "Andry Rajoelina",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Andry%20Rajoelina%20on%20April%2028%2C%202024%20%28cropped%29.jpg",
+"start": "2019-01-19",
+"end": ""
+},
+"succ": [
+{
+"q": "Q136500275",
+"ru": "Микаэль Рандрианирина",
+"en": "Michael Randrianirina",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Michael%20Randrianirina%20in%20February%202026.jpg",
+"start": "2025-10-14",
+"end": ""
+}
+]
+},
+"MKD": {
+"name": "Северная Македония",
+"kind": "hog",
+"first": {
+"q": "Q110288715",
+"ru": "Димитар Ковачевский",
+"en": "Dimitar Kovačevski",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Obisk%20predsednika%20vlade%20Severne%20Makedonija%20Dimitarja%20Kova%C4%8Devskega%20-%203.%204.%202023%20%2852789983136%29%20%28cropped%29.jpg",
+"start": "2022-01-16",
+"end": "2024-01-28"
+},
+"succ": [
+{
+"q": "Q5860953",
+"ru": "Талат Джафери",
+"en": "Talat Xhaferi",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/K%C3%ABshillit%20p%C3%ABr%20koordinimin%20e%20aktiviteteve%20t%C3%AB%20NATO-s%20%2807.02.2024%29%20-%2053514793843%20%28cropped%29.jpg",
+"start": "2024-01-28",
+"end": "2024-06-23"
+},
+{
+"q": "Q46675558",
+"ru": "Христиан Мицкоски",
+"en": "Hristijan Mickoski",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Hristijan%20Mickoski%202024%20%28cropped%29.jpg",
+"start": "2024-06-23",
+"end": ""
+}
+]
+},
+"LUX": {
+"name": "Люксембург",
+"kind": "hog",
+"first": {
+"q": "Q561213",
+"ru": "Ксавье Беттель",
+"en": "Xavier Bettel",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Xavier%20Bettel%202025%20%28cropped%29.jpg",
+"start": "2013-12-04",
+"end": "2023-11-17"
+},
+"succ": [
+{
+"q": "Q592101",
+"ru": "Люк Фриден",
+"en": "Luc Frieden",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Luc%20Frieden%20EP%202025%20%28cropped%29.jpg",
+"start": "2023-11-17",
+"end": ""
+}
+]
+},
+"LTU": {
+"name": "Литва",
+"kind": "hos",
+"first": {
+"q": "Q9268379",
+"ru": "Гитанас Науседа",
+"en": "Gitanas Nausėda",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Gitanas%20Naus%C4%97da%2C%202025.06.26%20%28cropped%29.jpg",
+"start": "2019-07-12",
+"end": ""
+},
+"succ": []
+},
+"LIE": {
+"name": "Лихтенштейн",
+"kind": "hos",
+"first": {
+"q": "Q57454",
+"ru": "Ханс-Адам II",
+"en": "Hans-Adam II, Prince of Liechtenstein",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Hans-Adam%20II%202025%20%28cropped%29.jpg",
+"start": "1989-11-13",
+"end": ""
+},
+"succ": []
+},
+"LBY": {
+"name": "Ливия",
+"kind": "hog",
+"first": {
+"q": "Q105319569",
+"ru": "Абдель Хамид Дбейба",
+"en": "Abd al-Hamid Al-Dabiba",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Visit%20of%20Abdul%20Hamid%20Dbeibah%2C%20Prime%20Minister%20of%20the%20Government%20of%20National%20Unity%20of%20Libya%2C%20to%20the%20European%20Commission%2004%20%28cropped%29.jpg",
+"start": "2021-02-05",
+"end": ""
+},
+"succ": [
+{
+"q": "Q63285566",
+"ru": "Фатхи Башага",
+"en": "Fathi Bashagha",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Fathi%20Bashagha%202021.png",
+"start": "2022-03-03",
+"end": ""
+}
+]
+},
+"LBR": {
+"name": "Либерия",
+"kind": "hos",
+"first": {
+"q": "Q173139",
+"ru": "Джордж Веа",
+"en": "George Weah",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/George%20Weah%20in%202019%20%28cropped%29%20mod-2.jpg",
+"start": "2018-01-01",
+"end": "2024-01-22"
+},
+"succ": [
+{
+"q": "Q2630483",
+"ru": "Джозеф Бокай",
+"en": "Joseph Boakai",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Joseph%20Boakai%20in%20Yokohama%20%28cropped%29.jpg",
+"start": "2024-01-01",
+"end": ""
+}
+]
+},
+"LSO": {
+"name": "Лесото",
+"kind": "hog",
+"first": {
+"q": "Q91621859",
+"ru": "Моэкетси Маджоро",
+"en": "Moeketsi Majoro",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Moeketsi%20Majoro%20%2801910409%29%20%289654273280%29%20%28cropped%29.jpg",
+"start": "2020-05-20",
+"end": "2022-10-28"
+},
+"succ": [
+{
+"q": "Q114588964",
+"ru": "Сэм Матекане",
+"en": "Sam Matekane",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Sam%20Matekane%20candidate%20%28cropped%29.jpg",
+"start": "2022-10-28",
+"end": ""
+}
+]
+},
+"LBN": {
+"name": "Ливан",
+"kind": "hog",
+"first": {
+"q": "Q318493",
+"ru": "Наджиб Микати",
+"en": "Mohamed Agha",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Najib%20Mikati%2C%20Lebanon%20Jan%202024%20%28cropped%29.jpg",
+"start": "2021-09-10",
+"end": "2025-02-08"
+},
+"succ": [
+{
+"q": "Q638463",
+"ru": "Наваф Салам",
+"en": "Nawaf Salam",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Nawaf%20Salam.jpg",
+"start": "2025-02-08",
+"end": ""
+}
+]
+},
+"LVA": {
+"name": "Латвия",
+"kind": "hog",
+"first": {
+"q": "Q3736499",
+"ru": "Кришьянис Кариньш",
+"en": "Krišjānis Kariņš",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Karins%2C%20Krisjanis-9702.jpg",
+"start": "2019-01-23",
+"end": "2023-09-15"
+},
+"succ": [
+{
+"q": "Q61121565",
+"ru": "Эвика Силиня",
+"en": "Evika Siliņa",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Evika%20Sili%C5%86a%20%282024%29%20%28cropped%29.jpg",
+"start": "2023-09-15",
+"end": "2026-05-28"
+},
+{
+"q": "Q115604300",
+"ru": "Андрис Кулбергс",
+"en": "Andris Kulbergs",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Andris%20Kulbergs%202023%20%28cropped%29.jpg",
+"start": "2026-05-28",
+"end": ""
+}
+]
+},
+"LAO": {
+"name": "Лаос",
+"kind": "hos",
+"first": {
+"q": "Q58323",
+"ru": "Тхонглун Сисулит",
+"en": "Thongloun Sisoulith",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Thongloun%20Sisoulith%20in%20Kazan%20-%202024%20%28cropped%202%29.jpg",
+"start": "2021-03-22",
+"end": ""
+},
+"succ": []
+},
+"KGZ": {
+"name": "Киргизия",
+"kind": "hos",
+"first": {
+"q": "Q25597826",
+"ru": "Садыр Жапаров",
+"en": "Sadyr Japarov",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Official%20Photo%20of%20the%20President%20of%20the%20Kyrgyz%20Republic%20H.E.%20Mr.%20Sadyr%20Zhaparov.jpg",
+"start": "2021-01-28",
+"end": ""
+},
+"succ": []
+},
+"KWT": {
+"name": "Кувейт",
+"kind": "hos",
+"first": {
+"q": "Q641805",
+"ru": "Наваф аль-Ахмед аль-Джабер ас-Сабах",
+"en": "Nawaf Al-Ahmad Al-Jaber Al-Sabah",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Nawaf%20Al-Ahmad%20Al-Jaber%20Al-Sabah%20%28cropped%29.jpg",
+"start": "2020-09-29",
+"end": "2023-12-16"
+},
+"succ": [
+{
+"q": "Q12243161",
+"ru": "Мишааль аль-Ахмед аль-Джабер ас-Сабах",
+"en": "Mishal Al-Ahmad Al-Jaber Al-Sabah",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Emir%20of%20Kuwait%20Sheikh%20Mishal%20Al-Ahmad%20Al-Jaber%20Al-Sabah%20in%202024.jpg",
+"start": "2023-12-16",
+"end": ""
+}
+]
+},
+"KOS": {
+"name": "Республика Косово",
+"kind": "hos",
+"first": null,
+"succ": []
+},
+"KIR": {
+"name": "Кирибати",
+"kind": "hos",
+"first": {
+"q": "Q23034482",
+"ru": "Танети Мамау",
+"en": "Taneti Maamau",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Taneti%20Maamau%20Feb%202023.jpg",
+"start": "2016-03-11",
+"end": ""
+},
+"succ": []
+},
+"KEN": {
+"name": "Кения",
+"kind": "hos",
+"first": {
+"q": "Q196070",
+"ru": "Ухуру Кениата",
+"en": "Uhuru Kenyatta",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/PMO%20IMG%205262%20%2840547346173%29%20%28cropped%29.jpg",
+"start": "2013-04-09",
+"end": "2022-09-13"
+},
+"succ": [
+{
+"q": "Q195725",
+"ru": "Уильям Руто",
+"en": "William Ruto",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/William%20Ruto%202023%20%28cropped%29.jpg",
+"start": "2022-09-13",
+"end": ""
+}
+]
+},
+"JOR": {
+"name": "Иордания",
+"kind": "hos",
+"first": {
+"q": "Q57464",
+"ru": "Абдалла II",
+"en": "Abdullah II of Jordan",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Abdullah%20II%20portrait%20at%2010%20Downing%20Street%20February%202026%20%28cropped%29.jpg",
+"start": "1999-02-07",
+"end": ""
+},
+"succ": []
+},
+"JPN": {
+"name": "Япония",
+"kind": "hog",
+"first": {
+"q": "Q359480",
+"ru": "Фумио Кисида",
+"en": "Fumio Kishida",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Fumio%20Kishida%2020211005%20%28cropped%29.jpg",
+"start": "2021-10-04",
+"end": "2024-10-01"
+},
+"succ": [
+{
+"q": "Q1335527",
+"ru": "Сигэру Исиба",
+"en": "Shigeru Ishiba",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Ishiba%20Shigeru%2020241001%20%28cropped%29.jpg",
+"start": "2024-10-01",
+"end": "2025-10-21"
+},
+{
+"q": "Q1705028",
+"ru": "Санаэ Такаити",
+"en": "Sanae Takaichi",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Official%20portrait%20of%20Sanae%20Takaichi%2C%20Prime%20Minister%20of%20Japan%20%28HD%29.jpg",
+"start": "2025-10-21",
+"end": ""
+}
+]
+},
+"JAM": {
+"name": "Ямайка",
+"kind": "hog",
+"first": {
+"q": "Q505200",
+"ru": "Эндрю Холнесс",
+"en": "Andrew Holness",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Andrew%20Holness%20Press%20%28cropped%29.jpg",
+"start": "2016-03-03",
+"end": ""
+},
+"succ": []
+},
+"ITA": {
+"name": "Италия",
+"kind": "hog",
+"first": {
+"q": "Q294460",
+"ru": "Марио Драги",
+"en": "Mario Draghi",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Mario%20Draghi%202024%20%28cropped%29.jpg",
+"start": "2021-02-13",
+"end": "2022-10-22"
+},
+"succ": [
+{
+"q": "Q451791",
+"ru": "Джорджа Мелони",
+"en": "Giorgia Meloni",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Giorgia%20Meloni%20Official%202024%20%28cropped%29.jpg",
+"start": "2022-10-22",
+"end": ""
+}
+]
+},
+"ISR": {
+"name": "Израиль",
+"kind": "hog",
+"first": {
+"q": "Q39318",
+"ru": "Нафтали Бенет",
+"en": "Naftali Bennett",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Naftali%20Bennett%20official%20portrait.jpg",
+"start": "2021-06-13",
+"end": "2022-07-01"
+},
+"succ": [
+{
+"q": "Q1396120",
+"ru": "Яир Лапид",
+"en": "Yair Lapid",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Yair%20Lapid%20%28D1237-011%29.jpg",
+"start": "2022-07-01",
+"end": "2022-12-29"
+},
+{
+"q": "Q43723",
+"ru": "Биньямин Нетаньяху",
+"en": "Benjamin Netanyahu",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Benjamin%20Netanyahu%2C%20February%202023.jpg",
+"start": "2022-12-29",
+"end": ""
+}
+]
+},
+"PSX": {
+"name": "Палестина",
+"kind": "hos",
+"first": {
+"q": "Q127998",
+"ru": "Махмуд Аббас",
+"en": "Mahmoud Abbas",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Mahmoud%20Abbas%202026-01-22.jpg",
+"start": "2005-01-15",
+"end": ""
+},
+"succ": []
+},
+"IRL": {
+"name": "Ирландия",
+"kind": "hog",
+"first": {
+"q": "Q920403",
+"ru": "Микал Мартин",
+"en": "Micheál Martin",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/2026%20Miche%C3%A1l%20Martin%20-%20%28cropped%29.jpg",
+"start": "2020-06-27",
+"end": ""
+},
+"succ": [
+{
+"q": "Q1728820",
+"ru": "Лео Варадкар",
+"en": "Leo Varadkar",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Leo%20Varadkar%20TD%20%28cropped%29.jpg",
+"start": "2022-12-17",
+"end": "2024-04-09"
+},
+{
+"q": "Q7518922",
+"ru": "Саймон Харрис",
+"en": "Simon Harris",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Simon%20Harris%20at%20the%20Special%20European%20Council%20-%202024%20%28cropped%29.jpg",
+"start": "2024-04-09",
+"end": "2025-01-23"
+}
+]
+},
+"IRQ": {
+"name": "Ирак",
+"kind": "hog",
+"first": {
+"q": "Q85317569",
+"ru": "Мустафа аль-Кадими",
+"en": "Mustafa Al-Kadhimi",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Mustafa%20al-Kadhimi%20%28cropped%29.jpg",
+"start": "2020-05-06",
+"end": "2022-10-27"
+},
+"succ": [
+{
+"q": "Q3700793",
+"ru": "Мухаммед Шиа Аль-Судани",
+"en": "Muhammad Shia' al-Sudani",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Mohammed%20Shia%27%20Al%20Sudani%2C%20Prime%20Minister%20of%20Iraq%2C%20at%20the%20Pentagon%2C%20Virginia%20on%2015%20April%202024%20%28cropped%29.jpg",
+"start": "2022-10-14",
+"end": ""
+},
+{
+"q": "Q139573306",
+"ru": "Аз-Зейди, Али",
+"en": "Ali Falih Al-Zaidi",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/President%20Donald%20J.%20Trump%20and%20Iraqi%20Prime%20Minister%20Ali%20al-Zaidi%20%28cropped%29.jpg",
+"start": "2026-04-27",
+"end": ""
+}
+]
+},
+"IRN": {
+"name": "Иран",
+"kind": "hog",
+"first": {
+"q": "Q5947347",
+"ru": "Ибрахим Раиси",
+"en": "Ebrahim Raisi",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/2022%20Ebrahim%20Raisi.jpg",
+"start": "2021-08-03",
+"end": "2024-05-19"
+},
+"succ": [
+{
+"q": "Q5703610",
+"ru": "Мохаммад Мохбер Дизфули",
+"en": "Mohammad Mokhber",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/MMokhber.png",
+"start": "2024-05-19",
+"end": "2024-07-28"
+},
+{
+"q": "Q5933752",
+"ru": "Масуд Пезешкиан",
+"en": "Masoud Pezeshkian",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Masoud%20Pezeshkian%20Moscow%202026.jpg",
+"start": "2024-07-28",
+"end": ""
+}
+]
+},
+"IDN": {
+"name": "Индонезия",
+"kind": "hos",
+"first": {
+"q": "Q3318231",
+"ru": "Джоко Видодо",
+"en": "Joko Widodo",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Joko%20Widodo%202019%20official%20portrait.jpg",
+"start": "2014-10-20",
+"end": "2024-10-20"
+},
+"succ": [
+{
+"q": "Q2107268",
+"ru": "Прабово Субианто",
+"en": "Prabowo Subianto",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Prabowo%20Subianto%202024%20official%20portrait.jpg",
+"start": "2024-10-20",
+"end": ""
+}
+]
+},
+"ISL": {
+"name": "Исландия",
+"kind": "hog",
+"first": {
+"q": "Q467464",
+"ru": "Катрин Якобсдоуттир",
+"en": "Katrín Jakobsdóttir",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Katr%C3%ADn%20Jakobsd%C3%B3ttir%20%2824539871465%29%20%28cropped%29.jpg",
+"start": "2017-11-30",
+"end": "2024-04-09"
+},
+"succ": [
+{
+"q": "Q879376",
+"ru": "Бьярни Бенедиктссон-младший",
+"en": "Bjarni Benediktsson",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Bjarni%20Benediktsson%20-%202023%20%28cropped%29.jpg",
+"start": "2024-04-09",
+"end": "2024-12-21"
+},
+{
+"q": "Q108856371",
+"ru": "Криструн Фростадоуттир",
+"en": "Kristrún Mjöll Frostadóttir",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/NYCW%202026%20-%20Kristr%C3%BAn%20Frostad%C3%B3ttir%2009%20%28cropped%29.jpg",
+"start": "2024-12-21",
+"end": ""
+}
+]
+},
+"HUN": {
+"name": "Венгрия",
+"kind": "hog",
+"first": {
+"q": "Q57641",
+"ru": "Виктор Орбан",
+"en": "Viktor Orbán",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/President%20Donald%20Trump%20hosts%20a%20bilateral%20lunch%20meeting%20with%20Hungarian%20Prime%20Minister%20Viktor%20Orban.2%20%28cropped%29.jpg",
+"start": "2010-05-29",
+"end": "2026-05-09"
+},
+"succ": [
+{
+"q": "Q124488292",
+"ru": "Петер Мадьяр",
+"en": "Péter Magyar",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/P%C3%A9ter%20Magyar%20MEP%20%282024%29.jpg",
+"start": "2026-05-09",
+"end": ""
+}
+]
+},
+"HND": {
+"name": "Гондурас",
+"kind": "hos",
+"first": {
+"q": "Q8044708",
+"ru": "Сиомара Кастро",
+"en": "Xiomara Castro",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Xiomara%20Castro%202024%20%28cropped%29.jpg",
+"start": "2022-01-27",
+"end": "2026-01-27"
+},
+"succ": [
+{
+"q": "Q16146159",
+"ru": "Насри Асфура",
+"en": "Nasry Asfura",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Secretary%20Rubio%20Meets%20with%20Honduran%20President-Elect%20%2855037313932%29%20%28cropped%29.jpg",
+"start": "2026-01-27",
+"end": ""
+}
+]
+},
+"HTI": {
+"name": "Республика Гаити",
+"kind": "hog",
+"first": {
+"q": "Q107451258",
+"ru": "Ариэль Анри",
+"en": "Ariel Henry",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Ariel%20Henry%20CELAC%202023.jpg",
+"start": "2021-07-20",
+"end": "2024-04-25"
+},
+"succ": [
+{
+"q": "Q114735638",
+"ru": "Мишель Патрик Буасвер",
+"en": "Michel Patrick Boisvert",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Michel%20Patrick%20Boisvert%202023%20%28cropped%29.jpg",
+"start": "2024-02-25",
+"end": "2024-04-30"
+},
+{
+"q": "Q260400",
+"ru": "Гарри Кониль",
+"en": "Garry Conille",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Prime%20Minister%20of%20Haiti%20Garry%20Conille%20at%20the%20Department%20of%20State%20in%20Washington%2C%20D.C.%20on%20July%202%2C%202024%20%28cropped%29.jpg",
+"start": "2024-06-03",
+"end": "2024-11-11"
+},
+{
+"q": "Q131140314",
+"ru": "Аликс Дидье Фис-Эме",
+"en": "Alix Didier Fils-Aimé",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Alix%20Didier%20Fils-Aim%C3%A9%20-%20Premier%20ministre.jpg",
+"start": "2024-11-11",
+"end": ""
+}
+]
+},
+"GUY": {
+"name": "Гайана",
+"kind": "hos",
+"first": {
+"q": "Q64840184",
+"ru": "Ирфаан Али",
+"en": "Irfaan Ali",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/2025%20Irfaan%20Ali%20%28cropped%29.jpg",
+"start": "2020-08-02",
+"end": ""
+},
+"succ": []
+},
+"GNB": {
+"name": "Гвинея-Бисау",
+"kind": "hos",
+"first": {
+"q": "Q16855164",
+"ru": "Умару Сисоку Эмбало",
+"en": "Umaro Sissoco Embaló",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Umaro%20Sissoco%20Embal%C3%B3%20on%20February%2011%2C%202025.jpg",
+"start": "2020-01-03",
+"end": "2025-11-26"
+},
+"succ": [
+{
+"q": "Q137049690",
+"ru": "Хорта Нта На Ман",
+"en": "Horta Inta-A Na Man",
+"img": null,
+"start": "2025-11-27",
+"end": ""
+}
+]
+},
+"GIN": {
+"name": "Гвинея",
+"kind": "hos",
+"first": {
+"q": "Q108418519",
+"ru": "Мамади Думбуя",
+"en": "Mamadi Doumbouya",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Mamadi%20Doumbouya%202022.jpg",
+"start": "2021-10-01",
+"end": ""
+},
+"succ": []
+},
+"GTM": {
+"name": "Гватемала",
+"kind": "hos",
+"first": {
+"q": "Q2134696",
+"ru": "Алехандро Джамматтеи",
+"en": "Alejandro Giammattei",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Alejandro%20Giammattei%202023%20%28cropped%29.jpg",
+"start": "2020-01-14",
+"end": "2024-01-14"
+},
+"succ": [
+{
+"q": "Q107254030",
+"ru": "Бернардо Аревало",
+"en": "Bernardo Arévalo de León",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Retrato%20oficial%20de%20Presidente%20Bernardo%20Ar%C3%A9valo%20%28cropped%29.jpg",
+"start": "2024-01-15",
+"end": ""
+}
+]
+},
+"GRD": {
+"name": "Гренада",
+"kind": "hog",
+"first": {
+"q": "Q112679881",
+"ru": "Дикон Митчелл",
+"en": "Dickon Mitchell",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Prime%20Minister%20of%20Grenada%20Mr.%20Dickon%20Mitchell.jpg",
+"start": "2022-01-01",
+"end": ""
+},
+"succ": []
+},
+"GRC": {
+"name": "Греция",
+"kind": "hog",
+"first": {
+"q": "Q552751",
+"ru": "Кириакос Мицотакис",
+"en": "Kyriakos Mitsotakis",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Kyriakos%20Mitsotakis%202026.jpg",
+"start": "2019-06-08",
+"end": ""
+},
+"succ": [
+{
+"q": "Q118402778",
+"ru": "Иоаннис Сармас",
+"en": "Ioannis Sarmas",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Ioannis%20Sarmas%20-%2002%20%2812-06-2023%29%20%28cropped%29.png",
+"start": "2023-05-25",
+"end": "2023-06-26"
+}
+]
+},
+"GHA": {
+"name": "Гана",
+"kind": "hos",
+"first": {
+"q": "Q718601",
+"ru": "Нана Акуфо-Аддо",
+"en": "Nana Akufo-Addo",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Nana%20Akufo%20Addo%2C%20Jan.%202020.jpg",
+"start": "2017-01-01",
+"end": "2025-01-07"
+},
+"succ": [
+{
+"q": "Q50678",
+"ru": "Джон Драмани Махама",
+"en": "John Mahama",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/John%20Mahama%20in%20Yokohama%20%28cropped%29.jpg",
+"start": "2025-01-07",
+"end": ""
+}
+]
+},
+"DEU": {
+"name": "Германия",
+"kind": "hog",
+"first": {
+"q": "Q61053",
+"ru": "Олаф Шольц",
+"en": "Olaf Scholz",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Olaf%20Scholz%202025.jpg",
+"start": "2021-12-08",
+"end": "2025-05-06"
+},
+"succ": [
+{
+"q": "Q566257",
+"ru": "Фридрих Мерц",
+"en": "Friedrich Merz",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/2025-02-23%20Bundestagswahl%20%E2%80%93%20Wahlabend%20CDU%20by%20Sandro%20Halank%E2%80%93070.jpg",
+"start": "2025-05-06",
+"end": ""
+}
+]
+},
+"GEO": {
+"name": "Грузия",
+"kind": "hog",
+"first": {
+"q": "Q6066533",
+"ru": "Ираклий Гарибашвили",
+"en": "Irakli Garibashvili",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Irakli%20Garibashvili%20Government%20Meeting%20%28cropped%29.jpg",
+"start": "2021-02-22",
+"end": "2024-01-29"
+},
+"succ": [
+{
+"q": "Q27885302",
+"ru": "Ираклий Кобахидзе",
+"en": "Irakli Kobakhidze",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Irakli%20Kobakhidze%2C%20Georgian%20Prime%20Minister%2C%20at%20the%20European%20Commission.jpg",
+"start": "2024-02-08",
+"end": ""
+}
+]
+},
+"GMB": {
+"name": "Гамбия",
+"kind": "hos",
+"first": {
+"q": "Q27917049",
+"ru": "Адама Бэрроу",
+"en": "Adama Barrow",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Adama%20Barrow%20at%20the%2015th%20OIC%20Summit.jpg",
+"start": "2017-01-19",
+"end": ""
+},
+"succ": []
+},
+"GAB": {
+"name": "Габон",
+"kind": "hos",
+"first": {
+"q": "Q57521",
+"ru": "Али бен Бонго Ондимба",
+"en": "Ali Bongo Ondimba",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Ali%20Bongo%20on%20December%2014%2C%202022%20%28cropped%29.jpg",
+"start": "2009-10-16",
+"end": "2023-08-30"
+},
+"succ": [
+{
+"q": "Q122067521",
+"ru": "Брис Олиги Нгема",
+"en": "Brice Clotaire Oligui Nguema",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Brice%20Oligui%20Nguema%20on%20November%2026%2C%202024%20%28cropped%29.jpg",
+"start": "2023-08-30",
+"end": ""
+}
+]
+},
+"FRA": {
+"name": "Франция",
+"kind": "hos",
+"first": {
+"q": "Q3052772",
+"ru": "Эмманюэль Макрон",
+"en": "Emmanuel Macron",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Emmanuel%20Macron%202025%20%28cropped%29.jpg",
+"start": "2017-05-14",
+"end": ""
+},
+"succ": []
+},
+"SPM": {
+"name": "Сен-Пьер и Микелон",
+"kind": "hos",
+"first": null,
+"succ": []
+},
+"WLF": {
+"name": "Уоллис и Футуна",
+"kind": "hos",
+"first": {
+"q": "Q3052772",
+"ru": "Эмманюэль Макрон",
+"en": "Emmanuel Macron",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Emmanuel%20Macron%202025%20%28cropped%29.jpg",
+"start": "2017-05-14",
+"end": ""
+},
+"succ": []
+},
+"MAF": {
+"name": "Сен-Мартен",
+"kind": "hos",
+"first": null,
+"succ": []
+},
+"BLM": {
+"name": "Сен-Бартелеми",
+"kind": "hos",
+"first": null,
+"succ": []
+},
+"PYF": {
+"name": "Французская Полинезия",
+"kind": "hos",
+"first": null,
+"succ": []
+},
+"NCL": {
+"name": "Новая Каледония",
+"kind": "hos",
+"first": null,
+"succ": []
+},
+"ATF": {
+"name": "Французские Южные и Антарктические территории",
+"kind": "hos",
+"first": null,
+"succ": []
+},
+"ALD": {
+"name": "Аландские острова",
+"kind": "hog",
+"first": {
+"q": "Q4982779",
+"ru": "Вероника Тёрнрос",
+"en": "Veronica Thörnroos",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Veronica%20Th%C3%B6rnroos%20in%202022%20%28cropped%29.jpg",
+"start": "2019-11-25",
+"end": "2023-12-11"
+},
+"succ": [
+{
+"q": "Q2269243",
+"ru": "Катрин Шёгрен",
+"en": "Katrin Sjögren",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Katrin%20Sj%C3%B6gren%20regering%202023%20%28cropped%29.jpg",
+"start": "2023-12-11",
+"end": ""
+}
+]
+},
+"FIN": {
+"name": "Финляндия",
+"kind": "hos",
+"first": {
+"q": "Q29207",
+"ru": "Саули Ниинистё",
+"en": "Sauli Niinistö",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Sauli%20Niinist%C3%B6%20in%20the%20White%20House%20Oval%20Office%20on%20March%209%2C%202023%20-%20P20230309CS-0276%20%28cropped%29.jpg",
+"start": "2012-03-01",
+"end": "2024-03-01"
+},
+"succ": [
+{
+"q": "Q503143",
+"ru": "Александр Стубб",
+"en": "Alexander Stubb",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Alexander%20Stubb%20in%202024%20%28cropped%29.jpg",
+"start": "2024-03-01",
+"end": ""
+}
+]
+},
+"FJI": {
+"name": "Фиджи",
+"kind": "hog",
+"first": {
+"q": "Q57830",
+"ru": "Фрэнк Мбаинимарама",
+"en": "Frank Bainimarama",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Frank%20Bainimarama%20September%202014.jpg",
+"start": "2007-01-05",
+"end": "2022-12-24"
+},
+"succ": [
+{
+"q": "Q981549",
+"ru": "Ситивени Рабука",
+"en": "Sitiveni Rabuka",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/2025%20Sitiveni%20Rabuka%20%28cropped%29.jpg",
+"start": "2022-12-24",
+"end": ""
+}
+]
+},
+"ETH": {
+"name": "Эфиопия",
+"kind": "hog",
+"first": {
+"q": "Q50365049",
+"ru": "Абий Ахмед Али",
+"en": "Abiy Ahmed",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Prime%20Minister%20of%20Ethiopia%20Abiy%20Ahmed%20Ali%20%28cropped%29.jpg",
+"start": "2018-04-01",
+"end": ""
+},
+"succ": []
+},
+"EST": {
+"name": "Эстония",
+"kind": "hog",
+"first": {
+"q": "Q11869065",
+"ru": "Кая Каллас",
+"en": "Kaja Kallas",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Kaja%20Kallas%2C%20High%20Representative%20of%20the%20Union%2C%20and%20Vice-President%20of%20the%20European%20Commission%20-%20P064583-775481%20%28cropped%29.jpg",
+"start": "2021-01-26",
+"end": ""
+},
+"succ": [
+{
+"q": "Q1789192",
+"ru": "Кристен Михал",
+"en": "Kristen Michal",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Kristen%20Michal%20in%202024%20%28cropped%29.jpg",
+"start": "2024-07-22",
+"end": ""
+}
+]
+},
+"ERI": {
+"name": "Эритрея",
+"kind": "hos",
+"first": {
+"q": "Q57348",
+"ru": "Исайяс Афеворки",
+"en": "Isaias Afwerki",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Isaias%20Afewerki%20%282026-10-30%29.jpg",
+"start": "1993-01-01",
+"end": ""
+},
+"succ": []
+},
+"GNQ": {
+"name": "Экваториальная Гвинея",
+"kind": "hos",
+"first": {
+"q": "Q57385",
+"ru": "Теодоро Обианг Нгема Мбасого",
+"en": "Teodoro Obiang",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/2026%20Teodoro%20Obiang%20%28cropped%29.jpg",
+"start": "1979-08-03",
+"end": ""
+},
+"succ": []
+},
+"SLV": {
+"name": "Сальвадор",
+"kind": "hos",
+"first": {
+"q": "Q17712353",
+"ru": "Найиб Букеле",
+"en": "Nayib Bukele",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Nayib%20Bukele%20in%20the%20White%20House%2C%202025%20%28cropped%29.jpg",
+"start": "2019-06-01",
+"end": ""
+},
+"succ": []
+},
+"EGY": {
+"name": "Египет",
+"kind": "hos",
+"first": {
+"q": "Q307871",
+"ru": "Абдель Фаттах Халиль ас-Сиси",
+"en": "Abdel Fattah el-Sisi",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/AbdelFattah%20Elsisi%20%28cropped%29.jpg",
+"start": "2014-06-08",
+"end": ""
+},
+"succ": []
+},
+"ECU": {
+"name": "Эквадор",
+"kind": "hos",
+"first": {
+"q": "Q4414537",
+"ru": "Гильермо Лассо",
+"en": "Guillermo Lasso",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/President%20Guillermo%20Lasso%202022.jpg",
+"start": "2021-05-24",
+"end": "2023-11-23"
+},
+"succ": [
+{
+"q": "Q112075625",
+"ru": "Даниэль Нобоа",
+"en": "Daniel Noboa",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Daniel%20Noboa%20en%20marzo%20de%202025.jpg",
+"start": "2023-11-23",
+"end": ""
+}
+]
+},
+"DOM": {
+"name": "Доминиканская Республика",
+"kind": "hos",
+"first": {
+"q": "Q16594097",
+"ru": "Луис Абинадер",
+"en": "Luis Abinader",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/President%20Luis%20Abinader%20at%20the%20National%20Palace%20of%20the%20Dominican%20Republic%20in%20Santo%20Domingo%20on%20April%2025%2C%202024%20%28cropped%29.jpg",
+"start": "2020-08-16",
+"end": ""
+},
+"succ": []
+},
+"DMA": {
+"name": "Доминика",
+"kind": "hog",
+"first": {
+"q": "Q57823",
+"ru": "Рузвельт Скеррит",
+"en": "Roosevelt Skerrit",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/RooseveltSkerrit.jpg",
+"start": "2004-01-08",
+"end": ""
+},
+"succ": []
+},
+"DJI": {
+"name": "Джибути",
+"kind": "hos",
+"first": {
+"q": "Q57390",
+"ru": "Исмаил Омар Гелле",
+"en": "Ismail Omar Guelleh",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Djiboutian%20President%20Ismail%20Omar%20Guelleh%20at%20the%20presidential%20palace%20in%20Djibouti%2C%20Republic%20of%20Djibouti%2C%20September%2024%2C%202023%20-%20%28cropped%29.jpg",
+"start": "1999-05-08",
+"end": ""
+},
+"succ": []
+},
+"GRL": {
+"name": "Гренландия",
+"kind": "hog",
+"first": {
+"q": "Q51846080",
+"ru": "Муте Боуруп Эгеде",
+"en": "Múte Bourup Egede",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/M%C3%BAte%20Bourup%20Egede%20-%202024%20%28P064386-932290%29%20%28cropped%29.jpg",
+"start": "2021-04-23",
+"end": "2025-04-07"
+},
+"succ": [
+{
+"q": "Q16262782",
+"ru": "Йенс-Фредерик Нильсен",
+"en": "Jens-Frederik Nielsen",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Jens-Frederik%20Nielsen.jpg",
+"start": "2025-03-28",
+"end": ""
+}
+]
+},
+"FRO": {
+"name": "Фарерские острова",
+"kind": "hog",
+"first": {
+"q": "Q853551",
+"ru": "Боардур оа Стайг Нильсен",
+"en": "Bárður á Steig Nielsen",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/20211103%20B%C3%A1r%C3%B0ur%20Nielsen.jpg",
+"start": "2019-09-16",
+"end": "2022-12-22"
+},
+"succ": [
+{
+"q": "Q69304565",
+"ru": null,
+"en": "Beinir Johannesen",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Beinir%20Johannesen%20%28P-070390-00-63%29%20%28cropped%29.jpg",
+"start": "2026-04-13",
+"end": ""
+}
+]
+},
+"DNK": {
+"name": "Дания",
+"kind": "hog",
+"first": {
+"q": "Q5015",
+"ru": "Метте Фредериксен",
+"en": "Mette Frederiksen",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Mette%20Frederiksen%20by%20Christian%20Ursilva%20%282026%29.jpg",
+"start": "2019-06-27",
+"end": ""
+},
+"succ": []
+},
+"CZE": {
+"name": "Чехия",
+"kind": "hog",
+"first": {
+"q": "Q3377548",
+"ru": "Петр Фиала",
+"en": "Petr Fiala",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Czechia%20PM%20Petr%20Fiala%202025%20portrait.jpg",
+"start": "2021-11-28",
+"end": "2025-12-09"
+},
+"succ": [
+{
+"q": "Q10819807",
+"ru": "Андрей Бабиш",
+"en": "Andrej Babiš",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Andrej%20Babi%C5%A1%202025%20%28cropped%29.jpg",
+"start": "2025-12-09",
+"end": ""
+}
+]
+},
+"CYN": {
+"name": "Турецкая Республика Северного Кипра",
+"kind": "hos",
+"first": null,
+"succ": []
+},
+"CYP": {
+"name": "Кипр",
+"kind": "hos",
+"first": {
+"q": "Q2112764",
+"ru": "Никос Анастасиадис",
+"en": "Nikos Anastasiades",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Nicos%20Anastasiades%2C%20November%202022%20%28ABG%20GPO1%29.jpeg",
+"start": "2013-02-28",
+"end": "2023-02-28"
+},
+"succ": [
+{
+"q": "Q48905549",
+"ru": "Никос Христодулидес",
+"en": "Nicos Christodoulides",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Nikos%20CHRISTODOULIDES%20%28cropped%29.jpg",
+"start": "2023-02-12",
+"end": ""
+}
+]
+},
+"CUB": {
+"name": "Куба",
+"kind": "hos",
+"first": {
+"q": "Q1932603",
+"ru": "Мигель Диас-Канель",
+"en": "Miguel Díaz-Canel",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Miguel%20D%C3%ADaz-Canel%202025.jpg",
+"start": "2018-04-19",
+"end": ""
+},
+"succ": []
+},
+"HRV": {
+"name": "Хорватия",
+"kind": "hog",
+"first": {
+"q": "Q11685764",
+"ru": "Андрей Пленкович",
+"en": "Andrej Plenković",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Andrej%20Plenkovi%C4%87.jpg",
+"start": "2016-10-19",
+"end": ""
+},
+"succ": []
+},
+"CIV": {
+"name": "Кот-д’Ивуар",
+"kind": "hos",
+"first": {
+"q": "Q57413",
+"ru": "Алассан Уаттара",
+"en": "Alassane Ouattara",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Alassane%20Ouattara%20-%202024%20%28cropped%29.jpg",
+"start": "2010-12-04",
+"end": ""
+},
+"succ": []
+},
+"CRI": {
+"name": "Коста-Рика",
+"kind": "hos",
+"first": {
+"q": "Q26996246",
+"ru": "Карлос Альварадо Кесада",
+"en": "Carlos Alvarado Quesada",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Carlos%20Alvarado%20Quesada%20Presidente%20de%20Costa%20Rica.jpg",
+"start": "2018-05-08",
+"end": "2022-05-08"
+},
+"succ": [
+{
+"q": "Q98017689",
+"ru": "Родриго Чавес Роблес",
+"en": "Rodrigo Chaves",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Rodrigo%20Chaves%202022-5-16%20Foto%20by%20Julieth%20Mendez%20%28cropped%29.jpg",
+"start": "2022-05-08",
+"end": "2026-05-08"
+},
+{
+"q": "Q114705150",
+"ru": "Лаура Фернандес Дельгадо",
+"en": "Laura Fernández Delgado",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Laura%20Fern%C3%A1ndez%20March%202026.jpg",
+"start": "2026-05-08",
+"end": ""
+}
+]
+},
+"COD": {
+"name": "Демократическая Республика Конго",
+"kind": "hos",
+"first": {
+"q": "Q29032770",
+"ru": "Феликс Чисекеди",
+"en": "Félix Tshisekedi",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Felix%20Tshisekedi%2C%20President%20of%20the%20Democratic%20Republic%20of%20the%20Congo%20%2855078564106%29%20%28cropped%29.jpg",
+"start": "2019-01-24",
+"end": ""
+},
+"succ": []
+},
+"COG": {
+"name": "Республика Конго",
+"kind": "hos",
+"first": {
+"q": "Q57418",
+"ru": "Дени Сассу-Нгессо",
+"en": "Denis Sassou-Nguesso",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Denis%20Sassou%20Nguesso%20on%20April%2029%2C%202026%20%28cropped%29.jpg",
+"start": "1997-10-25",
+"end": ""
+},
+"succ": []
+},
+"COM": {
+"name": "Коморы",
+"kind": "hos",
+"first": {
+"q": "Q515602",
+"ru": "Азали Ассумани",
+"en": "Azali Assoumani",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Azali%20Assoumani%20in%20New%20York%20City%20on%20September%2019%2C%202023%20-%2053199606411%20%28cropped%29.jpg",
+"start": "2016-01-01",
+"end": ""
+},
+"succ": []
+},
+"COL": {
+"name": "Колумбия",
+"kind": "hos",
+"first": {
+"q": "Q17478000",
+"ru": "Иван Дуке",
+"en": "Iván Duque",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Iv%C3%A1n%20Duque%20M%C3%A1rquez%20%2849610487797%29%20%28cropped%29.jpg",
+"start": "2018-08-07",
+"end": "2022-08-07"
+},
+"succ": [
+{
+"q": "Q704022",
+"ru": "Густаво Петро",
+"en": "Gustavo Petro",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/20260622Panam%C3%A1-%20Reuni%C3%B3n%20con%20el%20presidente%20de%20Panam%C3%A1%2C%20Jos%C3%A9%20Ra%C3%BAl%20Mulino%20-%20Juan%20Cano04%20%28cropped%29.jpg",
+"start": "2022-08-07",
+"end": "2026-08-07"
+},
+{
+"q": "Q137204778",
+"ru": "Абелардо де ла Эсприэлья",
+"en": "Abelardo de la Espriella",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Colombian%20Presidential%20Candidate%20Abelardo%20de%20la%20Espriella%20%28cropped%29.jpg",
+"start": "2026-08-07",
+"end": ""
+}
+]
+},
+"MAC": {
+"name": "Макао",
+"kind": "hog",
+"first": {
+"q": "Q9346254",
+"ru": "Хэ Ичэн",
+"en": "Ho Iat Seng",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Ho%20Iat%20Seng.jpg",
+"start": "2019-12-20",
+"end": "2024-12-19"
+},
+"succ": [
+{
+"q": "Q7407632",
+"ru": "Сам Хоуфай",
+"en": "Sam Hou Fai",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Sam%20Hou%20Fai.jpg",
+"start": "2024-12-20",
+"end": ""
+}
+]
+},
+"HKG": {
+"name": "Гонконг",
+"kind": "hog",
+"first": {
+"q": "Q19217",
+"ru": "Кэрри Лам",
+"en": "Carrie Lam",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Carrie%20Lam%202019-04-09%20%281%29.jpg",
+"start": "2017-07-01",
+"end": "2022-06-30"
+},
+"succ": [
+{
+"q": "Q9051824",
+"ru": "Джон Ли",
+"en": "John Lee",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/John%20Lee%20Ka-chiu%202023.jpg",
+"start": "2022-07-01",
+"end": ""
+}
+]
+},
+"CHL": {
+"name": "Чили",
+"kind": "hos",
+"first": {
+"q": "Q306",
+"ru": "Себастьян Пиньера",
+"en": "Sebastián Piñera",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Retrato%20Oficial%20Presidente%20Pi%C3%B1era%202018.jpg",
+"start": "2018-03-11",
+"end": "2022-03-11"
+},
+"succ": [
+{
+"q": "Q16297876",
+"ru": "Габриэль Борич",
+"en": "Gabriel Boric",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Retrato%20Oficial%20Presidente%20Boric%20Font.jpg",
+"start": "2022-03-11",
+"end": "2026-03-11"
+},
+{
+"q": "Q5937916",
+"ru": "Хосе Антонио Каст",
+"en": "José Antonio Kast",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Retrato%20Presidente%20Jos%C3%A9%20Antonio%20Kast.png",
+"start": "2026-03-11",
+"end": ""
+}
+]
+},
+"TCD": {
+"name": "Чад",
+"kind": "hos",
+"first": {
+"q": "Q16206405",
+"ru": "Махамат Деби",
+"en": "Mahamat Déby",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Mahamat%20D%C3%A9by.jpg",
+"start": "2021-04-20",
+"end": ""
+},
+"succ": []
+},
+"CAF": {
+"name": "Центральноафриканская Республика",
+"kind": "hos",
+"first": {
+"q": "Q57758",
+"ru": "Фостен-Аршанж Туадера",
+"en": "Faustin-Archange Touadéra",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Visit%20of%20Faustin-Archange%20Touad%C3%A9ra%2C%20President%20of%20the%20Central%20African%20Republic%2C%20to%20the%20European%20Commission%20%28P067074-430913%2C%20cropped%29.jpg",
+"start": "2016-03-30",
+"end": ""
+},
+"succ": []
+},
+"CPV": {
+"name": "Кабо-Верде",
+"kind": "hog",
+"first": {
+"q": "Q23899522",
+"ru": "Улиссеш Корреиа и Силва",
+"en": "Ulisses Correia e Silva",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Jos%C3%A9%20Ulisses%20Correia%20e%20Silva%202024.jpg",
+"start": "2016-04-22",
+"end": "2026-06-19"
+},
+"succ": [
+{
+"q": "Q139594211",
+"ru": "Франсишку Авелину Виейра де Карвалью",
+"en": "Francisco Carvalho",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Francisco%20Carvalho%2006072026.jpg",
+"start": "2026-06-19",
+"end": ""
+}
+]
+},
+"CMR": {
+"name": "Камерун",
+"kind": "hos",
+"first": {
+"q": "Q57272",
+"ru": "Поль Бийя",
+"en": "Paul Biya",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Paul%20Biya%20in%20December%2014th%2C%202022.jpg",
+"start": "1982-11-06",
+"end": ""
+},
+"succ": []
+},
+"KHM": {
+"name": "Камбоджа",
+"kind": "hog",
+"first": {
+"q": "Q57788",
+"ru": "Хун Сен",
+"en": "Hun Sen",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Cambodian%20President%20of%20the%20Senate%20Hun%20Sen%20met%20United%20States%20Secretary%20of%20Defense%20Lloyd%20Austin%20during%20his%20visit%20to%20senior%20Cambodian%20government%20officials%20in%20Phnom%20Penh%20on%20June%204%2C%202024%20%28cropped%29.jpg",
+"start": "1998-11-30",
+"end": "2023-08-07"
+},
+"succ": [
+{
+"q": "Q13024351",
+"ru": "Хун Манет",
+"en": "Hun Manet",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Hun%20Manet%20in%20Australia%20on%20March%205%2C%202024.jpg",
+"start": "2023-08-22",
+"end": ""
+}
+]
+},
+"MMR": {
+"name": "Мьянма",
+"kind": "hog",
+"first": {
+"q": "Q105444004",
+"ru": null,
+"en": "Aung Lin Dwe",
+"img": null,
+"start": "2021-02-02",
+"end": "2025-07-31"
+},
+"succ": [
+{
+"q": "Q131385525",
+"ru": null,
+"en": "Maung Maung Aye",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/General%20Maung%20Maung%20Aye.jpg",
+"start": "2023-09-25",
+"end": ""
+},
+{
+"q": "Q116822184",
+"ru": null,
+"en": "Moe Aung",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Admiral%20Moe%20Aung%20during%20a%20visit%20to%20INS%20Satpura%20%28cropped%29.jpg",
+"start": "2024-01-07",
+"end": ""
+}
+]
+},
+"BDI": {
+"name": "Бурунди",
+"kind": "hos",
+"first": {
+"q": "Q27329764",
+"ru": "Эварист Ндайишимийе",
+"en": "Évariste Ndayishimiye",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/%D0%AD%D0%B2%D0%B0%D1%80%D0%B8%D1%81%D1%82%20%D0%9D%D0%B4%D0%B0%D0%B9%D0%B8%D1%88%D0%B8%D0%BC%D0%B8%D0%B5%20%2818-02-2022%29.jpg",
+"start": "2020-06-18",
+"end": ""
+},
+"succ": []
+},
+"BFA": {
+"name": "Буркина-Фасо",
+"kind": "hos",
+"first": {
+"q": "Q110666454",
+"ru": "Поль Анри Сандаонго Дамиба",
+"en": "Paul-Henri Sandaogo Damiba",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Le%20lieutenant-colonel%20Paul%20Henri%20Sandaogo%20Damiba%2C%20Ouagadougou%20le%2027%20janvier%202022%20%28cropped%29.jpg",
+"start": "2022-01-23",
+"end": "2022-09-30"
+},
+"succ": [
+{
+"q": "Q114341246",
+"ru": "Ибраим Траоре",
+"en": "Ibrahim Traoré",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Capitaine%20Ibrahim%20Traor%C3%A9.jpg",
+"start": "2022-09-30",
+"end": ""
+}
+]
+},
+"BGR": {
+"name": "Болгария",
+"kind": "hog",
+"first": {
+"q": "Q106928258",
+"ru": "Кирил Петков",
+"en": "Kiril Petkov",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Kiril%20Petkov%20%2848NS%29.png",
+"start": "2021-12-13",
+"end": ""
+},
+"succ": [
+{
+"q": "Q31192182",
+"ru": "Гылыб Донев",
+"en": "Galab Donev",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Galab%20Donev%20%2852NS%29.png",
+"start": "2022-08-02",
+"end": "2023-06-06"
+},
+{
+"q": "Q28536878",
+"ru": "Николай Денков",
+"en": "Nikolai Denkov",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Nikolai%20Denkov%20official%20portrait.jpg",
+"start": "2023-06-06",
+"end": "2024-04-09"
+},
+{
+"q": "Q12278288",
+"ru": "Димитар Главчев",
+"en": "Dimitar Glavchev",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Dimitar%20Glavchev%202024.jpg",
+"start": "2024-04-09",
+"end": "2025-01-16"
+},
+{
+"q": "Q59978016",
+"ru": "Росен Желязков",
+"en": "Rosen Zhelyazkov",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Rosen%20Zhelyazkov%202025%20%28cropped%29.jpg",
+"start": "2025-01-16",
+"end": "2026-05-08"
+},
+{
+"q": "Q110313525",
+"ru": "Андрей Гюров",
+"en": "Andrey Gyurov",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Andrey-Gyurov-PM.jpg",
+"start": "2026-02-19",
+"end": "2026-05-08"
+},
+{
+"q": "Q26257557",
+"ru": null,
+"en": "Rumen Radev",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Official%20Portrait%20of%20Rumen%20Radev%20v2%20%282026%29.jpg",
+"start": "2026-05-08",
+"end": ""
+}
+]
+},
+"BRN": {
+"name": "Бруней",
+"kind": "hos",
+"first": null,
+"succ": []
+},
+"BWA": {
+"name": "Ботсвана",
+"kind": "hos",
+"first": {
+"q": "Q18618891",
+"ru": "Мокветси Масиси",
+"en": "Mokgweetsi Masisi",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Mokgweetsi%20Masisi%20May%202023.jpg",
+"start": "2018-04-01",
+"end": ""
+},
+"succ": [
+{
+"q": "Q18618881",
+"ru": "Дума Боко",
+"en": "Duma Boko",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Duma%20Boko%202025%20%28cropped%29.jpg",
+"start": "2024-11-01",
+"end": ""
+}
+]
+},
+"BIH": {
+"name": "Босния и Герцеговина",
+"kind": "hog",
+"first": {
+"q": "Q12752078",
+"ru": "Зоран Тегелтия",
+"en": "Zoran Tegeltija",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Zoran%20Tegeltija%20-%20May%202021%20%28cropped%29.jpg",
+"start": "2019-12-05",
+"end": "2023-01-25"
+},
+"succ": [
+{
+"q": "Q387491",
+"ru": "Боряна Кришто",
+"en": "Borjana Krišto",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Borjana%20Kri%C5%A1to%20%282025-06-11%29.jpg",
+"start": "2022-12-28",
+"end": ""
+}
+]
+},
+"BOL": {
+"name": "Боливия",
+"kind": "hos",
+"first": {
+"q": "Q16149892",
+"ru": "Луис Арсе Катакора",
+"en": "Luis Arce",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Luis%20Alberto%20Arce%20Catacora%20%28Official%20Portrait%2C%202020%29%20Cropped%20II.png",
+"start": "2020-11-08",
+"end": "2025-11-08"
+},
+"succ": [
+{
+"q": "Q110520817",
+"ru": "Родриго Пас Перейра",
+"en": "Rodrigo Paz",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Rodrigo%20Paz%20enero%202026.jpg",
+"start": "2025-11-08",
+"end": ""
+}
+]
+},
+"BTN": {
+"name": "Бутан",
+"kind": "hog",
+"first": {
+"q": "Q57313851",
+"ru": "Лотай Церинг",
+"en": "Lotay Tshering",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Lotay%20Tshering%20-%202023%20%28cropped%29.jpg",
+"start": "2018-11-07",
+"end": "2023-11-01"
+},
+"succ": [
+{
+"q": "Q7849613",
+"ru": "Церинг Тобгай",
+"en": "Tshering Tobgay",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Tshering%20Tobgay.jpg",
+"start": "2024-01-28",
+"end": ""
+}
+]
+},
+"BEN": {
+"name": "Бенин",
+"kind": "hos",
+"first": {
+"q": "Q16669148",
+"ru": "Патрис Талон",
+"en": "Patrice Talon",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Patrice%20Talon%20at%20USAID%20HQ%20%284%29%20%28cropped%29.jpg",
+"start": "2016-04-06",
+"end": "2026-05-24"
+},
+"succ": [
+{
+"q": "Q24951128",
+"ru": "Ромуальд Ваданьи",
+"en": "Romuald Wadagni",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Romuald%20Wadagni%20March%202026.jpg",
+"start": "2026-05-24",
+"end": ""
+}
+]
+},
+"BLZ": {
+"name": "Белиз",
+"kind": "hog",
+"first": {
+"q": "Q6266369",
+"ru": "Джонни Брисеньо",
+"en": "Johnny Briceño",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Johnny%20Brice%C3%B1o%20%2852135383761%29%20%28cropped%29.jpg",
+"start": "2020-11-12",
+"end": ""
+},
+"succ": []
+},
+"BEL": {
+"name": "Бельгия",
+"kind": "hog",
+"first": {
+"q": "Q476596",
+"ru": "Де Кро, Александр",
+"en": "Alexander De Croo",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Alexander%20De%20Croo%20on%205%20January%202024%20%28cropped%29.jpg",
+"start": "2020-10-01",
+"end": "2025-02-03"
+},
+"succ": [
+{
+"q": "Q336599",
+"ru": "Барт Де Вевер",
+"en": "Bart De Wever",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Belgian%20Prime%20Minister%20Bart%20De%20Wever%20%28head%20%2B%20shoulders%29.jpg",
+"start": "2025-02-03",
+"end": ""
+}
+]
+},
+"BRB": {
+"name": "Барбадос",
+"kind": "hog",
+"first": {
+"q": "Q6827147",
+"ru": "Миа Моттли",
+"en": "Mia Mottley",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/06.11.2025%20%E2%80%93%20Recep%C3%A7%C3%A3o%20Oficial%20dos%20Chefes%20de%20Delega%C3%A7%C3%A3o%20da%20C%C3%BApula%20do%20Clima%20%2854906293485%29%20%28Mia%20Mottley%29.jpg",
+"start": "2018-05-25",
+"end": ""
+},
+"succ": []
+},
+"BGD": {
+"name": "Бангладеш",
+"kind": "hog",
+"first": {
+"q": "Q52183",
+"ru": "Шейх Хасина",
+"en": "Sheikh Hasina",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Prime%20Minister%20Sheikh%20Hasina%20Attends%20Business%20Advisory%20Committee%20Meeting%202024-05-02%20%28PID-0008829%29%20%28portrait%20cropped%29.jpg",
+"start": "2009-01-06",
+"end": "2024-08-05"
+},
+"succ": [
+{
+"q": "Q43969",
+"ru": "Мухаммад Юнус",
+"en": "Muhammad Yunus",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Muhammad%20Yunus%20%28cropped%29.jpg",
+"start": "2024-08-08",
+"end": "2026-02-16"
+},
+{
+"q": "Q7686199",
+"ru": "Тарик Рахман",
+"en": "Tarique Rahman",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Tarique%20Rahman%20as%20chief%20guest%20at%20inaugural%20ceremony%20of%20Ekushey%20Book%20Fair%202026%2C%20Bangla%20Academy%2C%20Dhaka%2C%202026-02-26%20%28cropped%29.jpg",
+"start": "2026-02-17",
+"end": ""
+}
+]
+},
+"BHR": {
+"name": "Бахрейн",
+"kind": "hos",
+"first": {
+"q": "Q57352",
+"ru": "Хамад ибн Иса Аль Халифа",
+"en": "Hamad II of Bahrain",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Hamad%20bin%20Isa%20Al%20Khalifa%20May%202025.jpg",
+"start": "1999-03-06",
+"end": ""
+},
+"succ": []
+},
+"BHS": {
+"name": "Багамские Острова",
+"kind": "hog",
+"first": {
+"q": "Q7183082",
+"ru": "Филип Дэвис",
+"en": "Philip \"Brave\" Davis",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Prime%20Minister%20Philip%20Davis%20in%202022.jpg",
+"start": "2021-09-17",
+"end": ""
+},
+"succ": []
+},
+"AZE": {
+"name": "Азербайджан",
+"kind": "hos",
+"first": {
+"q": "Q57371",
+"ru": "Ильхам Гейдарович Алиев",
+"en": "Ilham Aliyev",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Ilham%20Aliyev%2C%20December%202025%20%28cropped%29.jpg",
+"start": "2003-10-31",
+"end": ""
+},
+"succ": []
+},
+"AUT": {
+"name": "Австрия",
+"kind": "hog",
+"first": {
+"q": "Q42860944",
+"ru": "Карл Нехаммер",
+"en": "Karl Nehammer",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Karl%20Nehammer%20-%20Buch%20Wien%202025.JPG",
+"start": "2021-12-06",
+"end": "2025-01-10"
+},
+"succ": [
+{
+"q": "Q64168538",
+"ru": "Александр Шалленберг",
+"en": "Alexander Schallenberg",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Alexander%20Schallenberg%2020230913.jpg",
+"start": "2025-01-10",
+"end": "2025-03-03"
+},
+{
+"q": "Q64576653",
+"ru": "Кристиан Штокер",
+"en": "Christian Stocker",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Christian%20Stocker%20EuCo%202026.jpg",
+"start": "2025-03-03",
+"end": ""
+}
+]
+},
+"IOA": {
+"name": "Австралийские территории в Индийском океане",
+"kind": "hos",
+"first": null,
+"succ": []
+},
+"HMD": {
+"name": "Остров Херд и острова Макдональд",
+"kind": "hos",
+"first": null,
+"succ": []
+},
+"NFK": {
+"name": "Норфолк",
+"kind": "hos",
+"first": null,
+"succ": []
+},
+"ATC": {
+"name": "Острова Ашмор и Картье",
+"kind": "hos",
+"first": null,
+"succ": []
+},
+"ARM": {
+"name": "Армения",
+"kind": "hog",
+"first": {
+"q": "Q7035479",
+"ru": "Никол Пашинян",
+"en": "Nikol Pashinyan",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Nikol%20Pashinyan%202026-04-01.png",
+"start": "2018-05-08",
+"end": ""
+},
+"succ": []
+},
+"ARG": {
+"name": "Аргентина",
+"kind": "hos",
+"first": {
+"q": "Q2642828",
+"ru": "Альберто Фернандес",
+"en": "Alberto Fernández",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Alberto%20Fern%C3%A1ndez%20agosto%202023%20%28cropped1%29.jpg",
+"start": "2019-12-10",
+"end": "2023-12-10"
+},
+"succ": [
+{
+"q": "Q52395487",
+"ru": "Хавьер Милей",
+"en": "Javier Milei",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Mattarella%20Milei%202024%20%28cropped%29.jpg",
+"start": "2023-12-10",
+"end": ""
+}
+]
+},
+"ATG": {
+"name": "Антигуа и Барбуда",
+"kind": "hog",
+"first": {
+"q": "Q17177542",
+"ru": "Гастон Браун",
+"en": "Gaston Browne",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Gaston%20Browne%20Coronation%202023.jpg",
+"start": "2014-06-13",
+"end": ""
+},
+"succ": []
+},
+"AGO": {
+"name": "Ангола",
+"kind": "hos",
+"first": {
+"q": "Q28650390",
+"ru": "Жоау Лоуренсу",
+"en": "João Lourenço",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/President%20of%20Angola%20Jo%C3%A3o%20Louren%C3%A7o%20during%20a%20bilateral%20exchange%20at%20the%20Angola%20presidential%20palace%20in%20Luanda%2C%20Angola%2C%20September%2027%2C%202023%20-%20230927-D-PM193-1914%20%28cropped%29.jpg",
+"start": "2017-08-23",
+"end": ""
+},
+"succ": []
+},
+"AND": {
+"name": "Андорра",
+"kind": "hog",
+"first": {
+"q": "Q21001195",
+"ru": "Шавье Эспот Самора",
+"en": "Xavier Espot Zamora",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Xavier%20Espot%20Zamora%20in%202024%20%28cropped%29.jpg",
+"start": "2019-05-16",
+"end": ""
+},
+"succ": []
+},
+"DZA": {
+"name": "Алжир",
+"kind": "hos",
+"first": {
+"q": "Q2821166",
+"ru": "Абдельмаджид Теббун",
+"en": "Abdelmadjid Tebboune",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Abdelmadjid%20Tebboune%20%282023%29%20%28cropped%29.jpg",
+"start": "2019-12-19",
+"end": ""
+},
+"succ": []
+},
+"ALB": {
+"name": "Албания",
+"kind": "hog",
+"first": {
+"q": "Q316901",
+"ru": "Эди Рама",
+"en": "Edi Rama",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Edi%20Rama%20%282024-02-29%29.jpg",
+"start": "2013-09-15",
+"end": ""
+},
+"succ": []
+},
+"AFG": {
+"name": "Афганистан",
+"kind": "hos",
+"first": {
+"q": "Q24237654",
+"ru": "Хайбатулла Ахундзада",
+"en": "Hibatullah Akhundzada",
+"img": null,
+"start": "2021-08-15",
+"end": ""
+},
+"succ": []
+},
+"KAS": {
+"name": "Сиачен",
+"kind": "hos",
+"first": null,
+"succ": []
+},
+"SXM": {
+"name": "Синт-Мартен",
+"kind": "hog",
+"first": {
+"q": "Q69624560",
+"ru": null,
+"en": "Silveria Jacobs",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Silveria%20Jacobs%2C%20Koninkrijksoverleg%202022.jpg",
+"start": "2019-11-19",
+"end": ""
+},
+"succ": [
+{
+"q": "Q124343904",
+"ru": null,
+"en": "Luc Mercelina",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Luc%20Mercelina%2C%20UNGA%202024%20%28B%29.jpg",
+"start": "2024-05-03",
+"end": ""
+}
+]
+},
+"TUV": {
+"name": "Тувалу",
+"kind": "hog",
+"first": {
+"q": "Q6378927",
+"ru": "Каусеа Натано",
+"en": "Kausea Natano",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Kausea%20Natano%202023.jpg",
+"start": "2019-09-19",
+"end": ""
+},
+"succ": [
+{
+"q": "Q5441662",
+"ru": "Фелети Тео",
+"en": "Ben Do",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Feleti%20Teo%202024.jpg",
+"start": "2024-02-26",
+"end": ""
+}
+]
+},
+"RUS": {
+"name": "Россия",
+"kind": "hos",
+"first": {
+"q": "Q7747",
+"ru": "Владимир Владимирович Путин",
+"en": "Vladimir Putin",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/%D0%92%D0%BB%D0%B0%D0%B4%D0%B8%D0%BC%D0%B8%D1%80%20%D0%9F%D1%83%D1%82%D0%B8%D0%BD%20%2808-03-2024%29%20%28cropped%29%20%28higher%20res%29%202.jpg",
+"start": "2012-05-07",
+"end": ""
+},
+"succ": []
+},
+"UKR": {
+"name": "Украина",
+"kind": "hos",
+"first": {
+"q": "Q3874799",
+"ru": "Владимир Александрович Зеленский",
+"en": "Volodymyr Zelenskyy",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/New%20Year%27s%20Eve%20from%20President%20of%20Ukraine%20Volodymyr%20Zelensky%20%2831-12-2025%29%20%28cropped%29.jpg",
+"start": "2019-05-20",
+"end": ""
+},
+"succ": []
+},
+"BLR": {
+"name": "Белоруссия",
+"kind": "hos",
+"first": {
+"q": "Q2866",
+"ru": "Александр Григорьевич Лукашенко",
+"en": "Alexander Lukashenka",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%20%D0%9B%D1%83%D0%BA%D0%B0%D1%88%D0%B5%D0%BD%D0%BA%D0%BE%20%2813-04-2023%29%20%28cropped%29.jpg",
+"start": "1994-07-20",
+"end": ""
+},
+"succ": []
+},
+"USA": {
+"name": "США",
+"kind": "hos",
+"first": {
+"q": "Q6279",
+"ru": "Джо Байден",
+"en": "Joe Biden",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Joe%20Biden%20presidential%20portrait.jpg",
+"start": "2021-01-20",
+"end": "2025-01-20"
+},
+"succ": [
+{
+"q": "Q22686",
+"ru": "Дональд Трамп",
+"en": "Donald Trump",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Official%20Presidential%20Portrait%20of%20President%20Donald%20J.%20Trump%20%282025%29%20%283x4%29.jpg",
+"start": "2025-01-20",
+"end": ""
+}
+]
+},
+"CAN": {
+"name": "Канада",
+"kind": "hog",
+"first": {
+"q": "Q3099714",
+"ru": "Джастин Трюдо",
+"en": "Justin Trudeau",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Justin%20Trudeau%20at%20the%20European%20Commission%20-%202025.jpg",
+"start": "2015-11-04",
+"end": "2025-03-14"
+},
+"succ": [
+{
+"q": "Q192533",
+"ru": "Марк Карни",
+"en": "Mark Carney",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Mark%20Carney%20Argentina%20v%20Spain%2019%20July%202026-303%20%283x4%20close%20up%20cropped%29.jpg",
+"start": "2025-03-14",
+"end": ""
+}
+]
+},
+"CHN": {
+"name": "Китайская Народная Республика",
+"kind": "hos",
+"first": {
+"q": "Q15031",
+"ru": "Си Цзиньпин",
+"en": "Xi Jinping",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Xi%20Jinping%20on%20August%2018%2C%202026%20%28cropped%29.jpg",
+"start": "2013-03-14",
+"end": ""
+},
+"succ": []
+},
+"IND": {
+"name": "Индия",
+"kind": "hog",
+"first": {
+"q": "Q1058",
+"ru": "Нарендра Моди",
+"en": "Narendra Modi",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Prime%20Minister%20Of%20Bharat%20Shri%20Narendra%20Damodardas%20Modi.jpg",
+"start": "2014-05-26",
+"end": ""
+},
+"succ": []
+},
+"BRA": {
+"name": "Бразилия",
+"kind": "hos",
+"first": {
+"q": "Q10304982",
+"ru": "Жаир Болсонару",
+"en": "Jair Bolsonaro",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/31%2001%202022%20Jair%20Bolsonaro%20%2851853892252%29.jpg",
+"start": "2019-01-01",
+"end": "2023-01-01"
+},
+"succ": [
+{
+"q": "Q37181",
+"ru": "Луис Инасиу Лула да Силва",
+"en": "Luiz Inácio Lula da Silva",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Foto%20oficial%20de%20Luiz%20In%C3%A1cio%20Lula%20da%20Silva%20%28estreita%29.jpg",
+"start": "2023-01-01",
+"end": ""
+}
+]
+},
+"AUS": {
+"name": "Австралия",
+"kind": "hog",
+"first": {
+"q": "Q7436908",
+"ru": "Скотт Моррисон",
+"en": "Scott Morrison",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Scott%20Morrison%20portrait.jpg",
+"start": "2018-08-24",
+"end": "2022-05-23"
+},
+"succ": [
+{
+"q": "Q335697",
+"ru": "Энтони Албаниз",
+"en": "Anthony Albanese",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20Albanese%20portrait%20%28re-crop%29.jpg",
+"start": "2022-05-23",
+"end": ""
+}
+]
+},
+"KAZ": {
+"name": "Казахстан",
+"kind": "hos",
+"first": {
+"q": "Q200881",
+"ru": "Касым-Жомарт Кемелевич Токаев",
+"en": "Kassym-Jomart Tokayev",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/2025%20Tokayev%20Address%20to%20the%20Nation%20%28cropped%29.jpg",
+"start": "2019-03-20",
+"end": ""
+},
+"succ": []
+}
+}

@@ -69,6 +69,7 @@ const Mood = {
   // Engine-driven drift. The model may describe how people feel, but the
   // estimate itself moves from measurable things: war load, losses, prices,
   // blackouts, aid. One turn cannot swing it by more than a few points.
+  owned(tag) { return ['RUS', 'UKR', 'DPR', 'LPR'].includes(tag); },
   update(issue) {
     const from = issue.from, to = issue.to, days = Math.max(1, D.diff(from, to));
     const war = typeof WarEconomy === 'undefined' ? null : WarEconomy.war();
@@ -106,6 +107,17 @@ const Mood = {
       if(typeof WorldSim!=='undefined'){const trust=WorldSim.effects(tag,'trust',from);ap+=trust*.15*days/7;st+=trust*.1*days/7;}
       ap = Math.max(-5, Math.min(3, ap));
       st = Math.max(-4, Math.min(2.5, st));
+      // 2.0: the model may move support and stability within a corridor
+      // around the engine's estimate; beyond it the value is clamped and logged.
+      const widen = Math.sqrt(days / 7);
+      for (const f of ['ap', 'st']) {
+        const pr = (issue.statProposals || []).filter(x => x.tag === tag && x.f === f).at(-1);
+        if (!pr) continue;
+        const engine = f === 'ap' ? ap : st, asked = pr.v - s[f], dev = Math.max(1, Math.abs(engine) * 0.6) * widen;
+        const got = Math.max(engine - dev, Math.min(engine + dev, asked));
+        if (Math.abs(got - asked) > 0.05 && typeof TurnFlow !== 'undefined') TurnFlow.note(issue, {kind: 'stat', what: Game.cn(tag) + ': ' + FIELDS[f][0], asked: +pr.v.toFixed(1), applied: +(s[f] + got).toFixed(1), reason: 'вне коридора расчёта настроений (война, потери, свет и вода)'});
+        if (f === 'ap') ap = got; else st = got;
+      }
       s.ap = Math.max(0, Math.min(100, +(s.ap + ap).toFixed(2)));
       s.st = Math.max(0, Math.min(100, +(s.st + st).toFixed(2)));
       issue.mood = issue.mood || [];

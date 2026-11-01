@@ -46,7 +46,7 @@ await test('Россия под управлением ИИ использует
 });
 await test('Газета не объявляет повторное взятие города по прежнему контролю',()=>{
  load();const issue=run('Game.apply({front:[],headline:"Угледар взят",events:[{title:"Взятие Угледара",text:"Угледар успешно взят",tags:["RUS"]}]},"w",D.add(G.date,7),[])');
- assert(!/Угледар взят/.test(issue.head));assert(issue.events.some(e=>e.text.includes('уже находится под контролем')));assert(!issue.events.some(e=>e.text.includes('Угледар успешно взят')));
+ assert(!/Угледар взят/.test(issue.head));assert(issue.events.some(e=>e.text.includes('уже был под контролем')),JSON.stringify(issue.events));assert(!issue.events.some(e=>e.text.includes('Угледар успешно взят')));
 });
 console.log(passed+' maneuver/campaign tests passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});

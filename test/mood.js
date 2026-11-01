@@ -53,12 +53,15 @@ test('Старый сейв без состояния настроений от�
  assert.doesNotThrow(()=>run('Mood.news(G.date,G.date)'));
 });
 
-test('Модель не может изменить оценку обстановки',()=>{
+test('Модель предлагает оценку, движок держит коридор и пишет поправку',()=>{
  run('Game.newGame("RUS","normal");G.planFirst=false;Front.ensure();Front.terr()');
- const before=run('G.C.RUS.s.ap');
- run('Game.apply({stats:[{tag:"RUS",ap:99,st:99}],front:[],events:[]},"w",D.add(G.date,7),[])');
- assert(run('G.C.RUS.s.ap')<before+1,'предложение модели должно быть отброшено');
- assert(run('G.C.RUS.s.ap')<99);
+ run('Game.apply({front:[],events:[]},"w",D.add(G.date,7),[])');const ref=run('G.C.RUS.s.ap');
+ run('Game.newGame("RUS","normal");G.planFirst=false;Front.ensure();Front.terr()');
+ const iss=run('Game.apply({stats:[{tag:"RUS",ap:99,st:99}],front:[],events:[]},"w",D.add(G.date,7),[])');
+ const ap=run('G.C.RUS.s.ap');
+ assert(ap<=ref+1.01,'предложение модели ограничено коридором: '+ap+' при расчёте '+ref);
+ assert(ap<99);
+ assert(iss.journal.some(j=>j.kind==='stat'),'урезанное предложение записано в журнал');
 });
 
 test('Оценка движется от войны, а не от текста',()=>{

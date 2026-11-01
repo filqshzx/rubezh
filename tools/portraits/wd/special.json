@@ -1,0 +1,152 @@
+[
+{
+"iso": "KOS",
+"kind": "hos",
+"person": "http://www.wikidata.org/entity/Q13047644",
+"ru": "Вьоса Османи",
+"en": "Vjosa Osmani",
+"start": "2021-04-04",
+"end": "2026-04-04",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Vjosa_Osmani1.jpg"
+},
+{
+"iso": "KOS",
+"kind": "hos",
+"person": "http://www.wikidata.org/entity/Q13036897",
+"ru": "Альбулена Хаджиу",
+"en": "Albulena Haxhiu",
+"start": "2026-04-04",
+"end": "",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Albulena_Haxhiu.jpg"
+},
+{
+"iso": "KOS",
+"kind": "hog",
+"person": "http://www.wikidata.org/entity/Q441633",
+"ru": "Альбин Курти",
+"en": "Albin Kurti",
+"start": "2021-03-22",
+"end": "",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Albin_Kurti_2022.jpg"
+},
+{
+"iso": "CYN",
+"kind": "hos",
+"person": "http://www.wikidata.org/entity/Q6057339",
+"ru": "Эрсин Татар",
+"en": "Ersin Tatar",
+"start": "2021-10-23",
+"end": "2025-10-24",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Ersin_Tatar_in_April_2025_%28cropped%29.jpg"
+},
+{
+"iso": "CYN",
+"kind": "hos",
+"person": "http://www.wikidata.org/entity/Q47188815",
+"ru": "Туфан Эрхюрман",
+"en": "Tufan Erhürman",
+"start": "2025-10-24",
+"end": "",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Erh%C3%BCrman_at_Dereboyu_on_the_Republic_Day_of_Turkey_2025_%28cropped%29.jpg"
+},
+{
+"iso": "CYN",
+"kind": "hog",
+"person": "http://www.wikidata.org/entity/Q47189019",
+"ru": "Фаиз Сукуоглу",
+"en": "Faiz Sucuoğlu",
+"start": "2021-11-05",
+"end": "2022-05-12",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Faiz_Sucuo%C4%9Flu_%28cropped%29.jpg"
+},
+{
+"iso": "CYN",
+"kind": "hog",
+"person": "http://www.wikidata.org/entity/Q12812869",
+"ru": "Унал Устель",
+"en": "Ünal Üstel",
+"start": "2022-05-12",
+"end": "",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/%C3%9Cnal_%C3%9Cstel_2026.jpg"
+},
+{
+"iso": "SOL",
+"kind": "hos",
+"person": "http://www.wikidata.org/entity/Q4664994",
+"ru": "Абдирахман Мохамед Абдуллахи",
+"en": "Abdirahman Mohamed Abdullahi",
+"start": "",
+"end": "",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/President_Abdullahi_%28Irro%29.png"
+},
+{
+"iso": "SAH",
+"kind": "hos",
+"person": "http://www.wikidata.org/entity/Q4955460",
+"ru": "Брахим Гали",
+"en": "Brahim Ghali",
+"start": "2016-07-12",
+"end": "",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Brahim_Ghali.jpg"
+},
+{
+"iso": "SAH",
+"kind": "hog",
+"person": "http://www.wikidata.org/entity/Q48110120",
+"ru": "Мохамед Вали Акейк",
+"en": "Mohamed Wali Akeik",
+"start": "2018-02-04",
+"end": "",
+"img": null
+},
+{
+"iso": "SAH",
+"kind": "hog",
+"person": "http://www.wikidata.org/entity/Q4949324",
+"ru": "Бухрая Хаммуди Баюн",
+"en": "Bouchraya Hammoudi Bayoun",
+"start": "2020-01-13",
+"end": "",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Buchraya_Hamudi_Bayun.png"
+},
+{
+"iso": "NCL",
+"kind": "hog",
+"person": "http://www.wikidata.org/entity/Q3379907",
+"ru": "Филипп Жермен",
+"en": "Philippe Germain",
+"start": "",
+"end": "",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Philippe_Germain%2C_the_President_of_the_Government_of_New_Caledonia_%28cropped%29.jpg"
+},
+{
+"iso": "PYF",
+"kind": "hog",
+"person": "http://www.wikidata.org/entity/Q1106890",
+"ru": "Эдуар Фрич",
+"en": "Édouard Fritch",
+"start": "",
+"end": "",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/%C3%89douard_Fritch_March%C3%A9_Papeete.JPG"
+},
+{
+"iso": "SPM",
+"kind": "hog",
+"person": "http://www.wikidata.org/entity/Q3501568",
+"ru": null,
+"en": "Stéphane Artano",
+"start": "",
+"end": "",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Visit_of_St%C3%A9phane_Artano_to_the_EC_2016_Cropped.jpg"
+},
+{
+"iso": "SHN",
+"kind": "hog",
+"person": "http://www.wikidata.org/entity/Q59638933",
+"ru": "Филип Рашбрук",
+"en": "Philip Rushbrook",
+"start": "",
+"end": "",
+"img": "http://commons.wikimedia.org/wiki/Special:FilePath/Philip_Rushbrook.jpg"
+}
+]

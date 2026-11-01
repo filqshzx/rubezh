@@ -98,10 +98,22 @@ const Economy={
     if(Number.isFinite(base.gr))values.gr=+(structural+growth).toFixed(2);
     if(Number.isFinite(base.un))values.un=Math.max(0,Math.min(80,+(base.un+war[tag].war.amount*.12*days/30).toFixed(1)));
    }
-   // AI prose/stat proposals cannot override indicators governed by a policy.
-   issue.stats=issue.stats.filter(x=>x.tag!==tag||!Object.hasOwn(values,x.f));
-   for(const [f,value]of Object.entries(values)){
-    current[f]=value;if(value!==base[f])issue.stats.push({tag,f,from:base[f],to:value,why:'Расчёт действующих мер: '+[...new Set(contributions.map(c=>this.rules[c.kind]?.title||'работа введённых производственных мощностей'))].join(', ')+'.'});
+   // 2.0: the model's number stands inside a corridor around the engine's
+   // estimate; outside it is clamped and logged. Without a proposal the
+   // engine's estimate is used.
+   const label='Расчёт действующих мер: '+[...new Set(contributions.map(c=>this.rules[c.kind]?.title||(typeof WarEconomy!=='undefined'&&WarEconomy.rules?.[c.kind]?.title)||(c.kind==='industrial_assets'?'работа введённых производственных мощностей':'действующие меры')))].join(', ')+'.',scale=Math.sqrt(days/30);
+   for(const [f,ref] of Object.entries(values)){
+    const proposal=issue.stats.find(x=>x.tag===tag&&x.f===f),delta=Math.abs(ref-(Number(base[f])||0));
+    // Floors are small: the model may amplify or damp the engine's trend, not flip it.
+    const dev=f==='gdp'?Math.max(delta*.6,Math.abs(base.gdp||0)*.0025*scale):f==='inf'?Math.max(delta*.6,.8*scale,Math.abs(base.inf||0)*.1*scale):f==='st'?Math.max(delta*.6,3*scale):f==='gr'?Math.max(delta*.6,.5*scale):Math.max(delta*.6,.6*scale);
+    let value=ref,why=label;
+    if(proposal&&Number.isFinite(proposal.to)){const asked=proposal.to,b=Number(base[f])||0,absurd=Math.abs(asked-ref)>dev*4;value=absurd?+ref.toFixed(2):+Math.min(ref+dev,Math.max(ref-dev,asked)).toFixed(2);why=absurd?label:proposal.why||label;
+     // The engine's direction holds: a decline may be damped to zero, not turned into growth.
+     if((ref-b)*(value-b)<0)value=+b.toFixed(2);
+     // A number far outside the estimate is not a nuance of the story: the engine's figure is used.
+     if(Math.abs(value-asked)>.005&&typeof TurnFlow!=='undefined')TurnFlow.note(issue,{kind:'stat',what:Game.cn(tag)+': '+(FIELDS[f]?.[0]||f),asked,applied:value,reason:absurd?`далеко за пределами расчёта экономики (${+ref.toFixed(2)} ± ${+dev.toFixed(2)}) — принят расчёт движка`:`вне коридора расчёта экономики (${+ref.toFixed(2)} ± ${+dev.toFixed(2)})`});}
+    issue.stats=issue.stats.filter(x=>!(x.tag===tag&&x.f===f));
+    current[f]=value;if(value!==base[f])issue.stats.push({tag,f,from:base[f],to:value,why,...(proposal?{}:{engine:true})});
    }
    // Keep the pre-war trend apart from the war shock so it is not applied again.
    if(atWar)current.grStructural=structural;else delete current.grStructural;
@@ -118,11 +130,15 @@ const Economy={
   if(typeof WarEconomy!=='undefined')for(const e of WarEconomy.news(from,to,issue))issue.events.push(e);
   for(const a of accepted){
    let r=issue.results.find(x=>x.n===a.n);if(!r){r={n:a.n};issue.results.push(r);}
-   if(a.error){Object.assign(r,{ok:'ошибка',kind:'civilian',text:a.error,error:a.error});continue;}
-   const row=rows.find(x=>x.tag===G.player)?.contributions.find(x=>a.id?x.id===a.id:x.kind===a.kind),completed=(issue.economicDone||[]).some(p=>p.tag===G.player&&(a.id?p.id===a.id:p.kind===a.kind));r.ok=a.cancelled||completed?'успех':'частично';r.kind='civilian';r.reportedText=r.reportedText||r.text;
+   const own=String(r.text||'').trim();
+   if(a.error){Object.assign(r,{ok:'ошибка',kind:'civilian',text:own?(typeof TurnFlow!=='undefined'?TurnFlow.amend(own,a.error):own+' Поправка движка: '+a.error):a.error,error:a.error});if(own&&typeof TurnFlow!=='undefined')TurnFlow.note(issue,{kind:'order',n:a.n,what:'приказ '+a.n,asked:own.slice(0,200),applied:'не исполнен',reason:a.error});continue;}
+   const row=rows.find(x=>x.tag===G.player)?.contributions.find(x=>a.id?x.id===a.id:x.kind===a.kind),completed=(issue.economicDone||[]).some(p=>p.tag===G.player&&(a.id?p.id===a.id:p.kind===a.kind));r.ok=own&&r.ok?r.ok:a.cancelled||completed?'успех':'частично';r.kind='civilian';r.reportedText=r.reportedText||r.text;
    r.details=`Оценка за ${days} дн.: `+(row?`ВВП ${row.delta.gdp>=0?'+':''}${row.delta.gdp} млрд $, инфляция ${row.delta.inf} п.п., стабильность ${row.delta.st}; сальдо ${row.fiscal_balance_delta} млрд $. `:'')+a.assumption+'.';
-   r.text=a.cancelled?`${this.rules[a.kind].title}: программа остановлена.`:completed?'Производственные мощности введены в работу. Строительные расходы завершены; предприятие продолжает поддерживать экономику.':({industry:'Производственная программа запущена. Предприятия расширяют выпуск; новые мощности вводятся постепенно.',recovery:'Восстановительные работы начались. Повреждённые объекты возвращаются в строй постепенно.',welfare:'Поддержка пострадавших граждан действует. Помощь улучшает условия жизни, расходы учитываются правительством.',tax:'Налоговая мера вступила в силу. Правительство учитывает её влияние на доходы, деловую активность и общественную поддержку.'}[a.kind]);
+   // The model's account of the measure stays; a template only fills a gap.
+   const template=a.cancelled?`${this.rules[a.kind].title}: программа остановлена.`:completed?'Производственные мощности введены в работу. Строительные расходы завершены; предприятие продолжает поддерживать экономику.':({industry:'Производственная программа запущена. Предприятия расширяют выпуск; новые мощности вводятся постепенно.',recovery:'Восстановительные работы начались. Повреждённые объекты возвращаются в строй постепенно.',welfare:'Поддержка пострадавших граждан действует. Помощь улучшает условия жизни, расходы учитываются правительством.',tax:'Налоговая мера вступила в силу. Правительство учитывает её влияние на доходы, деловую активность и общественную поддержку.'}[a.kind]);
+   // If verification later strips the model's text entirely, the template is what is left.
+   if(!own)r.text=template;else if(template)Object.defineProperty(r,'fallback',{value:template,enumerable:false,configurable:true,writable:true});
   }
  },
- brief(){const s=this.ensure();return 'ЭКОНОМИЧЕСКИЕ ПРАВИЛА: '+JSON.stringify(this.rules)+'\nДействующие меры: '+JSON.stringify(s.policies)+'\nСальдо мер, млрд $ (отрицательное — потребность в финансировании): '+JSON.stringify(s.balances)+'\nЭто упрощённые игровые коэффициенты. Для стран с действующими мерами gdp/inf/st рассчитывает движок; не подменяй их произвольными числами. Указывай источники финансирования и нехватку ресурсов. Другие изменения объясняй явно, без обещаний гарантированного роста.';}
+ brief(){const s=this.ensure();return 'ЭКОНОМИЧЕСКИЕ ПРАВИЛА: '+JSON.stringify(this.rules)+'\nДействующие меры: '+JSON.stringify(s.policies)+'\nСальдо мер, млрд $ (отрицательное — потребность в финансировании): '+JSON.stringify(s.balances)+'\nЭто упрощённые игровые коэффициенты. Для стран с действующими мерами движок считает ориентир gdp/inf/st; твои stats принимаются в разумном коридоре вокруг него. Указывай источники финансирования и нехватку ресурсов. Другие изменения объясняй явно, без обещаний гарантированного роста.';}
 };

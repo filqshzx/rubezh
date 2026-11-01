@@ -73,7 +73,7 @@ const Military={
   let shown=0;
   for(const [tag,s] of Object.entries(this.ensure().sides))for(const p of s.programs){const q=this.projectState(p,tag,issue.to);if(!q)continue;
    if(q.stage!=='deployed'){
-    if(tag===G.player&&p.project.lastStage!==q.stage&&shown<3){shown++;issue.events.push({date:issue.to,title:({design:'Начата разработка',trials:'Испытания проекта',introduction:'Подготовка к внедрению',paused:'Работы приостановлены'})[q.stage]+': «'+q.name+'»',text:String(q.type||'').charAt(0).toUpperCase()+String(q.type||'').slice(1)+' «'+q.name+'». Назначение: '+q.purpose+'. '+(q.stage==='paused'?'Дальнейшие сроки зависят от возобновления работ.':'План принятия — '+D.ru(q.serviceDate)+'.'),tags:[tag],imp:2,developmentVerified:true});}
+    if(tag===G.player&&p.project.lastStage!==q.stage&&shown<3){shown++;issue.events.push({date:issue.to,title:({design:'Начата разработка',trials:'Испытания проекта',introduction:'Подготовка к внедрению',paused:'Работы приостановлены'})[q.stage]+': «'+q.name+'»',text:this.stageText(q),tags:[tag],imp:2,developmentVerified:true});}
     p.project.lastStage=q.stage;continue;
    }
    p.project.lastStage=q.stage;if(p.project.notified)continue;p.project.notified=true;
@@ -83,6 +83,12 @@ const Military={
    issue.events.push({date:q.serviceDate>=issue.from?q.serviceDate:issue.to,title:`Принят на вооружение: «${q.name}»`,text:`${q.type} «${q.name}» завершил испытания и поступил на вооружение. Назначение: ${q.purpose}. Освоение войсками идёт постепенно и учитывается в возможностях армии.`,tags:[tag],imp:2,developmentVerified:true});
   }
  },
+ // Each stage has its own wording: two stage cards are never word-for-word equal.
+ stageText(q){const T=String(q.type||'').charAt(0).toUpperCase()+String(q.type||'').slice(1)+' «'+q.name+'»';
+  return q.stage==='design'?`${T}: начата разработка. Назначение: ${q.purpose}. Испытания опытного образца — до ${D.ru(q.trialEnd)}, принятие на вооружение планируется ${D.ru(q.serviceDate)}.`
+   :q.stage==='trials'?`${T}: опытный образец передан на испытания, они продлятся до ${D.ru(q.trialEnd)}. От их итогов зависит решение о принятии на вооружение (план — ${D.ru(q.serviceDate)}).`
+   :q.stage==='introduction'?`${T}: испытания завершены, идёт подготовка серийного выпуска и обучение расчётов. Принятие на вооружение — ${D.ru(q.serviceDate)}.`
+   :`${T}: работы приостановлены. Назначение: ${q.purpose}. Дальнейшие сроки зависят от возобновления работ.`;},
  narrative(kinds,issue,order){let rows=(issue.developmentProjects||[]).filter(p=>p.tag===G.player&&kinds.includes(p.kind));
   // Ответ на приказ — о проекте этого приказа, а не о самом свежем.
   const own=order?rows.filter(p=>p.order===String(order).slice(0,240)||this.quoted(order).includes(p.name)):[];if(own.length)rows=own;if(!rows.length)return '';
