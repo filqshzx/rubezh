@@ -184,14 +184,23 @@ const UI={
     const C=this._chron;if(!C)return;C.i=Math.max(0,Math.min(C.items.length-1,i));
     const iss=C.iss,last=C.i===C.items.length-1;
     const body=$('#chronBody'); if(!body)return;
-    let html='';
-    for(let k=0;k<=C.i;k++){
-     const it=C.items[k];
-     html+=`<div class="ch-item">${this.chronCardHtml(it,iss,k)}</div>`;
-     if(k===C.i&&last&&this.playerInvolved(iss)) html+=`<div class="ch-note">Твоя страна участвовала в изменениях карты этого периода.</div>`;
+    // Лента не пересобирается целиком: дописывается только новая карточка
+    // (с анимацией появления), прошлые остаются на месте и приглушаются.
+    body.querySelectorAll('.ch-note').forEach(n=>n.remove());
+    let have=body.querySelectorAll('.ch-item').length;
+    if(have>C.i+1){ body.innerHTML=''; have=0; }
+    let fresh=null;
+    for(let k=have;k<=C.i;k++){
+     const div=document.createElement('div'); div.className='ch-item'+(k===C.i?' enter':'');
+     div.innerHTML=this.chronCardHtml(C.items[k],iss,k); body.appendChild(div); fresh=div;
     }
-    body.innerHTML=html;
-    body.scrollTop=body.scrollHeight;
+    body.querySelectorAll('.ch-item').forEach((n,k)=>n.classList.toggle('past',k<C.i));
+    if(last&&this.playerInvolved(iss)){ const note=document.createElement('div'); note.className='ch-note enter'; note.textContent='Твоя страна участвовала в изменениях карты этого периода.'; body.appendChild(note); }
+    if(fresh){
+     const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+     const top=body.scrollTop+fresh.getBoundingClientRect().top-body.getBoundingClientRect().top-6;
+     body.scrollTo({top:have?top:0,behavior:have&&!reduce?'smooth':'auto'});
+    }
     $('#chronNav').innerHTML=`<div class="ch-prog">${C.items.length>1?(C.i+1)+' / '+C.items.length:'&nbsp;'}</div><div class="ch-navrow">
      <button class="btn ghost sm" id="chPaper">Весь выпуск</button>
      <button class="btn pri sm" id="chNext">${last?'Продолжить '+D.ruS(iss.to)+' ▸':'Следующее событие →'}</button></div>`;

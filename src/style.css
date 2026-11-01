@@ -1,4 +1,4 @@
-:root{--bg:#000;--line:rgba(255,255,255,0.08);--line2:rgba(255,255,255,0.14);--tx:#f4f4f4;--mut:rgba(255,255,255,0.55);--mut2:rgba(255,255,255,0.35);--r:#d0574d;--u:#5e8fdc;--ok:#7fbf8a;--ease:cubic-bezier(.2,.8,.2,1)}
+:root{--acc:#e3cc96;--acc-ink:#1c1912;--acc-soft:rgba(227,204,150,.14);--bg:#000;--line:rgba(255,255,255,0.08);--line2:rgba(255,255,255,0.14);--tx:#f4f4f4;--mut:rgba(255,255,255,0.55);--mut2:rgba(255,255,255,0.35);--r:#d0574d;--u:#5e8fdc;--ok:#7fbf8a;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#000;color:var(--tx);font-family:Inter,'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;height:100%}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -23,7 +23,7 @@ textarea,input,select{font:inherit;color:inherit}
 .btn.big{padding:15px 40px;font-size:15px}.btn.wide{width:100%;padding:13px}
 .btn:disabled{opacity:.35;pointer-events:none}
 .card{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
-.glass{background:linear-gradient(180deg,rgba(18,18,18,.82),rgba(8,8,8,.86));backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line2);border-radius:20px;box-shadow:0 20px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
+.glass{background:linear-gradient(180deg,rgba(20,20,20,.95),rgba(9,9,9,.96));border:1px solid var(--line2);border-radius:20px;box-shadow:0 20px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
 .glow{position:absolute;inset:0;background:radial-gradient(900px 500px at 50% -10%,rgba(255,255,255,.12),transparent 60%),radial-gradient(600px 400px at 85% 110%,rgba(94,143,220,.08),transparent 60%),radial-gradient(600px 400px at 10% 110%,rgba(208,87,77,.08),transparent 60%);pointer-events:none}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.18em;font-size:13px}
 .logo .mk{width:28px;height:28px;border-radius:8px;background:linear-gradient(145deg,#2a2a2a,#0a0a0a);border:1px solid var(--line2);display:grid;place-items:center;font-size:12px}
@@ -57,7 +57,7 @@ textarea,input,select{font:inherit;color:inherit}
 .keywarn{margin:22px auto 18px;color:var(--mut);font-size:13px;max-width:560px;line-height:1.5}.keywarn a{color:#fff;cursor:pointer;text-decoration:underline}
 /* game */
 #mapwrap{position:absolute;inset:0}#map{display:block;cursor:grab}#map:active{cursor:grabbing}
-#top{position:absolute;top:14px;left:14px;right:14px;height:54px;display:flex;align-items:center;gap:12px;padding:0 10px 0 12px;border-radius:18px;background:linear-gradient(180deg,rgba(18,18,18,.8),rgba(8,8,8,.82));backdrop-filter:blur(16px);border:1px solid var(--line2);z-index:20}
+#top{position:absolute;top:14px;left:14px;right:14px;height:54px;display:flex;align-items:center;gap:12px;padding:0 10px 0 12px;border-radius:18px;background:linear-gradient(180deg,rgba(20,20,20,.94),rgba(9,9,9,.95));border:1px solid var(--line2);z-index:20}
 #top .sp{flex:1}.tdate{display:flex;flex-direction:column;line-height:1.1}.tdate span{font-size:16px;font-weight:600;letter-spacing:-.01em}.tdate small{font-size:10.5px;color:var(--mut2);letter-spacing:.08em;text-transform:uppercase}
 .tme{display:flex;align-items:center;gap:9px;padding:4px 12px 4px 4px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:12.5px;cursor:pointer}.tme b{font-weight:600}
 .cnt{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#fff;color:#000;font-size:10.5px}.cnt:empty{display:none}
@@ -135,7 +135,9 @@ textarea{width:100%;resize:none;padding:11px 13px;border-radius:14px;background:
 .mini{font-family:Inter,system-ui,sans-serif;font-size:12px;line-height:1.5;color:rgba(255,255,255,.75);margin-bottom:7px}
 .pnav{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-family:Inter,system-ui,sans-serif}
 /* busy */
-#busy{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .5s var(--ease)}#busy.on{opacity:1;pointer-events:auto}
+#busy{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(0,0,0,.8);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s var(--ease),visibility 0s linear .5s}#busy.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .5s var(--ease)}
+/* Скрытый экран ожидания не крутит бесконечные анимации: иначе браузер перерисовывает кадр 60 раз в секунду впустую. */
+#busy:not(.on) .orb,#busy:not(.on) .bbar i{animation:none}
 #busy .bx{text-align:center;max-width:460px;padding:20px}#busy h3{font-size:22px;font-weight:600;margin:24px 0 8px}#busy p{color:var(--mut);font-size:13px;min-height:20px}
 .orb{width:70px;height:70px;margin:0 auto;border-radius:50%;border:1px solid rgba(255,255,255,.3);box-shadow:0 0 60px rgba(255,255,255,.2),inset 0 0 30px rgba(255,255,255,.1);animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.12);box-shadow:0 0 90px rgba(255,255,255,.35),inset 0 0 40px rgba(255,255,255,.2)}}
@@ -172,7 +174,7 @@ textarea{width:100%;resize:none;padding:11px 13px;border-radius:14px;background:
 .floor>span{margin-right:2px}.floor b{color:var(--fg,#fff);font-weight:600}
 .floor .fl{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:inherit;font:inherit;cursor:pointer}
 .floor .fl:hover{background:rgba(255,255,255,.1);color:#fff}
-.floor .fl.on{background:#fff;color:#000;border-color:#fff;animation:flp 1.6s ease-in-out infinite}
+.floor .fl.on{background:#fff;color:#000;border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
 .floor .fl .av,.floor .fl img{width:20px;height:20px;min-width:20px}
 .floor .fl i{font-style:normal}
 @keyframes flp{50%{box-shadow:0 0 0 4px rgba(255,255,255,.12)}}
@@ -195,7 +197,8 @@ textarea{width:100%;resize:none;padding:11px 13px;border-radius:14px;background:
 .paper-fold .secret-report{padding:4px 0 18px}
 /* Хронология: плеер периода в духе Pax Historia. */
 #chron{position:fixed;left:14px;top:64px;bottom:140px;width:410px;max-width:calc(100vw - 28px);z-index:46;display:none;flex-direction:column;padding:14px;overflow:hidden}
-#chron.on{display:flex}
+#chron.on{display:flex;animation:chPanel .45s var(--ease) backwards}
+#chron.glass{background:linear-gradient(180deg,rgba(20,20,20,.98),rgba(9,9,9,.985))}
 .ch-head{display:flex;align-items:baseline;gap:8px;padding-bottom:10px;border-bottom:1px solid #55555588}
 .ch-head b{font-size:16px}.ch-head span{color:var(--mut);font-size:12px}
 .ch-body{flex:1;overflow-y:auto;margin:10px 0;padding-right:4px;scroll-behavior:smooth}
@@ -213,7 +216,7 @@ textarea{width:100%;resize:none;padding:11px 13px;border-radius:14px;background:
 @keyframes skm{to{background-position:-200% 0}}
 /* Таймлайн скачка */
 #jumps{display:block}
-.cj-main>button{width:100%;padding:11px 12px;border-radius:10px;border:none;background:#7b5cd6;color:#fff;font-weight:600;cursor:pointer;font-size:13px}
+.cj-main>button{width:100%;padding:11px 12px;border-radius:10px;border:none;background:var(--acc);color:var(--acc-ink);font-weight:600;cursor:pointer;font-size:13px}
 .cj-main>button:hover{filter:brightness(1.1)}
 .cj-main>button.on{outline:2px solid #e8e3d9}
 .cj-or{text-align:center;color:var(--mut);font-size:11px;margin:9px 0;letter-spacing:.1em}
@@ -222,15 +225,17 @@ textarea{width:100%;resize:none;padding:11px 13px;border-radius:14px;background:
 .cj-line button{position:relative;display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:9px;padding:7px 10px;margin:4px 0;cursor:pointer;color:inherit}
 .cj-line button:before{content:'';position:absolute;left:-14px;top:50%;width:8px;height:8px;border-radius:50%;background:#8a8f96;transform:translateY(-50%)}
 .cj-line button:hover{background:rgba(255,255,255,.05)}
-.cj-line button.on{background:rgba(123,92,214,.18);border-color:#7b5cd6}
-.cj-line button.on:before{background:#7b5cd6}
+.cj-line button.on{background:var(--acc-soft);border-color:rgba(227,204,150,.7)}
+.cj-line button.on:before{background:var(--acc)}
 .cj-line button b{display:block;font-size:12px}
 .cj-line button span{font-size:11px;color:var(--mut)}
 /* Док: две круглые кнопки — Действия и Чаты; карта на весь экран. */
-#dock{position:fixed;left:14px;bottom:14px;display:flex;flex-direction:column;gap:10px;z-index:30}
+#dock{position:fixed;left:14px;bottom:14px;display:flex;flex-direction:column;gap:10px;z-index:30;transition:left .5s var(--ease)}
+#game:not(.fl) #dock{left:366px}
+@media(max-width:1100px){#game:not(.fl) #dock{left:326px}}
 .dock-btn{position:relative;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(18,20,22,.92);color:#e8e3d9;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.45)}
 .dock-btn:hover{background:rgba(40,44,48,.95)}
-.dock-btn.on{background:#7b5cd6;border-color:#7b5cd6;color:#fff}
+.dock-btn.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .dock-btn .cnt{position:absolute;top:-4px;right:-4px;background:#d64c5c;color:#fff;border-radius:9px;font-size:10px;padding:1px 5px;font-weight:700;min-width:16px;text-align:center}
 #tabL,#tabR{display:none}
 /* Лента периода: вертикальная хронология в духе Pax Historia. */
@@ -302,3 +307,16 @@ textarea{width:100%;resize:none;padding:11px 13px;border-radius:14px;background:
 .ev-cause{font-size:12px;opacity:.72;margin:2px 0 6px;font-style:italic}
 .ev-quote{margin:6px 0 4px;padding:4px 0 4px 10px;border-left:2px solid rgba(241,220,166,.55);font-size:13px;opacity:.92}
 .ev-quote b{font-weight:600}
+
+/* Хронология: новая карточка выезжает снизу и проявляется, прошлые — приглушены. */
+@keyframes chPanel{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes chIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes chFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ch-item{transition:opacity .45s var(--ease)}
+.ch-item.past{opacity:.6}.ch-item.past:hover{opacity:1}
+.ch-item.enter{animation:chIn .55s var(--ease) backwards}
+.ch-item.enter .ev>*{animation:chFade .5s var(--ease) backwards}
+.ch-item.enter .ev>*:nth-child(2){animation-delay:.06s}.ch-item.enter .ev>*:nth-child(3){animation-delay:.12s}.ch-item.enter .ev>*:nth-child(4){animation-delay:.18s}.ch-item.enter .ev>*:nth-child(n+5){animation-delay:.24s}
+.ch-item.enter .ch-badge{animation:chFade .4s .1s var(--ease) backwards}
+.ch-note.enter{animation:chFade .5s .25s var(--ease) backwards}
+@media(prefers-reduced-motion:reduce){#chron.on,.ch-item.enter,.ch-item.enter .ev>*,.ch-item.enter .ch-badge,.ch-note.enter{animation:none}}
