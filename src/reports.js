@@ -116,7 +116,7 @@ const WarReport={
   return s.trim();
  },
  scope(issue,order){
-  if(/по всей линии|везде|на всех направлениях/i.test(order))return op=>!op.by||Front.side(G.player).has(op.by);
+  if(/по всей линии|везде|на всех направлениях|на вс[её]м фронте|по всему фронту|вдоль всего фронта/i.test(order))return op=>!op.by||Front.side(G.player).has(op.by);
   const n=Front.norm(order),regions=Game.regions.filter(r=>!r.whole&&/област|направлен|участ/.test(String(order))&&n.includes(Front.norm(r.n.replace(/ область| край/g,'').replace(/(?:ская|цкая|ский|цкий)$/,''))));
   const targets=TurnFlow.targets(order),names=new Set(targets.map(t=>Front.norm(t.name))),ids=new Set(regions.map(r=>r.id));
   return op=>{
@@ -197,7 +197,9 @@ const WarReport={
    if(!r.kind)r.kind='development';
   }
   const offensive=typeof Operations!=='undefined'?Operations.offensive(order):/наступ|штурм|окруж|захват|взят|освобожд|продвин|атак|ввод.{0,35}войск|вве[сд]т.{0,35}войск/i.test(order);
-  if(offensive||decision?.kind==='ground'){
+  // Оборона, отвод и отмена не меряются взятыми городами: вердикт модели стоит.
+  const standDown=decision?.kind==='ground'&&(decision.cancel||['defend','withdraw'].includes(decision.groundType));
+  if((offensive||decision?.kind==='ground')&&!standDown){
    const m=typeof Maneuvers!=='undefined'&&Maneuvers.kind(order)?Maneuvers.report(order,issue):null;
    if(m){if(m.text)details.push(m.text);
     if(!r.text){r.text=m.text||'';if(m.ok)r.ok=m.ok;if(m.text)details.splice(details.indexOf(m.text),1);}else if(m.ok)this.overclaim(r,issue,m.ok,m.text,details);}
@@ -209,14 +211,25 @@ const WarReport={
     this.overclaim(r,issue,facts,f.text,details);
     if(!r.text){r.text=f.text||'Намеченные рубежи за период не достигнуты.';const i=f.text?details.indexOf(f.text):-1;if(i>=0)details.splice(i,1);}
     // A target of the order taken this period that the story does not mention.
-    else{const told=new Set(TurnFlow.targets(r.text).map(t=>Front.norm(t.name))),silent=explicit.filter(t=>!told.has(Front.norm(t.name))&&f.captured.some(c=>Front.norm(this.bare(c.n))===Front.norm(t.name))&&TurnFlow.status(t,G.player).status==='captured');
-     if(silent.length){r.text=String(r.text).trim().replace(/([^.!?…])$/,'$1.')+' '+silent.map(t=>t.name).join(', ')+' — под контролем.';}}
+    else{const told=new Set(TurnFlow.targets(r.text).map(t=>Front.norm(t.name))),taken=t=>f.captured.some(c=>Front.norm(this.bare(c.n))===Front.norm(t.name))&&TurnFlow.status(t,G.player).status==='captured';
+     const silent=explicit.filter(t=>!told.has(Front.norm(t.name))&&taken(t));
+     // «Вышли на подступы к Северодонецку», а город взят за период: текст
+     // недоговаривает итог — движок его называет.
+     const short=explicit.filter(t=>told.has(Front.norm(t.name))&&taken(t)&&this.approachOnly(r.text,t)),asked=short.map(t=>this.mentions(r.text,t).join(' ').slice(0,240));
+     if(silent.length){r.text=String(r.text).trim().replace(/([^.!?…])$/,'$1.')+' '+silent.map(t=>t.name).join(', ')+' — под контролем.';}
+     if(short.length){r.text=String(r.text).trim().replace(/([^.!?…])$/,'$1.')+' К концу периода под контролем: '+short.map(t=>t.name).join(', ')+'.';
+      short.forEach((t,i)=>TurnFlow.note(issue,{kind:'claim',n:r.n,what:t.name,asked:asked[i],applied:'взят',reason:`${t.name}: город взят к концу периода.`}));}}
    }
   }
   if(details.length){r.details=[r.details,...details].filter(Boolean).join(' ');
    // If verification cuts the model's whole text, the engine's account of the order remains.
    Object.defineProperty(r,'fallback',{value:details.join(' '),enumerable:false,configurable:true,writable:true});}
  },
+ // Sentences of a text that name the town.
+ mentions(text,t){return String(text||'').split(/(?<=[.!?…])\s+|\n+/).filter(x=>TurnFlow.targets(x).some(q=>Front.norm(q.name)===Front.norm(t.name)));},
+ // Every mention of the town only tells of approaches or ongoing fighting.
+ approachOnly(text,t){const rows=this.mentions(text,t);
+  return rows.length>0&&rows.every(x=>!TurnFlow.claim(x)&&/подступ|подош(?:ли|[её]л)|подход|выш(?:ли|ел|ла)\s+(?:к|на)|выход\s+(?:к|на)|окраин|бои\s+(?:за|у|под|в|на)|штурм\S*\s+(?:\S+\s+){0,3}?продолжа|продолжа\S*\s+(?:\S+\s+){0,2}?штурм|не\s+удалось\s+(?:взять|овладеть)|остал?[её]тся\s+(?:под|у|в\s+руках)/i.test(x));},
  upgrade(issue){
   // Reword historical reports using their recorded outcomes, never today's map.
   for(const e of issue.events||[]){

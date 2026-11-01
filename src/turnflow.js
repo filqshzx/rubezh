@@ -3,7 +3,7 @@
 const TurnFlow={
  // «Остаются на ранее занятых рубежах», «заняли оборону»: positions, not a town taken.
  positional(s){return String(s||'').replace(/(?<![\p{L}])(?:занят|занима|заня[влт]|удержива)\S*\s+(?:[^\s.,;:!?]+\s+){0,2}?(?:рубеж|позици|лини[ия]|район|участк|плацдарм|оборон|высот|опорн)\S*/giu,' ');},
- claim(s){s=this.positional(s);return /захват|захвач|взят|взял|взяли|взяв|заня[лтв]|освобо[дж]|овлад|падени|пал\b|капитул|переш(?:[её]л|л[аи])|перешед|отбит|отвоев|установ.*контрол|контролир|под\s+(?:полны[йм]|контрол|охран)|контроль\s+над|очистил|зачист|разгром.*гарниз|установлен.*(?:контрол|лини|рубеж)|отведен|отведены|отвел|отвели|осад|окруж|блокир|блокад|кольцо.*сомк|отрезан.*снабж|вош(?:ли|[её]л|ла)\s+в\s/i.test(String(s||''));},
+ claim(s){s=this.positional(s);return /захват|захвач|взят|взял|взяли|взяв|заня[лтв]|освобо[дж]|овлад|падени|пал\b|капитул|переш(?:[её]л|л[аи])|перешед|отбит|отвоев|установ.*контрол|контролир|под\s+(?:полны[йм]|контрол|охран)|контроль\s+над|очистил|зачист|разгром.*гарниз|установлен.*(?:контрол|лини|рубеж)|отведен|отведены|отвел|отвели|осад|окруж(?!н|ающ)|блокир|блокад|кольцо.*сомк|отрезан.*снабж|вош(?:ли|[её]л|ла)\s+в\s/i.test(String(s||''));},
  military(s){return /фронт|во[йе]н|войск|вс\s*(?:рф|у)|гарнизон|наступ|контрудар|контратак|отступ|отвод|бо[йеё]|сво|оккуп|лнр|днр|оборон|штурм|снабжен|азовстал|захват|захвач|взят|освобожд|мариуп|аэс|осад|окруж|капитул|контроль\s+над/i.test(String(s||''));},
  // Alias table of all towns, built once: normalized stems and ending sets.
  _aliases(){const towns=Front.F.towns;if(this._at?.n===towns.length)return this._at.list;
@@ -18,12 +18,15 @@ const TurnFlow={
   if(this._memo?.g!==G||this._memo.sig!==sig)this._memo={g:G,sig,map:new Map()};
   const hit=this._memo.map.get(text);if(hit)return hit.map(t=>({...t}));
   const raw=text;for(const c of Object.values(G.C||{}))if(c.L&&c.L.includes(' '))text=text.replaceAll(c.L,'');
-  const tokens=(text.match(/[\p{L}\p{N}]+/gu)||[]).map(x=>Front.norm(x)),found=new Map(),known=new Set((G.front.objectives||[]).map(o=>Front.norm(o.name))),byPre=new Map();
+  const words=text.match(/[\p{L}\p{N}]+/gu)||[],tokens=words.map(x=>Front.norm(x)),found=new Map(),known=new Set((G.front.objectives||[]).map(o=>Front.norm(o.name))),byPre=new Map();
   tokens.forEach((w,i)=>{const k=w.slice(0,2);if(!byPre.has(k))byPre.set(k,[]);byPre.get(k).push(i);});
   for(const {q,key,multi,al} of this._aliases()){if(q[3]<3000&&!known.has(key))continue;
    const hits=[];
+   // A town named like an ordinary word («Советский», «Счастье»): only a
+   // capitalised word names it — «бункеры советской постройки» is no town.
+   const common=/(?:ск|цк)(?:ий|ое|ая)$|(?:ый|ое|ье)$/i.test(q[0]);
    const match=al.some(({a,stem,ends})=>{const cand=byPre.get(stem.slice(0,2));
-    const h=cand?cand.filter(i=>{const w=tokens[i];if(!w.startsWith(stem)||!ends.has(w.slice(stem.length)))return false;const before=tokens.slice(Math.max(0,i-3),i).join(' ');if(stem==='днепр'&&/рек|берег|форсир|переправ|через|за$/.test(before)&&!/город/.test(before))return false;return true;}):[];
+    const h=cand?cand.filter(i=>{const w=tokens[i];if(!w.startsWith(stem)||!ends.has(w.slice(stem.length)))return false;if(common&&!/^\p{Lu}/u.test(words[i]||''))return false;const before=tokens.slice(Math.max(0,i-3),i).join(' ');if(stem==='днепр'&&/рек|берег|форсир|переправ|через|за$/.test(before)&&!/город/.test(before))return false;return true;}):[];
     if(h.length){hits.push(...h);return true;}
     // Geographic adjectives count only with a local operational noun. A
     // nationality (e.g. «украинской армии») never supplies a city target.
@@ -64,7 +67,8 @@ const TurnFlow={
   return rows;
  },
  clauseKind(s){
-  const siege=/осад|окруж|кольц|блокир|блокад/i.test(s);
+  // «на окружной дороге», «окружающие сёла» — не окружение.
+  const siege=/осад|окруж(?!н|ающ)|кольц|блокир|блокад/i.test(s);
   // «Удержать Изюм не удалось» admits a loss; it neither claims nor denies a capture by the speaker.
   if(/не\s+(?:удалось|удал(?:ся|ась|ись)|смогл\S*|сумел\S*)\s+(?:\S+\s+)?(?:удерж|отстоя|сохран|защит|оборон|отбить\s+атак)|(?:удерж|отстоя|сохран|защит)\S*\s+\S+(?:\s+\S+)?\s+не\s+(?:удалось|смогл|сумел)/i.test(s))return 'other';
   if(this.negated(s))return siege?'deny-encircled':'deny';
@@ -370,9 +374,11 @@ const TurnFlow={
   if(owner&&Game.enemies(x.by).includes(owner)&&(iss?.front||[]).some(c=>Front.norm(c.n)===Front.norm(name)&&Front.side(owner).has(c.by)&&(c.state||'captured')==='captured'))return `${name}: город к концу периода под контролем ${gen[this.sideKey(owner)]||'другой стороны'}.`;
   const rej=(iss.frontRejected||[]).find(f=>Front.norm(f.place)===Front.norm(name)&&Front.side(x.by).has(f.by));
   if(rej&&/приказ/i.test(rej.reason||rej.error||''))return `${name}: ${WarReport.reason(rej)}`;
-  const state=x.status==='assault'?'штурм продолжается':x.status==='advancing'?'бои на подступах':x.status==='encircled'?'гарнизон окружён, но держится':'город остаётся у обороняющихся';
+  const state=x.status==='assault'?'штурм продолжается':x.status==='advancing'?'бои на подступах':x.status==='encircled'?'гарнизон окружён, но держится':'боёв за город за период не было, он остаётся у обороняющихся';
+  // «Штурм продолжается» — только если бои за город действительно шли;
+  // дальность объясняет лишь недостижимую за период цель.
   const tempo=typeof Tempo==='undefined'?'':Tempo.why(x.t,x.by,days);
-  return tempo||`${name}: ${state}.`;
+  return tempo&&!/штурм продолжается/.test(tempo)?tempo:`${name}: ${state}.`;
  },
  // Remove sentences the map refutes; nothing else in the story changes.
  // The model's words, a full stop, then the engine's reason.

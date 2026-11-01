@@ -13,7 +13,11 @@ const orders=JSON.parse(fs.readFileSync(path.join(__dirname,'corpus/orders.json'
  c.CORPUS_ORDERS=orders;run(fs.readFileSync(path.join(__dirname,'../src/corpus.js'),'utf8'));
  const own=orders.filter(o=>!o.side||o.side==='RUS').length;
  assert.equal(run('Corpus.list().length'),own,'приказы другой стороны отфильтрованы');
- const plan=run('Corpus.plan({limit:10,batch:4})');assert.equal(plan.orders.length,10);assert.equal(JSON.stringify(plan.batches.map(b=>b.length)),'[4,4,2]');
+ const plan=run('Corpus.plan({limit:10,batch:4})');assert.equal(plan.orders.length,10);
+ // Приказ на весь фронт (solo) идёт отдельным ходом, остальные — полными партиями.
+ const solo=plan.orders.filter(o=>o.solo).map(o=>o.id);assert(solo.length>=1,'в первых десяти есть приказ на весь фронт');
+ assert.equal(plan.batches.flat().length,10);for(const b of plan.batches)if(b.some(o=>o.solo))assert.equal(b.length,1,'solo-приказ один в партии');
+ assert.equal(JSON.stringify(plan.batches.filter(b=>!b[0].solo).map(b=>b.length)),JSON.stringify((n=>{const out=[];for(let i=0;i<n;i+=4)out.push(Math.min(4,n-i));return out;})(10-solo.length)));
  const cat=run('Corpus.cats()[0]');c.cat=cat;assert(run('Corpus.plan({cats:[cat]}).orders.every(o=>o.cat===cat)'));
  // Прогон: заглушка ИИ отвечает на основной вызов и на судью.
  c.calls={main:0,judge:0,other:0};
@@ -28,10 +32,11 @@ const orders=JSON.parse(fs.readFileSync(path.join(__dirname,'corpus/orders.json'
  assert.equal(run('JSON.stringify(G)'),before,'партия игрока не изменилась');
  assert.equal(run('Store.paused'),false,'автосохранение снова включено');
  assert.equal(run('TurnFlow.running'),false);
- assert.equal(c.calls.main,2,'по одному основному вызову на партию');assert.equal(c.calls.judge,2,'судья — по разу на партию');
+ const nb=run('Corpus.plan({limit:6,batch:3}).batches.length');assert(nb>=2);
+ assert.equal(c.calls.main,nb,'по одному основному вызову на партию');assert.equal(c.calls.judge,nb,'судья — по разу на партию');
  assert.equal(rep.rows.length,6);assert(rep.rows.every(r=>['ok','partial','fail'].includes(r.verdict)),JSON.stringify(rep.rows.map(r=>r.verdict)));
  assert(rep.rows.every(r=>r.result&&typeof r.result.text==='string'),'у каждого приказа есть итог хода');
- assert(c.progress.some(t=>/Партия 1\/2/.test(t))&&c.progress.some(t=>/оценка судьи/.test(t)));
+ assert(c.progress.some(t=>t.includes('Партия 1/'+nb))&&c.progress.some(t=>/оценка судьи/.test(t)));
  const s=run('Corpus.summary(Corpus.last)');assert.equal(s.total,6);assert.equal(s.ok+s.partial+s.fail+s.unrated,6);
  const md=run('Corpus.markdown(Corpus.last)');assert.match(md,/^# Рубеж — прогон набора приказов/);for(const r of rep.rows)assert(md.includes(r.id),r.id);
  // Ошибка хода не роняет прогон: партия помечается провалом, игра восстановлена.

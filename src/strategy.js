@@ -115,11 +115,25 @@ const Strategy={
  // The player's bans bind the coalition: allies (ДНР, ЛНР) do not storm a
  // town the player excluded either.
  allied(by){const tag=Game.tag(by);return !!tag&&(tag===G.player||Front.side(G.player).has(tag));},
- excluded(t,by,type=null){
+ // opening: the explicit targets of a new offensive order open their own
+ // sector in a general stand-down — «all» bans do not stop them.
+ excluded(t,by,type=null,opening=false){
   if(!t||!this.allied(by))return false;
   const state=this.ensure(),name=Front.norm(t.name||t),region=Number.isFinite(t.lon)&&Number.isFinite(t.lat)?this.region(t):null;
-  return (state.exclusions||[]).some(e=>!(e.assaultOnly&&type==='encircle')&&(e.kind==='all'?!(e.except||[]).includes(name):e.kind==='target'?e.key===name:e.kind==='region'?e.id===region:false));
+  return (state.exclusions||[]).some(e=>!(e.assaultOnly&&type==='encircle')&&(e.kind==='all'?!opening&&!(e.except||[]).includes(name)&&!(region&&(e.exceptRegions||[]).includes(region)):e.kind==='target'?e.key===name:e.kind==='region'?e.id===region:false));
  },
+ // The sector an offensive opens in a stand-down: its towns (and pincer jaws);
+ // whole regions only for a regional push, a pincer's area by its towns' regions.
+ sector(o){const names=[...(o.targets||[]),...(o.jaws||[])],regs=o.kind==='regional'?(o.regions||[]).slice():o.kind==='maneuver'?names.map(n=>{const t=Front.find(n);return t?this.region(t):null;}).filter(Boolean):[];return {names,regions:[...new Set(regs)]};},
+ // «Жёсткая оборона на всём фронте» stays in force everywhere else.
+ open(o,onlyDate=null){const st=this.ensure(),{names,regions}=this.sector(o);if(!names.length&&!regions.length)return;
+  const add=(list,xs)=>[...new Set([...(list||[]),...xs])].slice(-16);
+  for(const e of st.exclusions||[])if(e.kind==='all'&&(!onlyDate||e.date===onlyDate)){if(names.length)e.except=add(e.except,names.map(n=>Front.norm(n)));if(regions.length)e.exceptRegions=add(e.exceptRegions,regions);}
+  for(const h of st.halts||[])if(h.all&&(!onlyDate||h.date===onlyDate)){if(names.length)h.except=add(h.except,names);if(regions.length)h.exceptRegions=add(h.exceptRegions,regions);}
+ },
+ // An operation started or resumed by another order of this same turn.
+ fresh(op,from){return op.start===from||op.resumed===from;},
+ regionNamed(text){return (typeof Orders!=='undefined'&&Orders.regions(text).ids.length>0)||this.regions(text).length>0;},
  // «Жёсткая оборона на всём фронте», «отменить все наступления»: the stand-down
  // binds the allies too; a halt under a town or in a region stops them there.
  // A later offensive order on the same scope lifts it.
@@ -134,11 +148,13 @@ const Strategy={
   for(const h of st.halts)if(h.all){h.except=[...new Set([...(h.except||[]),...(scope.targets||[])])].slice(-12);h.exceptRegions=[...new Set([...(h.exceptRegions||[]),...(scope.regions||[])])].slice(-12);}
   st.halts=st.halts.filter(h=>h.all||!(h.regions.some(r=>regs.has(r))||h.targets.some(x=>names.has(Front.norm(x))||[...(scope.targets||[])].some(y=>near(x,y)))));},
  halted(t,by){const tag=Game.tag(by);if(!t||!tag||tag===G.player||!Front.side(G.player).has(tag))return false;
-  const st=this.ensure(),list=st.halts||[],general=(st.exclusions||[]).some(e=>e.kind==='all'&&!e.except?.length);if(!list.length&&!general)return false;if(general)return true;
+  const st=this.ensure(),list=st.halts||[],alls=(st.exclusions||[]).filter(e=>e.kind==='all');if(!list.length&&!alls.length)return false;
   const name=Front.norm(t.name||t),region=Number.isFinite(t.lon)&&Number.isFinite(t.lat)?this.region(t):null;
   const at=x=>{if(Front.norm(x)===name)return true;const q=Front.find(x);return !!q&&Number.isFinite(t.lon)&&Front.km([q.lon,q.lat],[t.lon,t.lat])<=60;};
+  // A general ban binds the allies too, outside the sectors the player's own offensives opened.
+  if(alls.some(e=>!((region&&(e.exceptRegions||[]).includes(region))||(e.except||[]).some(at))))return true;
   return list.some(h=>h.all?!((region&&(h.exceptRegions||[]).includes(region))||(h.except||[]).some(at)):(region&&h.regions.includes(region))||h.targets.some(at));},
- excludedRegion(id,by){return Game.tag(by)===G.player&&(this.ensure().exclusions||[]).some(e=>e.kind==='all'||e.kind==='region'&&e.id===id&&!e.assaultOnly);},
+ excludedRegion(id,by){return Game.tag(by)===G.player&&(this.ensure().exclusions||[]).some(e=>e.kind==='all'&&!(e.exceptRegions||[]).includes(id)||e.kind==='region'&&e.id===id&&!e.assaultOnly);},
  // Does an active player order cover this place? Used to stop the front from
  // advancing on its own: without an order the army holds.
  covers(t,by){
@@ -196,28 +212,36 @@ const Strategy={
     if(contract.operation==='cancel'||['defend','withdraw'].includes(p.kind)){
      // Пустая отмена («отменить наступление») не глобальна; «на всём фронте», «все наступления» — глобальна.
      const scoped=!!(p.targets?.length||p.regions?.length),all=!!p.wide||!scoped&&this.everywhere(text);
-     for(const op of this.active(G.player))if(all||op.targets.some(t=>p.targets.includes(t))||op.regions.some(r=>p.regions.includes(r))){op.status='cancelled';op.end=from;}
+     // «Взять Харьков» и «жёсткая оборона на всём фронте» в одном ходе — оборона везде, кроме Харькова.
+     for(const op of this.active(G.player))if(all?!this.fresh(op,from):op.targets.some(t=>p.targets.includes(t))||op.regions.some(r=>p.regions.includes(r))){op.status='cancelled';op.end=from;}
      if(all)this.halt({all:true},from,text);else if(scoped)this.halt({targets:p.targets,regions:p.regions},from,text);
      continue;
     }
     // p.kind undefined (контракт без плана): падаем в текстовую ветку ниже —
     // её план0 достроит географию из текста приказа.
     if(p.kind&&!['offensive','encircle'].includes(p.kind))continue;
-    const rs=p.wide?this.contactRegions(G.player):(p.regions||[]).slice(),ts=(p.targets||[]).filter(n=>!this.excluded(Front.find(n),G.player,p.kind==='encircle'?'encircle':null));
+    const rs=p.wide?this.contactRegions(G.player):(p.regions||[]).slice(),ts=(p.targets||[]).filter(n=>!this.excluded(Front.find(n),G.player,p.kind==='encircle'?'encircle':null,true));
     if(!ts.length&&!rs.length)continue;
-    this.lift({all:!!p.wide,targets:ts,regions:rs});
-    const kind=p.maneuver?'maneuver':rs.length?'regional':p.kind==='encircle'?'encircle':'capture',key=[G.player,kind,...ts.slice().sort(),...rs.slice().sort()].join('|');
+    // A region is the axis of the push only when the order is about it («по
+    // всему фронту», «в Харьковской области») or names no town; otherwise it is
+    // just the area of the named targets («Захватить Львов» + UA-46).
+    const kind=p.maneuver?'maneuver':rs.length&&(p.wide||!ts.length||this.regionNamed(text))?'regional':p.kind==='encircle'?'encircle':'capture',key=[G.player,kind,...ts.slice().sort(),...rs.slice().sort()].join('|');
+    // «Наступать по всему фронту» отменяет прежний общий запрет; иначе новый
+    // приказ открывает только свой участок.
+    if(p.wide)state.exclusions=(state.exclusions||[]).filter(e=>e.kind!=='all'||e.text===contract.source);
+    this.lift({all:!!p.wide,targets:ts,regions:kind==='regional'?rs:[]});
     const old=state.operations.find(o=>o.key===key&&o.status!=='done');
-    if(old){old.status='active';old.resumed=from;old.authorization=JSON.parse(JSON.stringify(contract));delete old.end;continue;}
-    state.operations.push({id:'op_'+G.turn+'_'+state.operations.length,key,by:G.player,title:text.slice(0,240),kind,targets:ts,regions:rs,status:'active',start:from,priority:1,targetRules:2,wide:p.wide,from:p.from,...(p.jaws?.length?{jaws:p.jaws.slice(0,4)}:{}),...(/десант|высад/i.test(text)?{landing:true}:{}),authorization:JSON.parse(JSON.stringify(contract))});continue;
+    if(old){old.status='active';old.resumed=from;old.authorization=JSON.parse(JSON.stringify(contract));delete old.end;this.open(old);continue;}
+    const op={id:'op_'+G.turn+'_'+state.operations.length,key,by:G.player,title:text.slice(0,240),kind,targets:ts,regions:rs,status:'active',start:from,priority:1,targetRules:2,wide:p.wide,from:p.from,...(p.jaws?.length?{jaws:p.jaws.slice(0,4)}:{}),...(/десант|высад/i.test(text)?{landing:true}:{}),authorization:JSON.parse(JSON.stringify(contract))};
+    state.operations.push(op);this.open(op);continue;
    }
    if(contract&&(contract.operation==='cancel'||['defend','withdraw'].includes(plan0?.kind))){const all=plan0?.wide===true||!names.length&&!regions.length&&this.everywhere(text);
-    for(const op of state.operations.filter(o=>o.by===G.player&&o.status==='active'&&o.kind!=='war'))if(all||op.targets.some(t=>names.some(n=>Front.norm(n.name)===Front.norm(t)))||op.regions.some(r=>regions.includes(r))){op.status='cancelled';op.end=from;}
+    for(const op of state.operations.filter(o=>o.by===G.player&&o.status==='active'&&o.kind!=='war'))if(all?!this.fresh(op,from):op.targets.some(t=>names.some(n=>Front.norm(n.name)===Front.norm(t)))||op.regions.some(r=>regions.includes(r))){op.status='cancelled';op.end=from;}
     if(all)this.halt({all:true},from,text);else if(names.length||regions.length)this.halt({targets:names.map(t=>t.name),regions},from,text);continue;}
    if(!(plan0?.wide&&plan0.kind==='offensive')&&!Operations.offensive(text)&&!this.clauses(text).some(c=>Operations.offensive(c))&&!this.ban(text))continue;
    this.remember(text,from);
    if(this.cancelOrder(text)&&/наступ|операц|атак|клещ|коридор/i.test(text)){
-    for(const op of state.operations.filter(o=>o.by===G.player&&o.status==='active'&&o.kind!=='war'))if(!names.length&&!regions.length||op.targets.some(t=>names.some(n=>Front.norm(n.name)===Front.norm(t)))||op.regions.some(r=>regions.includes(r))){op.status=/приостанов/i.test(text)?'paused':'cancelled';op.end=from;}
+    for(const op of state.operations.filter(o=>o.by===G.player&&o.status==='active'&&o.kind!=='war'))if(!names.length&&!regions.length?!this.fresh(op,from):op.targets.some(t=>names.some(n=>Front.norm(n.name)===Front.norm(t)))||op.regions.some(r=>regions.includes(r))){op.status=/приостанов/i.test(text)?'paused':'cancelled';op.end=from;}
     if(!names.length&&!regions.length)this.halt({all:true},from,text);else this.halt({targets:names.map(t=>t.name),regions},from,text);
     continue;
    }
@@ -228,20 +252,26 @@ const Strategy={
    const wide=!names.length&&!regions.length&&(!!plan0?.wide&&!this.stopped(text)||this.general(text));
    const useRegions=wide?this.contactRegions(G.player):regions;
    if(!names.length&&!useRegions.length)continue;
-   const kind=Maneuvers.kind(text)?'maneuver':useRegions.length?'regional':/окруж/i.test(text)?'encircle':'capture',targets=useRegions.length?[]:names.map(t=>t.name).filter(n=>!this.excluded({name:n},G.player,kind==='encircle'?'encircle':null));
+   const kind=Maneuvers.kind(text)?'maneuver':useRegions.length&&(wide||!names.length||this.regionNamed(text))?'regional':/окруж/i.test(text)?'encircle':'capture',targets=names.map(t=>t.name).filter(n=>!this.excluded({name:n},G.player,kind==='encircle'?'encircle':null,true));
    if(kind==='capture'&&(!targets.length||targets.every(n=>Front.side(G.player).has(Operations.owner(Front.find(n))))))continue;
-   this.lift({all:!!wide,targets,regions:useRegions});
+   this.lift({all:!!wide,targets,regions:kind==='regional'?useRegions:[]});
    const key=[G.player,kind,...targets.map(Front.norm).sort(),...useRegions.sort()].join('|');
    const old=state.operations.find(o=>o.key===key&&!['done','cancelled'].includes(o.status));
-   if(old){if(/возобнов|продолж/i.test(text))old.status='active';continue;}
-   state.operations.push({id:'op_'+G.turn+'_'+state.operations.length,key,by:G.player,title:text.replace(/\[[^\]]+\]/g,'').slice(0,240),kind,targets,regions:useRegions,status:'active',start:from,priority:1,targetRules:2,wide:wide||undefined,landing:/десант|высад/i.test(text)||undefined,from:plan0?.from||undefined,understood:plan0?.summary});
+   if(old){if(/возобнов|продолж/i.test(text))old.status='active';if(old.status==='active')this.open(old);continue;}
+   const op={id:'op_'+G.turn+'_'+state.operations.length,key,by:G.player,title:text.replace(/\[[^\]]+\]/g,'').slice(0,240),kind,targets,regions:useRegions,status:'active',start:from,priority:1,targetRules:2,wide:wide||undefined,landing:/десант|высад/i.test(text)||undefined,from:plan0?.from||undefined,understood:plan0?.summary};
+   state.operations.push(op);this.open(op);
   }
+  // A stand-down given later in the same turn than an offensive keeps holding
+  // everywhere except that offensive's own sector.
+  for(const op of this.active(G.player))if(this.fresh(op,from))this.open(op,from);
   state.operations=state.operations.slice(-80);return controls;
  },
  // A landing is the model's call (sea, mines, ships): the engine never turns
  // a landing order into its own land push; the order only authorises landings.
- plans(date){return this.ensure().operations.filter(o=>o.status==='active'&&o.kind!=='maneuver'&&o.kind!=='regional'&&o.kind!=='war'&&!o.landing&&Game.enemies(o.by).length).flatMap(o=>o.targets.filter(n=>{const t=Front.find(n);return t&&Game.enemies(o.by).includes(Operations.owner(t))&&!this.excluded(t,o.by,o.kind==='encircle'?'encircle':null);}).map(place=>({place,by:o.by,type:o.kind==='encircle'?'encircle':o.landing?'landing':'broad',date,operationId:o.id,width_km:40,...(o.from&&Front.side(o.by).has(Operations.owner(Front.find(o.from)))?{from:o.from}:{})}))).slice(0,12);},
- regional(by){return this.ensure().operations.filter(o=>o.by===by&&o.status==='active'&&o.kind!=='war'&&o.regions.length).flatMap(o=>o.regions);},
+ plans(date){return this.ensure().operations.filter(o=>o.status==='active'&&o.kind!=='maneuver'&&o.kind!=='war'&&!o.landing&&Game.enemies(o.by).length).flatMap(o=>o.targets.filter(n=>{const t=Front.find(n);return t&&Game.enemies(o.by).includes(Operations.owner(t))&&!this.excluded(t,o.by,o.kind==='encircle'?'encircle':null);}).map(place=>({place,by:o.by,type:o.kind==='encircle'?'encircle':o.landing?'landing':'broad',date,operationId:o.id,width_km:40,...(o.from&&Front.side(o.by).has(Operations.owner(Front.find(o.from)))?{from:o.from}:{})}))).slice(0,12);},
+ // Regions pushed on their own: a capture order or a pincer keeps its area
+ // only as context (a pincer plans its own flanks).
+ regional(by){return this.ensure().operations.filter(o=>o.by===by&&o.status==='active'&&o.kind==='regional'&&o.regions.length).flatMap(o=>o.regions);},
  active(by){return this.ensure().operations.filter(o=>o.by===by&&o.status==='active'&&o.kind!=='war');},
  allowedPlan(o){if(Game.tag(o.by)!==G.player)return true;const target=Front.find(o.place);if(!target)return true;
   // A general stand-down removes player plans from the list outright; a
@@ -302,7 +332,7 @@ const Strategy={
   territory.gainedKm2=Math.round(territory.gainedKm2);territory.lostKm2=Math.round(territory.lostKm2);territory.netKm2=territory.gainedKm2-territory.lostKm2;
   for(const op of state.operations){if(op.status!=='active'||op.kind==='war')continue;
    const relevant=(issue.front||[]).filter(f=>f.by===op.by&&(op.targets.some(n=>Front.norm(n)===Front.norm(f.n))||op.regions.includes(this.region(Front.find(f.n)||{}))));
-   const done=op.kind==='maneuver'?(issue.maneuvers||[]).filter(m=>m.by===op.by&&op.targets.includes(m.anchor)).some(m=>m.complete):op.regions.length?op.regions.every(r=>Front.shares(r).filter(s=>Front.side(op.by).has(s.tag)).reduce((n,s)=>n+s.p,0)>=.98):op.targets.length&&op.targets.every(n=>{const t=Front.find(n);return t&&(Front.side(op.by).has(Operations.owner(t))||op.kind==='encircle'&&TurnFlow.status(t,op.by).status==='encircled');});
+   const done=op.kind==='maneuver'?(issue.maneuvers||[]).filter(m=>m.by===op.by&&op.targets.includes(m.anchor)).some(m=>m.complete):op.regions.length&&(op.kind==='regional'||!op.targets.length)?op.regions.every(r=>Front.shares(r).filter(s=>Front.side(op.by).has(s.tag)).reduce((n,s)=>n+s.p,0)>=.98):op.targets.length&&op.targets.every(n=>{const t=Front.find(n);return t&&(Front.side(op.by).has(Operations.owner(t))||op.kind==='encircle'&&TurnFlow.status(t,op.by).status==='encircled');});
    const obstacles=issue.obstacles.filter(f=>f.by===op.by&&(op.targets.includes(f.place)||op.regions.some(r=>f.place===Game.regById[r]?.n)));
    op.last={date:issue.to,changed:relevant.length,obstacles:obstacles.slice(0,3),status:done?'done':relevant.length?'advancing':Game.enemies(op.by).length?'stalled':'peace'};
    if(done){op.status='done';op.end=issue.to;}

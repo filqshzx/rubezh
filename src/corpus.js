@@ -5,7 +5,11 @@
 const Corpus={
  list(){return (typeof CORPUS_ORDERS!=='undefined'&&Array.isArray(CORPUS_ORDERS)?CORPUS_ORDERS:[]).filter(o=>o&&o.text&&(!o.side||o.side===G?.player));},
  cats(){return [...new Set(this.list().map(o=>o.cat))];},
- plan({limit=0,batch=4,cats=null}={}){const orders=this.list().filter(o=>!cats||!cats.length||cats.includes(o.cat)).slice(0,limit>0?limit:undefined),size=Math.max(1,Math.min(8,batch|0||4)),batches=[];for(let i=0;i<orders.length;i+=size)batches.push(orders.slice(i,i+size));return {orders,batches};},
+ // A front-wide order (solo) gets a turn of its own: next to other orders of
+ // the batch it would rightly override them and nothing would be tested.
+ plan({limit=0,batch=4,cats=null}={}){const orders=this.list().filter(o=>!cats||!cats.length||cats.includes(o.cat)).slice(0,limit>0?limit:undefined),size=Math.max(1,Math.min(8,batch|0||4)),batches=[];let cur=[];
+  for(const o of orders){if(o.solo){batches.push([o]);continue;}cur.push(o);if(cur.length>=size){batches.push(cur);cur=[];}}
+  if(cur.length)batches.push(cur);return {orders,batches};},
  // Short factual digest of one order's outcome for the judge and the report.
  // Turn-wide facts (captures, stats, stat corrections) live in shared(), once per turn.
  // A compound order is expanded into parts in the issue: its parts are found
@@ -20,7 +24,14 @@ const Corpus={
  digest(iss,n,text){
   const clip=(s,k=400)=>String(s||'').replace(/\s+/g,' ').trim().slice(0,k),idx=this.parts(iss,n,text),many=idx.length>1;
   const order=text||(iss.acts||[])[n-1]||'',nums=idx.map(i=>i+1);
-  let scope=()=>false;try{scope=typeof WarReport!=='undefined'?WarReport.scope(iss,order):scope;}catch(_){}
+  // Front lines belong to ground orders; other orders see only the places they name.
+  let scope=()=>false;try{if(typeof WarReport!=='undefined'){
+   const base=WarReport.scope(iss,order),decs=idx.map(i=>(iss.orderDecisions||[])[i]).filter(Boolean),side=op=>!op.by||Front.side(G.player).has(op.by),key=op=>Front.norm(WarReport.bare(op.n||op.place));
+   const ground=decs.length?decs.some(d=>d.kind==='ground'&&d.mode==='execute'&&!d.pending):typeof Operations!=='undefined'&&Operations.offensive(order);
+   const named=new Set([...decs.flatMap(d=>[...(d.targets||[]),...(d.anchors||[])]),...TurnFlow.targets(order).map(t=>t.name)].map(n=>Front.norm(n))),regs=new Set(decs.flatMap(d=>d.regions||[]));
+   const inRegs=op=>{if(!regs.size)return false;const t=Front.find(WarReport.bare(op.n||op.place));return !!t&&regs.has(Strategy.region(t));},withdraw=decs.some(d=>d.groundType==='withdraw');
+   // A withdrawal is seen in the other side's moves into the abandoned area.
+   scope=ground?op=>base(op)||side(op)&&(named.has(key(op))||inRegs(op))||withdraw&&inRegs(op):named.size?op=>named.has(key(op)):()=>false;}}catch(_){}
   const res=nums.map(k=>(iss.results||[]).find(x=>x.n===k)||{}),label=(i,s)=>many&&s?`Часть ${i+1}: ${s}`:s;
   const join=(f,k)=>clip(res.map((r,i)=>label(i,clip(r[f],k))).filter(Boolean).join(' '),many?k*1.5:k);
   const oks=[...new Set(res.map(r=>r.ok).filter(Boolean))];
@@ -72,7 +83,7 @@ const Corpus={
     rows.push(...batch);
    }
   }finally{restore();Store.paused=false;}
-  return this.last={started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 3',rows,turns};
+  return this.last={started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 4',rows,turns};
  },
  summary(rep){const by=k=>rep.rows.filter(r=>r.verdict===k).length,scores=rep.rows.map(r=>r.score).filter(Number.isFinite);return {total:rep.rows.length,ok:by('ok'),partial:by('partial'),fail:by('fail'),unrated:by('unrated'),avg:scores.length?+(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):null,errors:rep.turns.filter(t=>t.error).length};},
  markdown(rep){

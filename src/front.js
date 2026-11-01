@@ -245,7 +245,11 @@ const Front={
       if(f.fromChain){const fp=this.find(String(f.from||'').replace(/^(от|из|со?)\s+/i,''));if(!fp||typeof Operations==='undefined'||!Front.side(by).has(Operations.owner(fp)))f.from=null;}
       const restore=G.date,restoreDays=this._stepDays;G.date=date;this._stepDays=Math.max(1,D.diff(from,date));
       const targetCell=Combat.anchor(t),defender=targetCell>=0?G.front.tags[this.own[targetCell]]:null,combatDays=Math.min(this._stepDays,f.effortDays||this._stepDays);
-      this.lastDiagnostics=null;let r;try{r=this.capture(t,by,f.size,f);}finally{G.date=restore;this._stepDays=restoreDays;}
+      this.lastDiagnostics=null;let r;try{r=this.capture(t,by,f.size,f);
+       // «После удара — штурмовать Харьков», а город далеко от линии: бой за
+       // него начинается с выхода к городу по приказу игрока, а не с отказа.
+       if(!r&&f.type==='contest'&&by===G.player&&/вне полосы соприкосновения/.test(this.lastReject||'')&&typeof Strategy!=='undefined'&&Strategy.active(by).some(o=>o.kind!=='maneuver'&&o.targets.some(n=>Front.norm(n)===Front.norm(t.name)))){Object.assign(f,{type:'broad',width_km:f.width_km||40,retypedFrom:'contest'});this.lastReject=null;this.lastDiagnostics=null;r=this.capture(t,by,f.size,f);}
+      }finally{G.date=restore;this._stepDays=restoreDays;}
       if(!r){if(this.lastReject)rejected.push({place:f.place,by,reason:this.lastReject,error:typeof Operations==='undefined'?this.lastReject:Operations.error(this.lastReject),internal:point,diagnostics:this.lastDiagnostics});return;}
       if(point)r.state={...(r.state||{}),status:'advancing'};
       if(defender&&Game.enemies(by).includes(defender))engagements.push({name:t.name,pop:t.pop,by,defender,date,days:combatDays,type:r.type});
