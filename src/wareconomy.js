@@ -109,7 +109,7 @@ const WarEconomy = {
   },
   // Newspaper events for the war economy: an aid package arriving or a new
   // round of sanctions. Thresholds are announced once, not every turn.
-  news(from, to) {
+  news(from, to, issue) {
     const out = [], w = this.war();
     if (!w) return out;
     const a = this.ensure().aid.UKR, last = (a.delivered || []).slice(-1)[0];
@@ -126,9 +126,12 @@ const WarEconomy = {
     for (const mark of [1, 3, 5]) {
       if (level >= mark && (s.announced || 0) < mark) {
         s.announced = mark;
+        // Если ИИ мира уже написал о санкциях в этом выпуске (с именами и
+        // суммами), безликая заглушка не нужна — порог просто отмечается.
+        if (issue && (issue.events || []).some(e => e.world && /санкц|эмбарго|SWIFT/i.test((e.title || '') + ' ' + (e.text || '')))) continue;
         out.push({
           date: to,
-          title: mark >= 3 ? 'Санкции ужесточены' : 'Новый пакет санкций',
+          title: mark >= 5 ? 'Санкции: Россия в почти полной изоляции' : mark >= 3 ? 'Санкции ужесточены: банки, оборудование, технологии' : 'Запад ввёл санкции против финансов и экспорта России',
           text: mark >= 3
             ? 'Против России введены новые ограничения: под удар попали банки, поставки оборудования и технологии.'
             : 'Введён очередной пакет санкций. Ограничения касаются финансов и экспорта.',

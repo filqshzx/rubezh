@@ -62,7 +62,7 @@ const UI={
     $('#tMe').innerHTML=this.av(G.player)+`<div><b>${esc(c.L)}</b> · ${esc(Game.cn(G.player))}</div>`; $('#tMe').onclick=()=>{ MapV.focusOn(G.player); this.countryCard(G.player); };
     const td=$('.tdate'); if(td){ td.style.cursor='pointer'; td.title='Полный выпуск периода'; td.onclick=()=>this.paper(G.issues.length-1); }
     const s=AI.stats(); $('#tAi').innerHTML=window.AI_MOCK?'<span>демо‑режим ИИ</span>':s.th?`<span>${esc(s.pname.replace(/ \(.*\)/,''))} · запросов сегодня: <b>${s.per.reduce((a,p)=>a+p.used,0)}</b></span>`:`<span class="${s.smart<5?'lo':''}">Ходы: <b>${s.smart}</b></span><span class="${s.lite<20?'lo':''}">Чаты: <b>${s.lite}</b></span>`;
-    $('#tPaperN').textContent=G.issues.length; const un=Object.values(G.threads).reduce((s,t)=>s+(t.unread||0),0); $('#tabRn').textContent=un||''; $('#tabLn').textContent=G.drafts.length||'';
+    {const pn=$('#tPaperN');if(pn)pn.textContent=G.issues.length;} const un=Object.values(G.threads).reduce((s,t)=>s+(t.unread||0),0); $('#tabRn').textContent=un||''; $('#tabLn').textContent=G.drafts.length||'';
     const dc=$('#dockChatsN'); if(dc) dc.textContent=un||'';
   },
   renderComposer(){
@@ -101,7 +101,7 @@ const UI={
     this._tourEnd?.(false);this._planEnd?.();this.closeCard();MapV.presentationMarks=list; MapV.tourIds=list.map(m=>m.id); let i=0, timer=null; const box=$('#tourBox');
     const end=(complete=true)=>{if(this._tourEnd!==end)return;this._tourEnd=null;clearTimeout(timer); StrikeFX.stop();box.classList.remove('on'); MapV.tourCur=null; MapV.dirty=true;  document.removeEventListener('keydown',key);MapV.presentationMarks=[];MapV.tourIds=null;if(complete)done&&done(); };
     const show=()=>{ clearTimeout(timer); if(i>=list.length) return end(); const mk=list[i]; MapV.tourCur=mk.id; MapV.flyTo(mk.lon,mk.lat,Math.max(MapV.z,26));const duration=StrikeFX.play(mk)?StrikeFX.duration():3500;
-      box.innerHTML=`<div class="d">${esc(D.ru(mk.date))}${mk.engine==='strike'?' · Схема залпа':''}${mk.tag?' · '+esc(Game.cn(mk.tag)):''}</div><h3>${esc(mk.title)}</h3><p>${esc(mk.text)}</p><div class="tprog"><i></i></div><div class="tb"><div class="dots">${list.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><div class="sp"></div><button class="btn ghost sm" id="tSkip">${done?'К газете':'Закрыть'}</button><button class="btn pri sm" id="tNext">${i<list.length-1?'Далее →':(done?'Газета →':'Готово')}</button></div>`;
+      box.innerHTML=`<div class="d">${esc(D.ru(mk.date))}${mk.engine==='strike'?' · Схема залпа':''}${mk.tag?' · '+esc(Game.cn(mk.tag)):''}</div><h3>${esc(mk.title)}</h3><p>${esc(mk.text)}</p><div class="tprog"><i></i></div><div class="tb"><div class="dots">${list.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><div class="sp"></div><button class="btn ghost sm" id="tSkip">${done?'Весь выпуск':'Закрыть'}</button><button class="btn pri sm" id="tNext">${i<list.length-1?'Далее →':(done?'Весь выпуск →':'Готово')}</button></div>`;
       box.classList.add('on'); const bar=box.querySelector('.tprog i'); bar.style.transition='none'; bar.style.width='0'; requestAnimationFrame(()=>{ bar.style.transition='width '+duration+'ms linear'; bar.style.width='100%'; });
       $('#tNext').onclick=()=>{ i++; show(); }; $('#tSkip').onclick=end; timer=setTimeout(()=>{ i++; show(); },duration); };
     const key=e=>{ if(e.key==='Escape')return end();if(e.key==='ArrowRight'||e.key===' '){ e.preventDefault(); i++; show(); } };
@@ -143,7 +143,7 @@ const UI={
      // остаются в полном выпуске, но не в плеере. Карточки с изменениями
      // карты (захваты) попадают в плеер всегда — их тело и есть карта.
      if(e.stub) continue;
-     if(!ch&&String(e.text||'').length<150) continue;
+     if(!ch&&String(e.text||'').length+String(e.quote||'').length<150) continue;
      items.push({date:e.date,ev:e,ch});
     }
     items.sort((x,y)=>x.date<y.date?-1:1);

@@ -115,7 +115,7 @@ const Economy={
   // Peace removes the war-time structural rate from every country.
   if(typeof WarEconomy!=='undefined'&&!WarEconomy.war())for(const c of Object.values(G.C))if(c.s&&'grStructural' in c.s)delete c.s.grStructural;
   issue.economy=rows;
-  if(typeof WarEconomy!=='undefined')for(const e of WarEconomy.news(from,to))issue.events.push(e);
+  if(typeof WarEconomy!=='undefined')for(const e of WarEconomy.news(from,to,issue))issue.events.push(e);
   for(const a of accepted){
    let r=issue.results.find(x=>x.n===a.n);if(!r){r={n:a.n};issue.results.push(r);}
    if(a.error){Object.assign(r,{ok:'ошибка',kind:'civilian',text:a.error,error:a.error});continue;}

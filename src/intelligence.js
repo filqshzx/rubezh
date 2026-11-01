@@ -145,7 +145,20 @@ const Intelligence={
   }
   state.history=state.history.slice(-80);return rows;
  },
+ // Живой рассказ ИИ об ударе игрока остаётся главным текстом карточки, если
+ // движок подтвердил хотя бы одно поражение и рассказ не заявляет захватов.
+ // Сухой проверенный список уходит в «Читать подробности».
+ story(rows,issue,ai){
+  if(!rows.some(s=>s.success))return null;
+  const clean=t=>typeof WarReport!=='undefined'?WarReport.clean(t):String(t||'');
+  const safe=t=>t&&t.length>=40&&!(typeof TurnFlow!=='undefined'&&TurnFlow.claim(t));
+  for(const e of ai||[]){const text=clean(e.text).trim();if(safe(e.title+'. '+text))return {title:clean(e.title).trim().slice(0,140),text:text.slice(0,700)};}
+  const ns=new Set(rows.map(s=>s.n).filter(n=>n!=null));
+  for(const r of issue.results||[]){if(!ns.has(r.n))continue;const text=clean(r.reportedText||r.text).trim();if(safe(text))return {title:null,text:text.slice(0,700)};}
+  return null;
+ },
  publish(issue){
+  const aiStories=[];
   const launched=(issue.strikes||[]).filter(s=>s.attempted&&!s.error);
   if(launched.length||issue.acts.some(a=>this.strikeOnly(a))){
    // Discard provider-authored strike markers for these orders: their damage
@@ -154,7 +167,7 @@ const Intelligence={
     const replace=m.issue===issue.n&&(!m.tag||m.tag===G.player)&&m.engine!=='combat'&&m.engine!=='strike'&&/ракет|авиаудар|обстрел|бомбард|нанес.{0,12}удар|удар (?:по|нанес)/i.test(m.title+' '+m.text);
     if(replace)removed.add(m.id);return !replace;
    });issue.marks=issue.marks.filter(id=>!removed.has(id));
-   if(issue.acts.some(a=>this.strikeOnly(a)))issue.events=issue.events.filter(e=>(e.tags||[])[0]!==G.player||!/ракет|авиаудар|обстрел|бомбард|нанес.{0,12}удар|удар по/i.test(e.title+' '+e.text));
+   if(issue.acts.some(a=>this.strikeOnly(a)))issue.events=issue.events.filter(e=>{const drop=(e.tags||[])[0]===G.player&&/ракет|авиаудар|обстрел|бомбард|нанес.{0,12}удар|удар по/i.test(e.title+' '+e.text);if(drop&&e.world)aiStories.push(e);return !drop;});
   }
   for(const [i,s] of (issue.strikes||[]).entries()){
    if(!s.attempted||s.error||!Number.isFinite(s.lon)||!Number.isFinite(s.lat))continue;
@@ -165,7 +178,11 @@ const Intelligence={
   for(const by of new Set(launched.map(s=>s.by))){const rows=launched.filter(s=>s.by===by);
    // Three text formats: a single object, a group, or a news digest.
    const digest=typeof Infra==='undefined'?null:Infra.digest(rows,by);
-   if(digest)issue.events.push({date:rows[0].date,title:digest.title,text:digest.text,details:digest.detail,tags:[by],imp:rows.length>=4?3:2,strikeVerified:true});
+   const story=by===G.player?this.story(rows,issue,aiStories):null;
+   if(digest&&story)issue.events.push({date:rows[0].date,title:story.title||digest.title,text:story.text,details:[digest.text,digest.detail].filter(Boolean).join('\n'),tags:[by],imp:rows.length>=4?3:2,strikeVerified:true,strikeNarrated:true});
+   else if(digest)issue.events.push({date:rows[0].date,title:digest.title,text:digest.text,details:digest.detail,tags:[by],imp:rows.length>=4?3:2,strikeVerified:true});
+   else if(story){const sum=`${Game.cn(by)}: удары выполнены по целям: ${rows.map(s=>s.place).join(', ')}. ${rows.every(s=>s.success)?'Поражение целей подтверждено.':'Часть целей поражена, остальные результаты уточняются.'}`;
+    issue.events.push({date:rows[0].date,title:story.title||(rows.length===1?`Удар: ${(rows[0].objectId&&typeof Infra!=='undefined'&&Infra.byId(rows[0].objectId)?.name)||rows[0].targetName||rows[0].place}`:rows.some(s=>s.mass)?'Массированная воздушная атака':'Удары по целям противника'),text:story.text,details:sum,tags:[by],imp:2,strikeVerified:true,strikeNarrated:true});}
    else issue.events.push({date:rows[0].date,title:rows.length===1?`Удар: ${(rows[0].objectId&&typeof Infra!=='undefined'&&Infra.byId(rows[0].objectId)?.name)||rows[0].targetName||rows[0].place}`:rows.some(s=>s.mass)?'Массированная воздушная атака':'Удары по целям противника',text:`${Game.cn(by)}: удары выполнены по целям: ${rows.map(s=>s.place).join(', ')}. ${rows.every(s=>s.success)?'Поражение целей подтверждено.':rows.some(s=>s.success)?'Часть целей поражена, остальные результаты уточняются.':'Результаты поражения целей уточняются.'}`,tags:[by],imp:2,strikeVerified:true});}
   for(let n=1;n<=issue.acts.length;n++)if(this.strikeOnly(issue.acts[n-1])){let r=issue.results.find(r=>r.n===n);if(!r){r={n};issue.results.push(r);}}
  },

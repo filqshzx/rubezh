@@ -68,6 +68,25 @@ const TurnFlow={
  text(s,by,date,issue){return WarReport.text(s,by,date,issue);},
  sideKey(tag){const side=Front.side(tag);return side.has('RUS')?'RUS':side.has('UKR')?'UKR':tag;},
  memory(raw){const text=String(raw||'').split('БОЕВОЙ РЕЕСТР')[0].split(/(?<=[.!?])\s+|\n+/).filter(s=>!this.military(s)&&!this.claim(s)).join(' ').trim().slice(-1500);return text+'\n'+this.ledger();},
+ // Направление фронта по координатам пункта (для сводки «Юг: …»).
+ sector(t){
+  const lon=+t?.lon,lat=+t?.lat;if(!Number.isFinite(lon)||!Number.isFinite(lat))return 'Другие участки';
+  if(lat<47.95&&lon<38.2)return 'Юг';
+  if(lat>=49.4&&lon>=35.6)return 'Харьковское направление';
+  if(lon>=36.8)return 'Донбасс';
+  if(lat>=50.2)return 'Север';
+  return lon<29?'Запад':'Центр';
+ },
+ // Сводка одним абзацем: по предложению на направление, а не «X: … установили
+ // контроль над городом» для каждого пункта подряд.
+ summaryText(notes){
+  const gen={RUS:'российских войск',UKR:'украинских войск',DPR:'подразделений ДНР',LPR:'подразделений ЛНР'},groups=new Map();
+  for(const n of notes){const t=Front.find(n.name)||{},status=/^Окружение/.test(n.title)?'encircled':'captured',key=this.sector(t)+'|'+n.tags[0]+'|'+status;
+   if(!groups.has(key))groups.set(key,{sector:this.sector(t),by:n.tags[0],status,names:[],pop:0});const g=groups.get(key);g.names.push({name:n.name,pop:n.pop||0});g.pop=Math.max(g.pop,n.pop||0);}
+  const list=a=>a.length===1?a[0]:a.slice(0,-1).join(', ')+' и '+a.at(-1);
+  return [...groups.values()].sort((a,b)=>b.pop-a.pop).map(g=>{const names=list(g.names.sort((a,b)=>b.pop-a.pop).map(x=>x.name)),who=gen[g.by]||('войск государства «'+Game.cn(g.by)+'»');
+   return g.status==='encircled'?`${g.sector}: в окружении ${who} — ${names}.`:`${g.sector}: под контролем ${who} — ${names}.`;}).join(' ');
+ },
  verify(iss,d={}){
   if(iss.reportingRules===7)return;
   const corrected=[],events=[],covered=new Set();
@@ -99,7 +118,7 @@ const TurnFlow={
   }
   if(notes.length<3)events.push(...notes.map(({pop,name,...e})=>e));
   else{const top=notes.slice().sort((a,b)=>b.pop-a.pop),names=notes.length===3?top.map(n=>n.name).join(', '):top.slice(0,2).map(n=>n.name).join(', ')+` и ещё ${notes.length-2}`;
-   events.push({date:notes.reduce((m,n)=>n.date>m?n.date:m,notes[0].date),title:`Изменения на фронте: ${names}`,text:notes.map(n=>n.text).join(' '),tags:[...new Set(notes.map(n=>n.tags[0]))],imp:2,frontVerified:true,frontSummary:true});}
+   events.push({date:notes.reduce((m,n)=>n.date>m?n.date:m,notes[0].date),title:`Изменения на фронте: ${names}`,text:this.summaryText(notes),details:notes.map(n=>n.text).join('\n'),tags:[...new Set(notes.map(n=>n.tags[0]))],imp:2,frontVerified:true,frontSummary:true});}
   iss.events=events.sort((a,b)=>a.date.localeCompare(b.date));
   if(this.claim(iss.head)&&(this.targets(iss.head).length||this.military(iss.head))){
    const ts=this.targets(iss.head),by=G.player,siege=/осад|окруж|кольц/i.test(iss.head)&&!/взят|падени|капитул|захват|контрол/i.test(iss.head);

@@ -297,3 +297,8 @@ textarea{width:100%;resize:none;padding:11px 13px;border-radius:14px;background:
 .briefing h2{margin:6px 0 4px}.brief-row{padding:12px 0;border-top:1px solid var(--line)}.brief-row:first-of-type{border-top:0}
 .brief-from{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut2)}.brief-row h3{margin:3px 0 4px;font-size:15px}.brief-row p{margin:0;line-height:1.5}
 .brief-row details{margin-top:6px}.brief-row summary{cursor:pointer;color:var(--mut);font-size:12px}
+
+/* Хроника: причина события и прямая речь */
+.ev-cause{font-size:12px;opacity:.72;margin:2px 0 6px;font-style:italic}
+.ev-quote{margin:6px 0 4px;padding:4px 0 4px 10px;border-left:2px solid rgba(241,220,166,.55);font-size:13px;opacity:.92}
+.ev-quote b{font-weight:600}

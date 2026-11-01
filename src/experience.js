@@ -180,10 +180,16 @@ const Experience={
    if(project&&/принят.{0,25}вооруж|заверш.{0,20}испытан/i.test(text)){const old=e.title;e.reportedTitle=old;e.title='Разработка: «'+project.name+'»';e.text=project.type+' «'+project.name+'» ещё проходит подготовку и испытания. План принятия — '+D.ru(project.serviceDate)+'.';e.developmentVerified=true;if(issue.head===old)issue.head=e.title;}
   }
  },
+ // Прямая речь: «Шольц: текст» → жирное имя и текст в кавычках.
+ quoteHtml(q){
+  const m=String(q||'').match(/^\s*([^:«»"]{2,60}?)\s*:\s*(.+)$/);if(!m)return '';
+  const said=m[2].trim().replace(/^[«"„“]+|[»"“”]+$/g,'');if(!said)return '';
+  return `<blockquote class="ev-quote"><b>${esc(m[1])}:</b> «${esc(said)}»</blockquote>`;
+ },
  article(event,issue,index,used,opts={}){
   const p=opts.noPhoto?null:(event.imp>=2&&used.size<2?this.photo(event,issue,used):null),loc=this.place(event,issue);
   const tags=(event.tags||[]).map(t=>Game.cn(t)).filter(Boolean).join(' · ');
-  return `<article class="ev i${event.imp} ${p?'illustrated':''}"><div class="d">${esc(D.ru(event.date))}${tags?' · '+esc(tags):''}${event.siteVerified?' · По вашему поручению':event.developmentVerified?' · Наука и разработки':''}</div><h4>${esc(event.title)}</h4>${p?`<figure><img src="${p.data}" alt="${esc(p.title)}"${p.focus?` style="object-position:${p.focus}"`:""} loading="lazy"><figcaption>Иллюстрация · уменьшено, ч/б · ${esc(p.author)} · <a href="${p.source}" target="_blank" rel="noopener">${esc(p.license)}</a></figcaption></figure>`:''}<p>${esc(this.excerpt(event.text))}</p>${event.text.length>260||event.details?`<details class="result-details"><summary>Читать подробности</summary><p>${esc(event.text)}</p>${event.details?'<p>'+esc(event.details)+'</p>':''}</details>`:''}${loc&&!opts.inline?`<button class="paper-location" data-news-place="${index}">Показать на карте ↗</button>`:''}</article>`;
+  return `<article class="ev i${event.imp} ${p?'illustrated':''}"><div class="d">${esc(D.ru(event.date))}${tags?' · '+esc(tags):''}${event.siteVerified?' · По вашему поручению':event.developmentVerified?' · Наука и разработки':''}</div><h4>${esc(event.title)}</h4>${event.cause?`<div class="ev-cause">${esc(/^(?:после|из-за|на фоне|в связи|вслед|по итогам)/i.test(event.cause)?event.cause.charAt(0).toUpperCase()+event.cause.slice(1):'В ответ на: '+event.cause)}</div>`:''}${p?`<figure><img src="${p.data}" alt="${esc(p.title)}"${p.focus?` style="object-position:${p.focus}"`:""} loading="lazy"><figcaption>Иллюстрация · уменьшено, ч/б · ${esc(p.author)} · <a href="${p.source}" target="_blank" rel="noopener">${esc(p.license)}</a></figcaption></figure>`:''}<p>${esc(this.excerpt(event.text))}</p>${this.quoteHtml(event.quote)}${event.text.length>260||event.details?`<details class="result-details"><summary>Читать подробности</summary><p>${esc(event.text)}</p>${event.details?'<p>'+esc(event.details)+'</p>':''}</details>`:''}${loc&&!opts.inline?`<button class="paper-location" data-news-place="${index}">Показать на карте ↗</button>`:''}</article>`;
  },
  focus(event,issue){const p=this.place(event,issue);if(!p)return;UI.closeModal();UI.closeCard();MapV.presentationMarks=[{...p,id:p.id||'news_focus',issue:issue.n}];MapV.flyTo(p.lon,p.lat,Math.max(26,Math.min(60,MapV.z)));UI.markPop(MapV.presentationMarks[0]);},
  preview(text){

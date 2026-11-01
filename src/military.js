@@ -73,7 +73,7 @@ const Military={
   let shown=0;
   for(const [tag,s] of Object.entries(this.ensure().sides))for(const p of s.programs){const q=this.projectState(p,tag,issue.to);if(!q)continue;
    if(q.stage!=='deployed'){
-    if(tag===G.player&&p.project.lastStage!==q.stage&&shown<3){shown++;issue.events.push({date:issue.to,title:({design:'Начата разработка',trials:'Испытания проекта',introduction:'Подготовка к внедрению',paused:'Работы приостановлены'})[q.stage]+': «'+q.name+'»',text:q.type+' «'+q.name+'». Назначение: '+q.purpose+'. '+(q.stage==='paused'?'Дальнейшие сроки зависят от возобновления работ.':'План принятия — '+D.ru(q.serviceDate)+'.'),tags:[tag],imp:2,developmentVerified:true});}
+    if(tag===G.player&&p.project.lastStage!==q.stage&&shown<3){shown++;issue.events.push({date:issue.to,title:({design:'Начата разработка',trials:'Испытания проекта',introduction:'Подготовка к внедрению',paused:'Работы приостановлены'})[q.stage]+': «'+q.name+'»',text:String(q.type||'').charAt(0).toUpperCase()+String(q.type||'').slice(1)+' «'+q.name+'». Назначение: '+q.purpose+'. '+(q.stage==='paused'?'Дальнейшие сроки зависят от возобновления работ.':'План принятия — '+D.ru(q.serviceDate)+'.'),tags:[tag],imp:2,developmentVerified:true});}
     p.project.lastStage=q.stage;continue;
    }
    p.project.lastStage=q.stage;if(p.project.notified)continue;p.project.notified=true;
@@ -86,7 +86,7 @@ const Military={
  narrative(kinds,issue,order){let rows=(issue.developmentProjects||[]).filter(p=>p.tag===G.player&&kinds.includes(p.kind));
   // Ответ на приказ — о проекте этого приказа, а не о самом свежем.
   const own=order?rows.filter(p=>p.order===String(order).slice(0,240)||this.quoted(order).includes(p.name)):[];if(own.length)rows=own;if(!rows.length)return '';
-  return rows.slice(-2).map(p=>`${p.type} «${p.name}»: `+(p.stage==='deployed'?`испытания завершены, принят на вооружение ${D.ru(p.serviceDate)}.`:p.stage==='paused'?'работы приостановлены; срок принятия требует пересмотра.':`испытания до ${D.ru(p.trialEnd)}, план принятия на вооружение — ${D.ru(p.serviceDate)}.`)).join(' ')+(rows.every(p=>p.stage==='paused')?'':' Сроки предполагают продолжение работ.');
+  return rows.slice(-2).map(p=>`${String(p.type||'').charAt(0).toUpperCase()+String(p.type||'').slice(1)} «${p.name}»: `+(p.stage==='deployed'?`испытания завершены, принят на вооружение ${D.ru(p.serviceDate)}.`:p.stage==='paused'?'работы приостановлены; срок принятия требует пересмотра.':`испытания до ${D.ru(p.trialEnd)}, план принятия на вооружение — ${D.ru(p.serviceDate)}.`)).join(' ')+(rows.every(p=>p.stage==='paused')?'':' Сроки предполагают продолжение работ.');
  },
  // Program growth IS world favorability, not map math: on normal the world is
  // a little kinder to everyone's development. Sieges, supply and frontage stay

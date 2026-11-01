@@ -1,7 +1,7 @@
 // Рассказчик: второй проход хода. ИИ мира уже принял решения, код их
 // зафиксировал; рассказчик переписывает заголовок и заметки только по этим
-// фактам. Сначала — детерминированная чистка (ремонт в окружении, точные
-// цифры о противнике), затем — по желанию — литературная правка ИИ.
+// фактам. Только детерминированная чистка (ремонт в окружении, точные
+// цифры о противнике) — без переписывания ИИ.
 const Narrator={
  // Заметка, обещающая восстановление в отрезанном или занятом районе.
  repairClaim:/восстанов|ремонт|отстро|возобнов\S*\s+(?:работ|производств)|запущен|введ\S*\s+в\s+строй/i,
@@ -32,33 +32,10 @@ const Narrator={
   for(const e of iss.events||[])if(!e.world)rows.push(`подтверждено: ${e.title}`);
   return rows.slice(0,60);
  },
- async write(iss,progress){
-  const fixed=this.sanitize(iss);
-  const drafts=(iss.events||[]).map((e,i)=>({e,i})).filter(x=>x.e.world);
-  if(!drafts.length||typeof AI==='undefined'||!AI.hasKey()||window.AI_MOCK)return {fixed,rewritten:0};
-  if(progress)progress('Редакция сверяет заметки с итогами хода…');
-  const prompt=`Ты — выпускающий редактор газеты «Мировой вестник» (${D.ru(iss.from)} — ${D.ru(iss.to)}). Игрок — руководитель: ${Game.cn(G.player)}.
-ФАКТЫ ХОДА (зафиксированы игрой, только они — правда):
-${this.facts(iss).join('\n')||'— существенных изменений нет'}
-ЧЕРНОВИКИ ЗАМЕТОК:
-${drafts.map((x,k)=>`${k+1}. ${x.e.title} — ${x.e.text}`).join('\n')}
-Перепиши черновики как короткие газетные заметки (2–4 предложения). Правила:
-- не добавляй взятых городов, окружений и ударов, которых нет в фактах; если черновик им противоречит — исправь по фактам;
-- о противнике игрока — без точных цифр (поддержка, потери, снабжение): только «по оценкам», «по данным разведки»;
-- точные числа допустимы только для публичной статистики из фактов;
-- в окружённом районе не бывает ремонта и строительства;
-- тон — сдержанный, как у агентства новостей.
-Ответ — JSON: {"headline":"...","events":[{"n":1,"title":"...","text":"..."}]}`;
-  try{
-   const {data}=await AI.call('lite',{system:'Отвечай только JSON без пояснений.',prompt,temp:.5,max:4096,think:'low',timeout:60000,json:true});
-   let n=0;const known=new Set([...(iss.front||[]).map(f=>Front.norm(f.n))]);
-   for(const r of (data&&data.events)||[]){const x=drafts[+r.n-1];if(!x||!r.title||!r.text)continue;
-    const text=String(r.text),title=String(r.title);
-    // Новый территориальный успех, которого нет в фактах, — отказ.
-    if(TurnFlow.claim(title+'. '+text)&&TurnFlow.targets(title+'. '+text).some(t=>!known.has(Front.norm(t.name))&&!TurnFlow.claim(x.e.title+'. '+x.e.text)))continue;
-    x.e.draftTitle=x.e.draftTitle||x.e.title;x.e.title=title.slice(0,160);x.e.text=text.slice(0,900);x.e.narrated=true;n++;}
-   if(data&&data.headline&&String(data.headline).length<160)iss.head=String(data.headline);
-   this.sanitize(iss);return {fixed,rewritten:n};
-  }catch(e){console.warn('Narrator.write',e);return {fixed,rewritten:0};}
+ // Литературная правка ИИ («тон агентства новостей») убрана: она стирала
+ // конкретику — имена, суммы, цитаты. Правила фактов теперь в основном промпте,
+ // а здесь остаётся только детерминированная чистка. Экономит один запрос за ход.
+ async write(iss){
+  return {fixed:this.sanitize(iss),rewritten:0};
  }
 };

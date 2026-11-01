@@ -56,6 +56,11 @@ const WarReport={
    // date: never call it "held by the defenders" next to the capture note.
    const takenLater=t=>issue&&date&&date<(issue.to||'')&&(issue.front||[]).some(c=>c.state==='captured'&&Front.norm(c.n)===Front.norm(t.name)&&Front.side(by||G.player).has(c.by)&&c.date>date);
    const states=targets.map(t=>{const status=TurnFlow.statusAt(t,by,date).status;return {t,status:status!=='captured'&&takenLater(t)?'advancing':status};});
+   // Предложение ИИ, которое карта полностью подтверждает (город взят в этом
+   // периоде или действительно окружён), остаётся живым текстом без шаблона.
+   const siege=/осад|окруж|кольц/i.test(sentence)&&!/взят|взял|падени|капитул|захват|контрол/i.test(sentence),need=siege?'encircled':'captured';
+   const fresh=t=>!issue||(issue.front||[]).some(c=>Front.norm(c.n)===Front.norm(t.name)&&(c.state||'captured')===need&&Front.side(by||G.player).has(c.by));
+   if(states.every(x=>x.status===need&&fresh(x.t)))return this.clean(sentence);
    if(states.length>2&&states.every(x=>x.status==='inactive'))return 'Заявленные территориальные цели пока не достигнуты; линия контроля на этих участках существенно не изменилась.';
    return states.slice(0,3).map(({t,status})=>this.describe(t,by||G.player,status,(issue?.frontRejected||[]).find(r=>Front.norm(r.place)===Front.norm(t.name)))).join(' ');
   }).join(' ');

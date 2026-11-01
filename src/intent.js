@@ -1,5 +1,13 @@
 // Classify the player's intention before any subsystem grants effects.
 const Intent={
+ // Заголовок карточки поручения: не сырой текст приказа строчными буквами,
+ // а короткая фраза с заглавной буквы, обрезанная по слову.
+ eventTitle(goal){
+  let t=String(goal||'').replace(/\s*\[(?:разведка|операция):[^\]]+\]/gi,'').replace(/\s+/g,' ').trim();
+  t=t.split(/(?<=[.!?;])\s+/)[0].replace(/[.;!?,:\s]+$/,'');
+  if(t.length>80){t=t.slice(0,80);const k=t.lastIndexOf(' ');t=(k>40?t.slice(0,k):t).replace(/[,;:\s—-]+$/,'')+'…';}
+  return t?t.charAt(0).toUpperCase()+t.slice(1):'Поручение';
+ },
  kinds:['initiative','ground','strike','recon','industry','recovery','welfare','tax','technology','adaptation','training','logistics','military_production'],
  contract(a){return a?.decision?.v===1&&a.decision.source===a.t?a.decision:null;},
  lookup(text){const rows=[...(G.acts||[]),...(G.drafts||[])];for(let i=rows.length-1;i>=0;i--)if(rows[i].t===text&&this.contract(rows[i]))return this.contract(rows[i]);return null;},
@@ -252,7 +260,7 @@ const Intent={
       const id=record.id+':'+issue.to+':'+i;if(!record.facts.some(q=>q.id===id))record.facts.push({id,domain:f.domain,actor:f.actor,text:WarReport.clean(f.text).slice(0,600),date:issue.to});
      }
      issue.assignmentChanges.push({id:record.id,status:record.status,text:record.report});
-     if(!n&&(!previous||previous.status!==record.status||supplied.facts?.length))issue.events.push({date:issue.to,title:record.goal.slice(0,100),text:record.report,tags:[G.player],imp:2,assignmentId:record.id});
+     if(!n&&(!previous||previous.status!==record.status||supplied.facts?.length))issue.events.push({date:issue.to,title:Intent.eventTitle(record.goal),text:record.report,tags:[G.player],imp:2,assignmentId:record.id});
     }
    }
    if(n){let r=issue.results.find(r=>r.n===n);if(!r){r={n};issue.results.push(r);}
