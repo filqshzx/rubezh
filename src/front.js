@@ -236,7 +236,7 @@ const Front={
       // not an order; the player must name a target, a region or the whole front.
       if(typeof Strategy!=='undefined'&&by===G.player){
        const holder=typeof Operations==='undefined'?null:Operations.owner(t);
-       if(holder&&Front.side(by).has(holder)){rejected.push({place:t.name,by,reason:'Город уже под контролем',error:'Город уже под контролем'});return;}
+       if(holder&&Front.side(by).has(holder)){const why=point?'Участок уже под контролем':'Город уже под контролем';rejected.push({place:t.name,by,reason:why,error:why});return;}
        // An ongoing maneuver is itself a standing order and keeps running.
        const maneuver=f.maneuverId&&(G.front.maneuvers||[]).some(m=>m.id===f.maneuverId&&m.by===by&&Maneuvers.active(m));
        if(!maneuver&&!Strategy.covers(t,by)){rejected.push({place:t.name,by,reason:'Нет действующего приказа на наступление',error:'Нет действующего приказа на наступление'});return;}

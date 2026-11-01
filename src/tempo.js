@@ -53,11 +53,24 @@ const Tempo={
  // cannot reach this period, so the story does not promise it.
  precheck(acts,days){
   try{if(!Front.ensure())return '';days=Math.max(1,days||7);const rows=[],me=G.player;
-   (acts||[]).forEach((a,i)=>{const t=String(a?.t||'');if(!t||typeof Intent!=='undefined'&&(a.projectCommand||Intent.contract?.(a)))return;const notes=[];
-    if(typeof Intelligence!=='undefined'&&Intelligence.strikeOrder(t)){
+   const P=G.strikePins,pins=P&&P.turn===G.turn&&P.date===G.date&&Array.isArray(P.rows)?P.rows:[];let pinned=false;
+   (acts||[]).forEach((a,i)=>{const t=String(a?.t||'');if(!t)return;const notes=[];
+    // 2.0 beta 5: the strike outcome is already rolled (Intelligence.forecast).
+    const own=pins.filter(p=>p.n===i+1&&p.text===t);
+    if(own.length){const name=p=>(p.name||p.place||'цель')+(p.report?' (по донесению разведки)':''),list=r=>[...new Set(r.map(name))].slice(0,12).join('; ');
+     const hit=own.filter(p=>!p.error&&p.success),miss=own.filter(p=>!p.error&&!p.success),err=own.filter(p=>p.error);
+     if(hit.length)notes.push('удар — поражение подтвердится: '+list(hit));
+     if(miss.length)notes.push('удар — поражение НЕ подтвердится (ПВО, РЭБ, промахи): '+list(miss));
+     for(const p of err.filter((p,k)=>err.findIndex(q=>q.error===p.error)===k))notes.push(p.thirdParty?`${p.place} — территория государства «${Game.cn(p.thirdParty)}», с которым нет войны: движок удар не выполнит; не описывай удар и реакцию на него как состоявшиеся`:`удар не будет нанесён (${String(p.error).replace(/[.\s]+$/,'').toLowerCase()}) — не описывай его как состоявшийся`);
+     if(hit.length||miss.length)pinned=true;}
+    if(typeof Intent!=='undefined'&&(a.projectCommand||Intent.contract?.(a))){if(notes.length)rows.push(`${i+1}. ${notes.join('; ')}`);return;}
+    if(!own.length&&typeof Intelligence!=='undefined'&&Intelligence.strikeOrder(t)){
      const f=Intelligence.foreign?.(t)||TurnFlow.targets(t).map(x=>({t:x,owner:Operations.owner(x)})).find(x=>x.owner&&x.owner!==me&&!Front.side(me).has(x.owner)&&!Game.enemies(me).includes(x.owner));
      if(f)notes.push(`${f.t.name} — территория государства «${Game.cn(f.owner)}», с которым нет войны: движок удар не выполнит; не описывай удар и реакцию на него как состоявшиеся`);}
-    else if(/взять|возьм|захват|окруж|штурм|наступ|освобод|прорв|выйти\s+к|дойти/i.test(t)&&!/не\s+(?:наступ|атак|штурм)|отвест|отступ|оборон|останов|прекрат|приостанов|отмен/i.test(t)){
+    else if(/взять|возьм|захват|окруж|штурм|наступ|освобод|прорв|выйти\s+к|дойти|коридор|продолж|продвин|занять|овладе|развива|пробить|отрез|перерез/i.test(t)&&!/не\s+(?:наступ|атак|штурм)|отвест|отступ|оборон|останов|прекрат|приостанов|отмен|переговор/i.test(t)){
+     // «Наступать везде»: which larger towns the period really allows.
+     if(/везде|повсеместн|по\s+всему\s+фронту|на\s+всех\s+направлени|всем\s+фронтом|на\s+вс[её]м\s+фронте|по\s+всей\s+линии/i.test(t)){const ok=this.reach(me,16).filter(e=>e.days<=days).map(e=>e.name);
+      notes.push(`наступление по всему фронту делит силы: из городов от 15 тыс. жителей за ${days} дн. досягаемы только ближние${ok.length?' ('+ok.slice(0,6).join(', ')+')':' — таких нет'}, и не все сразу; дальние города — только продвижение и выход на подступы, не объявляй их взятыми`);}
      for(const x of TurnFlow.targets(t).slice(0,4)){const e=this.estimate(x,me);if(!e)continue;
       if(e.held)notes.push(`${x.name} уже под контролем вашей стороны — нового взятия не будет`);
       else if(e.unreachable)notes.push(`${x.name}: нет сухопутного пути с текущей линии фронта`);
@@ -68,6 +81,7 @@ const Tempo={
        notes.push(`${x.name}: ~${e.km} км, нужно ~${e.days} дн. с учётом штурма — за ${days} дн. не взять; `+(left<=30?`за период реален выход на подступы и начало штурма`:`за период реально продвижение ~${step} км (останется ~${left} км)`)+` — так и опиши, без «невыполнимо»`);}}}
     if(notes.length)rows.push(`${i+1}. ${notes.join('; ')}`);
    });
+   if(pinned)rows.push('Удары игрока: исход уже рассчитан движком. По подтверждённым целям опиши поражение именно этих объектов; по неподтверждённым — пуск и неясный итог (перехват ПВО, промах, «результаты уточняются») без слов «поражён», «уничтожен», «пожар», «детонация»; другие объекты и города как поражённые не называй; strike_targets для этих приказов не нужны.');
    return rows.length?`ПРОВЕРКА ПРИКАЗОВ ДВИЖКОМ (расчёт по карте и правилам; results и events не должны ему противоречить):\n${rows.join('\n')}`:'';
   }catch(e){console.warn('Tempo.precheck',e);return '';}
  },

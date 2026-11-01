@@ -12,7 +12,7 @@ const Operations={
   return verb&&!(/граждан|пострадавш|льгот|пособи|пенси|беженц|репорт[её]р|журналист/i.test(s)&&!/приказ.{0,20}(?:штурм|наступ)|(?:захватить|атаковать|наступать|разбомбить)/i.test(s));
  },
  civilian(text){return !this.offensive(text)&&/граждан|пострадавш|льгот|пособи|пенси|беженц|налог|эконом|инвест|жиль|благ|медицин/i.test(String(text));},
- error(reason){return /Город уже под контролем/.test(reason)?'Город уже под контролем':/источник|снабжаем|снабжен/i.test(reason)?'Нет снабжения из исходной точки':String(reason);},
+ error(reason){return /Город уже под контролем/.test(reason)?'Город уже под контролем':/Участок уже под контролем/.test(reason)?'Участок уже под контролем':/источник|снабжаем|снабжен/i.test(reason)?'Нет снабжения из исходной точки':String(reason);},
  owner(t){const c=Combat.anchor(t);return c<0?null:G.front.tags[Front.own[c]];},
  towns(){
   if(this._towns&&this._townData===Front.F)return this._towns;

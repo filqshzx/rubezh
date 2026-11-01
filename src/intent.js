@@ -206,9 +206,15 @@ const Intent={
    // anchors are the jaws, not three separate encirclements.
    let centers=anchors,jaws=[];
    if(maneuver==='pincer'&&anchors.length>1){const center=this.pincerCenter(a.t,anchors,targets);if(center){centers=[center];jaws=anchors.filter(n=>Front.norm(n)!==Front.norm(center));}}
-   c.plan=Orders.check({t:a.t,kind:r.groundType,from:r.from&&Front.find(r.from)?r.from:null,targets:maneuver?centers:targets,regions,anchors:maneuver?[...centers,...jaws]:anchors,...(jaws.length?{jaws}:{}),maneuver,restrictions:JSON.parse(JSON.stringify(restrictions)),wide:r.whole_front===true,operation:c.operation,source:'intent'});}
+   c.plan=Orders.check({t:a.t,kind:this.groundKind(a.t,r.groundType,targets),from:r.from&&Front.find(r.from)?r.from:null,targets:maneuver?centers:targets,regions,anchors:maneuver?[...centers,...jaws]:anchors,...(jaws.length?{jaws}:{}),maneuver,restrictions:JSON.parse(JSON.stringify(restrictions)),wide:r.whole_front===true,operation:c.operation,source:'intent'});}
   return c;
  },
+ // 2.0 beta 5: «Остановить наступления под Донецком, но продолжать на юге» read as
+ // defend with southern targets is an offensive on them; the stop stays its ban.
+ groundKind(text,type,targets){const s=String(text||'');if(type!=='defend'||!targets.length)return type;
+  const go=/(?<![\p{L}])(?:продолжа(?:ть|йте|ем)|продолжить|развива(?:ть|йте)|продвига(?:ться|йтесь)|наступать)(?![\p{L}])(?!\s+(?:\S+\s+)?(?:оборон|укрепл|удерж|держ|окапыв|оборуд|закрепл|стро|переговор))/iu.test(s)&&!/(?<![\p{L}])не\s+(?:продолжа|развива|продвига|наступа)/iu.test(s);
+  const enemy=targets.some(n=>{const t=Front.find(n);return t&&typeof Operations!=='undefined'&&Game.enemies(G.player).includes(Operations.owner(t));});
+  return go&&enemy?'offensive':type;},
  // The place a pincer closes on: the town the order puts the enemy at («у/под/
  // вокруг/в районе Изюма», «окружить Изюм»), else the one enemy-held target.
  pincerCenter(text,anchors,targets){
@@ -255,13 +261,16 @@ const Intent={
    if(/(?:обстрел|бомбардиров|бомб[её]жк|штурм|взяти|захват|окружени|разгром|блокад|зачистк|оккупац|освобожден)\p{L}*\s+(?:\p{L}+\s+)?$/iu.test(before)||/(?:^|\s)(?:по|на|в|во|против|для)\s+(?:\p{L}+\s+)?$/iu.test(before))continue;
    return true;}
   return false;},
+ // 2.0 beta 5: a cyber attack read as a strike is an initiative — no missiles,
+ // no power plant hit for «атаковать банки противника» by hackers (corpus #4).
+ cyberKind(c,text,parent){if(c.kind!=='strike'||typeof Intelligence==='undefined'||!Intelligence.cyber)return;if(Intelligence.cyber(text)||parent&&Intelligence.cyber(parent)&&!Intelligence.kinetic(text))c.kind='initiative';},
  build(a,r,i){
-  const c=this.normalize(a,r,i);
+  const c=this.normalize(a,r,i);this.cyberKind(c,a.t);
   if(r.actions!==undefined&&r.actions!==null&&!(Array.isArray(r.actions)&&!r.actions.length)){
    if(c.kind!=='initiative'||c.mode!=='execute'||c.operation!=='start'||!Array.isArray(r.actions)||r.actions.length<2||r.actions.length>8)throw Error('Некорректное составное поручение '+(i+1));
    const seen=new Set();c.actions=r.actions.map(part=>{
     if(!part||typeof part.text!=='string'||!part.text.trim()||seen.has(part.text)||(part.actions!==undefined&&part.actions!==null)||part.mode!=='execute')throw Error('Неоднозначная часть составного поручения '+(i+1));
-    seen.add(part.text);const child=this.normalize({t:part.text},part,i);
+    seen.add(part.text);const child=this.normalize({t:part.text},part,i);this.cyberKind(child,part.text,a.t);
     // Parent prerequisites must hold for every child, without discarding its own.
     const offset=c.conditions.length;child.conditions=[...c.conditions,...child.conditions];child.prerequisites=[...c.prerequisites,...child.prerequisites.map(p=>({...p,condition:p.condition+offset}))];
     return child;

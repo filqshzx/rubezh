@@ -1,7 +1,53 @@
 // Intelligence describes this fictional campaign. Reports have confidence,
 // expiry and a verifiable enemy-held location; they never establish ownership.
 const Intelligence={
- strikeOrder(text){const s=String(text||'');const c=Intent.lookup(s);if(c)return Intent.ready(c)&&c.operation!=='cancel'&&c.kind==='strike';if(typeof Intent!=='undefined'&&(Intent.deferred(s)||Intent.media(s)))return false;if(/^\s*(?:массированный\s+)?(?:ракетный\s+)?удар\s+по\s+/i.test(s))return true;return (/нанес(?:ти|[её]м|и)|наносить|обстрелять|разбомбить|бомбить|подавить|атаковать|провести|провед[её]м|начать|осуществить|организовать/i.test(s)||/удар(?:ить|им|ьте)/i.test(s)&&/ракет|авиа|бомб|дрон|беспилот|артил|калибр|искандер|крылат|вкс|самол[её]т|штаб|склад|арсенал|нпз|тэц|тэс|гэс|аэс|мост|аэродром|подстанц|энерг|порт|нефтебаз|завод|узл|объект|инфраструктур/i.test(s))&&/удар|бомбардиров|бомбить|обстрелять|подавить/i.test(s)&&!/не\s+(?:(?:нужно|следует|надо)\s+)?(?:нанос|нанес|бомб|разбомб|обстрел|подав|провод|провес|начин|атаков)|отмен|обсудить|возможност|рекоменд|можно\s+ли/i.test(s);},
+ strikeOrder(text){const s=String(text||'');const c=Intent.lookup(s);if(c)return Intent.ready(c)&&c.operation!=='cancel'&&c.kind==='strike'&&!this.cyber(s);if(this.cyber(s))return false;if(typeof Intent!=='undefined'&&(Intent.deferred(s)||Intent.media(s)))return false;if(/^\s*(?:массированный\s+)?(?:ракетный\s+)?удар\s+по\s+/i.test(s))return true;return (/нанес(?:ти|[её]м|и)|наносить|обстрелять|разбомбить|бомбить|подавить|атаковать|провести|провед[её]м|начать|осуществить|организовать/i.test(s)||/удар(?:ить|им|ьте)/i.test(s)&&/ракет|авиа|бомб|дрон|беспилот|артил|калибр|искандер|крылат|вкс|самол[её]т|штаб|склад|арсенал|нпз|тэц|тэс|гэс|аэс|мост|аэродром|подстанц|энерг|порт|нефтебаз|завод|узл|объект|инфраструктур/i.test(s))&&/удар|бомбардиров|бомбить|обстрелять|подавить/i.test(s)&&!/не\s+(?:(?:нужно|следует|надо)\s+)?(?:нанос|нанес|бомб|разбомб|обстрел|подав|провод|провес|начин|атаков)|отмен|обсудить|возможност|рекоменд|можно\s+ли/i.test(s);},
+ // 2.0 beta 5: a cyber attack is not a kinetic strike. «Атаковать банки
+ // противника» by hackers spends no missiles and hits no power plant (corpus #4).
+ kinetic(text){return /ракет|бомб|авиа|артил|дрон|беспилот|калибр|искандер|кинжал|снаряд|крылат|самол[её]т|вкс|рсзо|герань|шахед/i.test(String(text||''));},
+ cyber(text){const s=String(text||'');return /кибер|хакер|ddos|ддос|взлом|вредонос|вирус|фишинг|шифровальщ/i.test(s)&&!this.kinetic(s);},
+ // The forecast reads strikes more widely than strikeOrder: the host may file
+ // «атаковать дронами нефтебазу» or «поразить склады» as a strike, and its
+ // outcome must be known before the host writes about it.
+ strikeLike(text){const s=String(text||'');if(this.strikeOrder(s))return true;
+  if(this.cyber(s)||typeof Intent!=='undefined'&&(Intent.deferred(s)||Intent.media(s)||Intent.mode(s)!=='execute'))return false;
+  if(/не\s+(?:(?:нужно|следует|надо)\s+)?(?:нанос|нанес|бомб|разбомб|обстрел|подав|атаков|удар|пораж|уничтож)|отмен|прекрат|запрет|обсудить|можно\s+ли/i.test(s))return false;
+  const verb=/(?<![\p{L}])(?:атак|удар|порази|уничтож|разбомб|бомб|обстрел|подав)/iu.test(s);
+  const object=(typeof Infra!=='undefined'&&!!Infra.typeHint(s))||/(?<![\p{L}])(?:пво|зрк|с-300|склад|арсенал)/iu.test(s);
+  const ground=/ввод.{0,40}войск|вве[сд]т.{0,40}войск|наступ|штурм|захват|взять|клещ|окруж|освобод|продвин|прорв/i.test(s);
+  return verb&&(this.kinetic(s)||object&&!ground);},
+ // 2.0 beta 5: strike outcomes are rolled before the main call, on a copy of
+ // the world. The host is told which hits the engine will confirm; the turn
+ // then keeps exactly these objects and rolls (G.strikePins, see pinned()).
+ forecast(acts,from){
+  const list=(acts||[]).filter(a=>a&&a.k!=='ev'&&!String(a.t).includes('[операция:'));
+  if(!list.some(a=>this.strikeLike(a.t)))return [];
+  const live=G,wasPreview=Front._preview;let out=[];
+  // The map lives in Front.own between saves: persist it before the copy.
+  if(Front._g===live&&Front.own)Front.save();
+  try{G=JSON.parse(JSON.stringify(live));Front._preview=true;TurnFlow.reset();
+   const orders=(G.drafts||[]).filter(a=>a.k!=='ev');
+   for(const a of orders)if(!a.projectCommand&&!Intent.contract(a)&&!this.strikeOrder(a.t)&&!String(a.t).includes('[операция:')&&this.strikeLike(a.t))
+    a.decision={v:1,source:a.t,mode:'execute',kind:'strike',goal:String(a.t).slice(0,300),actors:[G.player],conditions:[],prerequisites:[],next:'',operation:'start',amount:1};
+   const rows=this.resolve(orders,from);rows.push(...this.resolveGeneral(orders,from,rows,{}));
+   if(typeof Strategy!=='undefined')Strategy.strikes(rows,from,{});
+   // A target the host may still name (strike_targets) is not pinned; a strike
+   // on a third country or without ammunition will not happen in any case.
+   out=rows.filter(r=>r.n&&orders[r.n-1]&&(r.attempted||r.thirdParty||/боеприпас/i.test(r.error||''))).map(r=>{
+    const o=r.objectId&&typeof Infra!=='undefined'?Infra.byId(r.objectId):null,suffix=o?' · '+o.city:'';
+    return {n:r.n,text:orders[r.n-1].t,objectId:r.objectId||null,report:r.report||null,place:r.place||null,name:r.targetName||r.name||r.place||null,type:r.objectType||null,success:!!r.success,error:r.error||null,mass:!!r.mass,...(r.thirdParty?{thirdParty:r.thirdParty}:{}),
+     ...(o?.adhoc?{adhoc:{side:o.side,place:o.city,type:o.type,label:String(o.name).endsWith(suffix)?String(o.name).slice(0,-suffix.length):String(o.name)}}:{})};});
+  }finally{G=live;TurnFlow.reset();Front._preview=wasPreview;}
+  return out;
+ },
+ // Pins of this order from the forecast. A part of a compound order takes the
+ // pins of the places or object types it names.
+ pinned(a,from){const P=G.strikePins;if(!P||P.date!==from||P.turn!==G.turn||!Array.isArray(P.rows))return [];
+  const parent=a.parentOrder?.text,rows=P.rows.filter(p=>!p.used&&p.objectId&&!p.report&&!p.error&&(p.text===a.t||parent&&p.text===parent));
+  if(!rows.length||rows.some(p=>p.text===a.t))return rows;
+  const towns=TurnFlow.targets(a.t).map(t=>Front.norm(t.name)),hint=typeof Infra!=='undefined'?Infra.typeHint(a.t)||[]:[];
+  const own=rows.filter(p=>towns.includes(Front.norm(p.place||''))||hint.includes(p.type));
+  return own.length?own:towns.length||hint.length?[]:rows;},
  strikeOnly(text){return this.strikeOrder(text)&&!/ввод.{0,40}войск|вве[сд]т.{0,40}войск|наступ|штурм|захват|взять|клещ|окруж|расшир.{0,20}коридор/i.test(String(text).replace(/\[разведка:[^\]]+\]/gi,''));},
  // A capital or a country outside the war named in a strike order («по Варшаве»).
  capitals:{POL:['варшав','Варшава'],LTU:['вильн','Вильнюс'],LVA:['рига|риге|ригу','Рига'],EST:['таллин','Таллин'],ROU:['бухарест','Бухарест'],MDA:['кишин[её]в','Кишинёв'],DEU:['берлин','Берлин'],GBR:['лондон','Лондон'],FRA:['париж','Париж'],USA:['вашингтон','Вашингтон'],FIN:['хельсинк','Хельсинки'],SWE:['стокгольм','Стокгольм'],NOR:['осло','Осло'],HUN:['будапешт','Будапешт'],CZE:['прага|праге|прагу','Прага'],TUR:['анкар','Анкара'],BLR:['минск','Минск'],GEO:['тбилис','Тбилиси'],ESP:['мадрид','Мадрид'],NLD:['амстердам','Амстердам'],CAN:['оттав','Оттава'],JPN:['токио','Токио'],CHN:['пекин','Пекин'],KAZ:['астан','Астана']},
@@ -139,7 +185,13 @@ const Intelligence={
    if(!country&&river){const en=Game.enemies(G.player).filter(t=>t==='UKR'||t==='RUS');if(en.length===1)country=en[0];}
    let targets=[];
    const limit=mass?Math.max(1,Math.min(12,Math.floor(Strategy.side(G.player,from).stock/Strategy.rules.costMass))):1;
-   if(typeof Infra!=='undefined'&&country){
+   // The objects of the forecast, in its order: the host already wrote about them.
+   for(const p of typeof Infra==='undefined'?[]:this.pinned(a,from)){let o=Infra.byId(p.objectId);
+    if(!o&&p.adhoc){const t=Front.find(p.adhoc.place);if(t)o=Infra.adhoc(p.adhoc.side,t,p.adhoc.type,p.adhoc.label);}
+    if(!o||o.id!==p.objectId||!Game.enemies(G.player).includes(Operations.owner({lon:o.lon,lat:o.lat})))continue;p.used=true;
+    targets.push({name:o.name,place:o.city,lon:o.lon,lat:o.lat,objectId:o.id,objectType:o.type,targetType:o.type,targetName:o.name,area:false,pin:p});}
+   const pinnedN=targets.length;
+   if(!pinnedN&&typeof Infra!=='undefined'&&country){
     const hint=Infra.typeHint(a.t),enemies=Game.enemies(G.player);
     const eligible=o=>o.side===country&&Infra.onMap(o)&&Infra.eff(o)<.75&&(!hint||hint.includes(o.type))&&enemies.includes(Operations.owner({lon:o.lon,lat:o.lat}));
     const exact=matched.filter(o=>Front.norm(a.t).includes(Front.norm(o.name))).filter(eligible);
@@ -164,16 +216,16 @@ const Intelligence={
    // cover («склад боеприпасов под Харьковом»): a campaign object of that type there.
    if(!targets.length&&typeof Infra!=='undefined'&&Infra.adhoc){const hint=Infra.typeHint(a.t);
     if(hint)for(const t0 of named.slice(0,1)){const t=Front.find(t0.name);if(!t)continue;const owner=Operations.owner(t);if(!Game.enemies(G.player).includes(owner)||country&&owner!==country)continue;
-     const o=Infra.adhoc(owner,t,hint[0],'');if(o)targets.push({name:o.name,place:o.city,lon:o.lon,lat:o.lat,objectId:o.id,objectType:o.type,targetType:o.type,targetName:o.name,area:false});}}
+     const o=Infra.adhoc(owner,t,hint[0],/(?<![\p{L}])(?:пво|зрк|зенитн|с-300|с-400)/iu.test(a.t)?'Позиции ПВО':'');if(o)targets.push({name:o.name,place:o.city,lon:o.lon,lat:o.lat,objectId:o.id,objectType:o.type,targetType:o.type,targetName:o.name,area:false});}}
    if(!targets.length){
     // A town of a country the player is not at war with: say so, do not ask to «specify the target».
     const third=named.map(t=>({t,owner:Operations.owner(Front.find(t.name)||t)})).find(x=>x.owner&&x.owner!==G.player&&!Front.side(G.player).has(x.owner)&&!Game.enemies(G.player).includes(x.owner))||this.foreign(a.t);
     if(third){rows.push({n:i+1,place:third.t.name,thirdParty:third.owner,mass,error:`Удар не наносился: ${third.t.name===Game.cn(third.owner)?'цель':third.t.name+' —'} на территории государства «${Game.cn(third.owner)}», с которым нет войны. Нападение на третью страну требует отдельного политического решения.`});continue;}
     rows.push({n:i+1,place:named[0]?.name||null,error:named.length?`${named[0].name}: в районе нет подходящего объекта противника для удара. Уточните цель.`:'Цель удара не определена: укажите город или объект на территории противника.',mass});continue;}
-   for(const t of targets.slice(0,limit)){
+   for(const t of targets.slice(0,Math.max(limit,pinnedN))){
     const id='strike_'+G.turn+'_'+i+'_'+rows.length;
     // A launch is a recorded event; it is not proof of damage or a city capture.
-    const record={n:i+1,id,place:t.place||t.name,name:t.objectId?t.name:t.name,lon:t.lon,lat:t.lat,pop:0,by:G.player,defender:Operations.owner(t),type:'strike',date:from,days:1,mass,attempted:true,success:false,area:!!t.area,targetType:t.targetType,targetName:t.targetName,objectId:t.objectId,objectType:t.objectType,doctrine,typeHint:Infra.typeHint(a.t),text:'Удар выполнен. Результаты поражения целей уточняются; территориальных изменений это не означает.'};
+    const record={n:i+1,id,place:t.place||t.name,name:t.objectId?t.name:t.name,lon:t.lon,lat:t.lat,pop:0,by:G.player,defender:Operations.owner(t),type:'strike',date:from,days:1,mass,attempted:true,success:false,area:!!t.area,targetType:t.targetType,targetName:t.targetName,objectId:t.objectId,objectType:t.objectType,doctrine,typeHint:Infra.typeHint(a.t),...(t.pin?{pinSuccess:!!t.pin.success}:{}),text:'Удар выполнен. Результаты поражения целей уточняются; территориальных изменений это не означает.'};
     rows.push(record);state.history.push(record);
    }
   }
@@ -234,10 +286,17 @@ const Intelligence={
    else issue.events.push({date:rows[0].date,title:rows.length===1?`Удар: ${(rows[0].objectId&&typeof Infra!=='undefined'&&Infra.byId(rows[0].objectId)?.name)||rows[0].targetName||rows[0].place}`:rows.some(s=>s.mass)?'Массированная воздушная атака':'Удары по целям противника',text:`${Game.cn(by)}: удары выполнены по целям: ${rows.map(s=>s.place).join(', ')}. ${rows.every(s=>s.success)?'Поражение целей подтверждено.':rows.some(s=>s.success)?'Часть целей поражена, остальные результаты уточняются.':'Результаты поражения целей уточняются.'}`,tags:[by],imp:2,strikeVerified:true});}
   for(let n=1;n<=issue.acts.length;n++)if(this.strikeOnly(issue.acts[n-1])){let r=issue.results.find(r=>r.n===n);if(!r){r={n};issue.results.push(r);}}
  },
+ // A damage claim that is not negated or hedged in its own sentence.
+ damageClaim(s){s=String(s||'');return /уничтож|поражен|пораж[её]н|порази|разруш|выведен.{0,6}из строя|сожж|подорва|горит|пожар|детонац|попадани|обесточ|парализ/i.test(s)&&!/не\s+(?:удалось|подтвержд|поражен|пораж|уничтож|достиг|зафиксир|установлен)|без\s+подтвержд|уточня|перехвач|сбит|отраж[её]н|отразил|промах|неизвестн|неясн/i.test(s);},
+ // An edit of a refuted strike story still claims damage the engine did not confirm.
+ overclaim(text,strike){const sentences=String(text||'').split(/(?<=[.!?])\s+|\n+/).filter(x=>this.damageClaim(x));if(!sentences.length||!strike)return false;
+  if(strike.none)return true;const towns=(strike.towns||[]).map(Front.norm);return sentences.some(x=>TurnFlow.targets(x).some(t=>towns.includes(Front.norm(t.name))));},
  result(r,issue,order){
   if(!this.strikeOnly(order))return false;
   const rows=(issue.strikes||[]).filter(s=>s.n===r.n||s.n==null&&s.report&&String(order).includes('[разведка:'+s.report+']'));
   r.reportedText=r.reportedText||r.text;r.kind='strike';delete r.error;const own=String(r.reportedText||'').trim();
+  // 2.0 beta 5: a refuted strike story goes to the editor like a refuted capture (TurnFlow.verify merges these).
+  const sentences=t=>own.split(/(?<=[.!?])\s+|\n+/).filter(x=>x.trim()&&(!t||t(x))),fix=(why,claims,strike)=>{if(Array.isArray(issue.strikeFixes)&&own)issue.strikeFixes.push({id:'r'+r.n,original:{text:own},why,claims:claims.length?claims:sentences(),strike});};
   if(!rows.length){r.ok='частично';const why='Исполнение удара не подтверждено: нет распознаваемой цели на территории противника.';r.text=own?TurnFlow.amend(own,why):why;if(own)TurnFlow.note(issue,{kind:'strike',n:r.n,what:'удар по приказу '+r.n,asked:own.slice(0,200),applied:'удар не засчитан',reason:why});return true;}
   const attempted=rows.filter(s=>s.attempted||s.type==='strike'&&!s.error),errors=rows.filter(s=>s.error);
   r.ok=errors.length&&!attempted.length?'ошибка':attempted.every(s=>s.success)&&attempted.length?'успех':'частично';
@@ -261,8 +320,8 @@ const Intelligence={
   if(own){const engine=r.text,claimsDamage=/уничтож|поражен|пораж[её]н|порази|разруш|выведен.{0,6}из строя|сожж|подорва|горит|пожар|детонац|попадани/i.test(own);
    // A strike on a third country did not happen: the story of it is not kept at all.
    if(errors.length&&!attempted.length&&errors.some(s=>s.thirdParty)){r.text=engine;r.engineFix=true;TurnFlow.note(issue,{kind:'strike',n:r.n,what:errors.find(s=>s.thirdParty).place||'удар по приказу '+r.n,asked:own.slice(0,200),applied:'удар не выполнен',reason:engine});}
-   else if(errors.length&&!attempted.length){r.text=TurnFlow.amend(own,engine);TurnFlow.note(issue,{kind:'strike',n:r.n,what:'удар по приказу '+r.n,asked:own.slice(0,200),applied:'удар не выполнен',reason:engine});}
-   else if(claimsDamage&&!attempted.some(s=>s.success)){r.text=TurnFlow.amend(own,'поражение цели не подтверждено.');r.details=[engine,r.details].filter(Boolean).join(' ');TurnFlow.note(issue,{kind:'strike',n:r.n,what:'удар по приказу '+r.n,asked:own.slice(0,200),applied:'поражение не подтверждено',reason:'расчёт попадания по ПВО и качеству ударных средств'});}
+   else if(errors.length&&!attempted.length){r.text=TurnFlow.amend(own,engine);fix(engine,sentences(),{none:true});TurnFlow.note(issue,{kind:'strike',n:r.n,what:'удар по приказу '+r.n,asked:own.slice(0,200),applied:'удар не выполнен',reason:engine});}
+   else if(claimsDamage&&!attempted.some(s=>s.success)){r.text=TurnFlow.amend(own,'поражение цели не подтверждено.');fix(`Удар нанесён, но поражение не подтверждено (ПВО, РЭБ, промахи): ${[...new Set(attempted.map(s=>s.targetName||s.place).filter(Boolean))].slice(0,6).join(', ')||'цель'}.`,sentences(x=>this.damageClaim(x)),{none:true});r.details=[engine,r.details].filter(Boolean).join(' ');TurnFlow.note(issue,{kind:'strike',n:r.n,what:'удар по приказу '+r.n,asked:own.slice(0,200),applied:'поражение не подтверждено',reason:'расчёт попадания по ПВО и качеству ударных средств'});}
    else{
     // Towns the story names as hit, where the engine confirmed no hit nearby.
     const hit=attempted.filter(s=>s.success),enemy=new Set(Game.enemies(G.player));
@@ -273,7 +332,9 @@ const Intelligence={
     let unconfirmed=claimsDamage?TurnFlow.targets(own).filter(t=>(typeof Operations==='undefined'||enemy.has(Operations.owner(t)))&&!confirmed(t)):[];
     // «в районе Балаклеи/Чугуева»: one confirmed name confirms its alternative.
     if(unconfirmed.length)for(const m of own.matchAll(/([\p{L}-]+(?:\s*\/\s*[\p{L}-]+)+)/gu)){const group=TurnFlow.targets(m[1].replace(/\s*\/\s*/g,', '));if(group.some(t=>confirmed(t)))unconfirmed=unconfirmed.filter(t=>!group.some(q=>Front.norm(q.name)===Front.norm(t.name)));}
-    if(unconfirmed.length){const names=unconfirmed.map(t=>t.name).join(', ');r.text=TurnFlow.amend(own,`${names}: поражение не подтверждено — удары по ${unconfirmed.length===1?'этому пункту':'этим пунктам'} не засчитаны.`);r.engineFix=true;TurnFlow.note(issue,{kind:'strike',n:r.n,what:names,asked:own.slice(0,200),applied:'поражение не подтверждено',reason:'в расчёте ударов нет подтверждённого поражения в '+(unconfirmed.length===1?'этом пункте':'этих пунктах')});}
+    if(unconfirmed.length){const names=unconfirmed.map(t=>t.name).join(', ');r.text=TurnFlow.amend(own,`${names}: поражение не подтверждено — удары по ${unconfirmed.length===1?'этому пункту':'этим пунктам'} не засчитаны.`);r.engineFix=true;
+     const norm=new Set(unconfirmed.map(t=>Front.norm(t.name))),hits=attempted.filter(s=>s.success).map(s=>s.targetName||s.place).filter(Boolean);
+     fix(`${names}: поражение не подтверждено, там удары не засчитаны.`+(hits.length?` Подтверждено поражение: ${[...new Set(hits)].slice(0,8).join(', ')}.`:''),sentences(x=>TurnFlow.targets(x).some(t=>norm.has(Front.norm(t.name)))),{towns:unconfirmed.map(t=>t.name)});TurnFlow.note(issue,{kind:'strike',n:r.n,what:names,asked:own.slice(0,200),applied:'поражение не подтверждено',reason:'в расчёте ударов нет подтверждённого поражения в '+(unconfirmed.length===1?'этом пункте':'этих пунктах')});}
     else r.text=own;
     r.details=[engine,r.details].filter(Boolean).join(' ');}}
   return true;

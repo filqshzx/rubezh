@@ -47,7 +47,7 @@ const TurnFlow={
  statusAt(t,by,date){if(!date||date>=G.date)return this.status(t,by);const rows=(G.front.cityHistory||[]).filter(h=>Front.norm(h.name)===Front.norm(t.name)&&h.date<=date).sort((a,b)=>a.date.localeCompare(b.date));const h=rows.at(-1);if(!h)return {status:'inactive',name:t.name};if(h.status==='captured')return {status:Front.side(by||G.player).has(h.by)?'captured':'inactive',defender:h.by,name:t.name};return h.by===(by||G.player)?{status:h.status,defender:'защитник',name:t.name}:{status:'inactive',name:t.name};},
  reset(){Front._g=null;Combat.invalidate();Front.ensure();},
  // «Обороняющиеся сохранили контроль», «взять не удалось» — not a claim of capture.
- negated(s){return /обороняющ\S*\s+(?:сохранил|сохраня|удерж|продолжа|отбил|отраз)|(?<![\p{L}])не\s+(?:удалось|удал(?:ся|ась|ись)|удаётся|удается|смогл|смогут|сумел|был[аио]?\s+(?:взят|окруж|блокир)|взят|взял|захвач|занят|пал|окруж|блокир|дош|дойти|достиг|вышл|выйти|продвин|получилось|состоял)|(?<![\p{L}])(?:так\s+и|пока|ещё|еще)\s+не\s|сохранил[аи]?\s+контрол|сохраня[ею]т\s+контрол|отбил[аи]?\s+(?:атак|штурм|наступ|попытк)|отражен|отразил|провалил|безуспешн|сорвал|сорван|отказал\S*\s+от|отмен[её]н/iu.test(String(s||''));},
+ negated(s){return /обороняющ\S*\s+(?:сохранил|сохраня|удерж|продолжа|отбил|отраз)|(?<![\p{L}])не\s+(?:удалось|удал(?:ся|ась|ись)|удаётся|удается|смогл|смогут|сумел|был[аио]?\s+(?:взят|окруж|блокир)|взят|взял|захвач|занят|пал|окруж|блокир|дош|дойти|достиг|вышл|выйти|продвин|получилось|состоял|планир|предполага|ставил|ставит|предусматрив)|(?<![\p{L}])(?:так\s+и|пока|ещё|еще)\s+не\s|сохранил[аи]?\s+контрол|сохраня[ею]т\s+контрол|отбил[аи]?\s+(?:атак|штурм|наступ|попытк)|отражен|отразил|провалил|безуспешн|сорвал|сорван|отказал\S*\s+от|отмен[её]н|невозмож|нереальн|нереален/iu.test(String(s||''));},
  // A purpose or a plan is not a report: «чтобы взять», «намерены окружить».
  intent(s){return /(?<![\p{L}])(?:чтобы|дабы)(?![\p{L}])|для\s+(?:того|взятия|захвата|штурма|окружения|освобождения)|с\s+целью|намерен|планиру|рассчитыва|задач\S*\s+(?:взять|захватить|освободить|окружить)|приказ\S*\s+(?:взять|захватить|освободить|окружить|о\s+взятии)|(?:может|могут)\s+(?:быть\s+)?(?:взят|захвач|окруж)|будет\s+(?:взят|захвач|окруж)|возьм[уёе]т|захватят|освободят|окружат|угроз\S*\s+(?:окружения|взятия|захвата|падения)|риск\S*\s+(?:окружения|потери|падения)/iu.test(String(s||''));},
  moving(s){return /(?<![\p{L}])(?:выш(?:ли|ел|ёл|ла)|вышл|подош|подошл|продвин|продвига|наступа|атаков|штурму|(?:ведут|вели|идут|ид[её]т|шли|стоят)(?![\p{L}])|двига|отош|отступ|закреп|окопа|обстрел|прорв|вклин|сосредоточ|перебро|подтян|развернул|встали|замедл|остановил|завязл|увяз|приблизил|подступ|продолжа|бо(?:и|ёв|ев|ях|ями|ю)(?![\p{L}])|сражени|столкновени|позиционн)/iu.test(String(s||''));},
@@ -55,13 +55,17 @@ const TurnFlow={
  // and «и» before a verb. A clause without its own verb continues the class
  // of its neighbour: «взяли Купянск, Изюм и Балаклею».
  clauses(sentence){
-  const rows=String(sentence||'').split(/\s*[,;:]\s+|\s+[—–]\s+|\s+(?:но|однако|а|зато|тогда\s+как|при\s+этом|в\s+то\s+время\s+как|после\s+чего)\s+|\s+и\s+(?=[\p{L}]+(?:в|вши|вшись|ли|ла|ло|л)\s)/iu).map(x=>x.trim()).filter(Boolean).map(text=>({text,kind:this.clauseKind(text)}));
+  const parts=String(sentence||'').split(/(\s*[,;:]\s+|\s+[—–]\s+|\s+(?:но|однако|а|зато|тогда\s+как|при\s+этом|в\s+то\s+время\s+как|после\s+чего)\s+|\s+и\s+(?=[\p{L}]+(?:в|вши|вшись|ли|ла|ло|л)\s))/iu),rows=[];
+  // A clause after «но/однако/а/зато/хотя» starts a contrast: no verb crosses it.
+  for(let k=0;k<parts.length;k+=2){const text=String(parts[k]||'').trim();if(!text)continue;const sep=k?String(parts[k-1]||''):'';
+   rows.push({text,kind:this.clauseKind(text),...(/(?:^|\s)(?:но|однако|а|зато|тогда\s+как|в\s+то\s+время\s+как)\s*$/iu.test(sep)||/^(?:но|однако|а|зато|хотя)(?![\p{L}])/iu.test(text)?{contrast:true}:{})});}
   // Only a short enumeration («Изюм и Балаклею», «Харьков») borrows a verb:
-  // first from the clause before it, else from the next clause with one.
-  const solid=k=>k!=='none'&&k!=='other',short=r=>r.kind==='none'&&r.text.split(/\s+/).length<=5;
+  // first from the clause before it, else from the next clause with one. A
+  // full clause without a verb («у крупных узлов (Чернигов, Харьков…)») ends it.
+  const solid=k=>k!=='none'&&k!=='other',short=r=>r.kind==='none'&&r.text.split(/\s+/).length<=5,stop=r=>r.kind==='other'||r.kind==='none'&&!short(r);
   for(let i=0;i<rows.length;i++){if(!short(rows[i]))continue;let k=null;
-   for(let j=i-1;j>=0;j--){if(rows[j].kind==='other')break;if(solid(rows[j].kind)){k=rows[j].kind;break;}}
-   if(!k)for(let j=i+1;j<rows.length;j++){if(rows[j].kind==='other')break;if(solid(rows[j].kind)){k=rows[j].kind;break;}}
+   for(let j=i-1;j>=0;j--){if(rows[j+1].contrast||stop(rows[j]))break;if(solid(rows[j].kind)){k=rows[j].kind;break;}}
+   if(!k)for(let j=i+1;j<rows.length;j++){if(rows[j].contrast||stop(rows[j]))break;if(solid(rows[j].kind)){k=rows[j].kind;break;}}
    if(k)rows[i].inherited=k;}
   for(const r of rows)if(r.inherited){r.kind=r.inherited;delete r.inherited;}
   return rows;
@@ -73,6 +77,9 @@ const TurnFlow={
   if(/не\s+(?:удалось|удал(?:ся|ась|ись)|смогл\S*|сумел\S*)\s+(?:\S+\s+)?(?:удерж|отстоя|сохран|защит|оборон|отбить\s+атак)|(?:удерж|отстоя|сохран|защит)\S*\s+\S+(?:\s+\S+)?\s+не\s+(?:удалось|смогл|сумел)/i.test(s))return 'other';
   if(this.negated(s))return siege?'deny-encircled':'deny';
   if(this.intent(s))return 'intent';
+  // «Взять Львов за неделю оказалось…»: an infinitive alone is not a report, unless «удалось взять».
+  const inf=/(?<![\p{L}])(?:взять|захватить|освободить|окружить|занять|овладеть|отбить|блокировать|зачистить)(?![\p{L}])/giu;
+  if(inf.test(s)&&!/(?:удалось|удал(?:ся|ась|ись)|смогл\S*|сумел\S*|получилось)\s+(?:\S+\s+){0,2}?(?:взять|захватить|освободить|окружить|занять|овладеть|отбить|блокировать|зачистить)(?![\p{L}])/iu.test(s)&&!this.claim(s.replace(inf,' ')))return 'intent';
   if(!this.claim(s))return /держ(?:ится|атся|ался|ались)|устоял|выстоял|не\s+сда[её]тся|сопротивля/i.test(s)?'deny':this.moving(s)?'other':'none';
   return siege&&!/взят|взял|взяв|падени|капитул|захват|захвач|заня[лтв]|освобо|овлад|контрол/i.test(s)?'encircled':'captured';
  },
@@ -270,6 +277,16 @@ const TurnFlow={
   };
   for(const c of this.claims(d))add(c.t,c.by,c.need==='encircled'?'encircle':'capture',c.date,'claim');
   for(const x of Array.isArray(d.plan)?d.plan.slice(0,8):[]){const by=Game.tag(x?.by),t=by&&x?.target?Front.find(String(x.target)):null;if(t)add(t,by,'capture',null,'plan');}
+  // 2.0 beta 5: a landing is the host's call, but a result that tells of a
+  // landing the order authorised needs its landing operation on the map (corpus #4, conditional-05).
+  const orders=(G.drafts||[]).filter(a=>a.k!=='ev');
+  for(const r of Array.isArray(d.results)?d.results:[]){const a=orders[+r?.n-1],c=a&&typeof Intent!=='undefined'?Intent.contract(a):null;
+   if(!a||!c||!Intent.ready(c)||c.kind!=='ground'||!/десант|высад/i.test(a.t))continue;
+   const told=String(r.text||'').split(/(?<=[.!?])\s+|\n+/).find(x=>/высадил|высадились|высажен|высадк\S*\s+(?:прошла|состоялась|удалась|завершена|началась)|десант\S*\s+(?:\S+\s+)?(?:закрепил|захватил|занял|высадил|удерживает|вышел|вступил)|закрепил\S*\s+на\s+плацдарм|плацдарм\S*\s+(?:создан|захвачен|занят)/i.test(x)&&!this.negated(x)&&!/сорван|не\s+удал|отмен|отлож|не\s+состоял/i.test(x));
+   if(!told)continue;const t=[...(c.plan?.targets||[]),...this.targets(told).map(q=>q.name)].map(n=>Front.find(n)).find(Boolean);
+   if(!t||d.front.some(o=>o&&Front.norm(String(o.place||''))===Front.norm(t.name)&&/land|десант/i.test(String(o.type||''))))continue;
+   const owner=typeof Operations!=='undefined'?Operations.owner(t):null;if(!owner||!Game.enemies(G.player).includes(owner))continue;
+   d.front.push({place:t.name,by:G.player,type:'landing',from:null,operation:'routine',engineAdded:'landing'});added.push({place:t.name,by:G.player,why:'landing'});}
   return added;
  },
  // Source towns the map does not know or the side does not hold: the engine
@@ -327,14 +344,17 @@ const TurnFlow={
   if(!this.claim(text)&&!denial(text))return out;
   for(const sentence of text.split(/(?<=[.!?])\s+|\n+/)){
    if(!this.claim(sentence)&&!denial(sentence))continue;if(!this.targets(sentence).length)continue;
-   const lead=this.subjectAt(sentence),seen=new Set(),rows=this.clauses(sentence);let carry=null;
+   const lead=this.subjectAt(sentence),seen=new Set(),rows=this.clauses(sentence),lone=this.targets(sentence);let carry=null;
    // «Первый штурм Харькова не удался, но к 2 марта город был взят»: the sentence tells the outcome itself.
    const told=rows.some(r=>(r.kind==='captured'||r.kind==='encircled')&&!this.targets(r.text).length);
    for(const row of rows){
     const own=this.doers(row.text),by0=own.length===1?own[0]:own.length>1&&own.every(t=>Front.side(own[0]).has(t))?own[0]:null;if(by0)carry=by0;
     if(!['captured','encircled','deny','deny-encircled'].includes(row.kind))continue;
     const by=by0||carry||lead||fallback||G.player;if(!Game.enemies(by).length)continue;
-    for(const t of this.targets(row.text)){
+    // «Вышли к окраинам Мариуполя и замкнули кольцо блокады»: a clause about «город»
+    // or «кольцо» without a name speaks of the one town of its sentence.
+    const named=this.targets(row.text),list=named.length?named:(row.kind==='captured'||row.kind==='encircled')&&lone.length===1&&/(?<![\p{L}])(?:город|кольц|блокад|осад)/iu.test(row.text)&&/(?<![\p{L}])(?:взят[аоы]?|взял[аи]?|взяли|захвачен\S*|захватили|занят[аоы]?|заняли|освобожд[её]н\S*|освободили|окруж[её]н\S*|окружили|блокирован\S*|блокировали|замкнул\S*|сомкнул\S*|пал[аио]?|перешёл|перешел|перешл[аио])(?![\p{L}])/iu.test(row.text)?lone:[];
+    for(const t of list){
      const k=Front.norm(t.name);if(seen.has(k))continue;seen.add(k);
      const capturedNow=(iss?.front||[]).filter(c=>Front.norm(c.n)===k&&Front.side(by).has(c.by));
      if(row.kind.startsWith('deny')){
@@ -419,6 +439,7 @@ const TurnFlow={
    const refuted=found.slice(n0).find(x=>x.where==='title'&&!x.denied&&!x.silent);
    if(refuted)for(const sentence of String(e.text||'').split(/(?<=[.!?])\s+|\n+/))if(this.claim(sentence)&&!this.targets(sentence).length&&!found.some(x=>x.ref===i&&x.sentence===sentence))found.push({...refuted,where:'text',sentence,derived:true});
   });
+  iss.strikeFixes=[];
   for(const r of iss.results||[])WarReport.result(r,iss);
   scan('head',0,iss.head,G.player);
   for(const r of iss.results||[])if(r.text&&!r.error&&!this.answerOnly(iss,r.n))scan('result',r.n,r.text,G.player);
@@ -451,6 +472,10 @@ const TurnFlow={
    for(const x of list)if(!x.derived)this.note(iss,{kind:'claim',...(x.where==='result'?{n:x.ref}:{}),what:x.t.name,asked:x.sentence.slice(0,240),applied:x.denied?(x.need==='encircled'&&x.status!=='captured'?'окружён':'взят'):x.stale?'уже был под контролем':({assault:'штурм продолжается',advancing:'бои на подступах',encircled:'окружён, держится',inactive:'без изменений',captured:'под контролем'})[x.status]||x.status,reason:this.explain(x,iss)});
   }
   for(const x of stale)this.note(iss,{kind:'claim',...(x.where==='result'?{n:x.ref}:{}),what:x.t.name,asked:x.sentence.slice(0,240),applied:'уже был под контролем',reason:this.explain(x,iss)});
+  // Refuted strike stories (Intelligence.result) go to the same editor pass.
+  for(const f of iss.strikeFixes||[]){const same=contradictions.find(x=>x.id===f.id);
+   if(same){same.claims=[...new Set([...same.claims,...f.claims])];same.why=same.why+' '+f.why;same.strike=f.strike;}else contradictions.push(f);}
+  delete iss.strikeFixes;
   iss.contradictions=contradictions;
   // Engine notes for captures the AI did not report. Three or more become one
   // front summary instead of a column of identical notes.
@@ -497,7 +522,7 @@ const TurnFlow={
   if(progress)progress('Сверяю тексты с картой…');
   const items=list.map(x=>({id:x.id,...x.original,refuted:x.claims,facts:x.why}));
   let rows=null;
-  try{const r=await AI.call('lite',{system:'Ты редактор газеты в игре-песочнице альтернативной истории. Исправь ТОЛЬКО перечисленные тексты так, чтобы они не противоречили фактам карты: убери или переформулируй опровергнутые утверждения о взятии и окружении городов («выход на подступы», «штурм продолжается», «наступление остановлено»), сохрани стиль, конкретику и всё остальное содержание. Не добавляй новых событий и не упоминай движок, карту или проверку. Верни JSON {"items":[{"id":"e3","title":"заголовок или null","text":"текст"}]}.',prompt:`ДАТА КОНЦА ПЕРИОДА: ${iss.to}\nТЕКСТЫ И ФАКТЫ:\n${JSON.stringify(items)}`,temp:.3,max:5000,think:'low',timeout:45000});rows=r?.data?.items;}
+  try{const r=await AI.call('lite',{system:'Ты редактор газеты в игре-песочнице альтернативной истории. Исправь ТОЛЬКО перечисленные тексты так, чтобы они не противоречили фактам: убери или переформулируй опровергнутые утверждения — о взятии и окружении городов («выход на подступы», «штурм продолжается», «наступление остановлено») и о поражении целей ударов, которое не подтверждено («удар нанесён, результаты уточняются», «часть ракет перехвачена ПВО»); подтверждённые поражения оставь как есть. Сохрани стиль, конкретику и всё остальное содержание. Не добавляй новых событий и не упоминай движок, карту или проверку. Верни JSON {"items":[{"id":"e3","title":"заголовок или null","text":"текст"}]}.',prompt:`ДАТА КОНЦА ПЕРИОДА: ${iss.to}\nТЕКСТЫ И ФАКТЫ:\n${JSON.stringify(items)}`,temp:.3,max:5000,think:'low',timeout:45000});rows=r?.data?.items;}
   catch(e){console.warn('fixTexts',e);return 0;}
   if(!Array.isArray(rows))return 0;let fixed=0;
   for(const row of rows){
@@ -505,11 +530,12 @@ const TurnFlow={
    const title=typeof row.title==='string'&&row.title.trim()?WarReport.clean(row.title).slice(0,160):null,text=typeof row.text==='string'&&row.text.trim()?WarReport.clean(row.text).slice(0,2400):null;
    const ev=x.id.startsWith('e')?(iss.events||[]).find(e=>e.fixId===x.id):null,fallback=((ev?.tags||[]).find(t=>Game.enemies(t).length))||G.player;
    if([title,text].some(s=>s&&this.claimsIn(s,fallback,iss).some(c=>!c.ok)))continue; // the edit repeats a refuted claim
+   if(x.strike&&text&&typeof Intelligence!=='undefined'&&Intelligence.overclaim(text,x.strike))continue; // the edit still claims an unconfirmed hit
    if(x.id==='head'){if(title||text){iss.head=title||this.headlineFrom(text);fixed++;}continue;}
    if(ev){if(title)ev.title=title;if(text)ev.text=text;ev.engineEdited=true;fixed++;continue;}if(x.id.startsWith('e'))continue;
    const r=(iss.results||[]).find(r=>'r'+r.n===x.id);if(r&&text){r.text=text;r.engineEdited=true;fixed++;}
   }
-  if(fixed)for(const j of iss.journal||[])if(j.kind==='claim')j.edited=true;
+  if(fixed)for(const j of iss.journal||[])if(j.kind==='claim'||j.kind==='strike'&&rows.some(row=>row?.id==='r'+j.n&&(iss.results||[]).some(r=>r.n===j.n&&r.engineEdited)))j.edited=true;
   return fixed;
  },
  reconcile(){
@@ -552,6 +578,10 @@ const TurnFlow={
    const req=Intent.reviewRequests(G.drafts);
    Intent.resume(G.drafts);
    const numbering=this.numbering(req),candidates=numbering.filter(x=>x.assignmentId);
+   // 2.0 beta 5: player strikes are rolled before the main call, so the host
+   // narrates the hits the engine confirms (Intelligence.forecast).
+   delete G.strikePins;
+   if(typeof Intelligence!=='undefined'&&Intelligence.forecast){try{const rows=Intelligence.forecast(G.drafts,G.date);if(rows.length)G.strikePins={date:G.date,turn:G.turn,rows};}catch(e){console.warn('Intelligence.forecast',e);}}
    // One main call: decisions, week plan, conditions, front, events, results.
    step(2,'ИИ ведёт мир: толкует приказы, пишет замысел и события…');
    const p=await this.proposal(jumpK,end,progress,{review:req.requests.length?req:null,candidates});

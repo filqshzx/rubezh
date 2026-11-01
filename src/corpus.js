@@ -37,7 +37,7 @@ const Corpus={
   const oks=[...new Set(res.map(r=>r.ok).filter(Boolean))];
   const reported=clip(res.map((r,i)=>label(i,clip(r.reportedText,700))).filter(Boolean).join(' '),900),textOut=join('text',700);
   const decisions=idx.map(i=>this.decision((iss.orderDecisions||[])[i])).filter(Boolean);
-  return {ok:oks.length===1?oks[0]:oks.length?'частично':'',text:textOut,...(reported&&reported!==textOut?{reported}:{}),details:join('details',500),
+  return {ok:oks.length===1?oks[0]:oks.length?'частично':'',text:textOut,...(reported&&reported!==textOut?{reported}:{}),...(res.some(r=>r.engineEdited)&&!/Поправка движка/.test(textOut)?{edited:true}:{}),details:join('details',500),
    intent:[...new Set(nums.map(k=>(iss.orderIntents||[]).find(x=>x.n===k)?.kind).filter(Boolean))].join(', ')||null,
    ...(decisions.length?{decision:decisions.map((d,i)=>label(i,d)).join(' | ')}:{}),
    ...(many?{parts:idx.map(i=>clip((iss.acts||[])[i],160))}:{}),
@@ -49,7 +49,7 @@ const Corpus={
    projects:(iss.events||[]).filter(e=>e.projectId).map(e=>clip(e.title,120)).slice(0,4)};
  },
  shared(iss){const me=G.player,clip=(s,k=260)=>String(s||'').replace(/\s+/g,' ').trim().slice(0,k);
-  return {headline:String(iss.head||''),events:(iss.events||[]).slice(0,12).map(e=>clip(String(e.title||'')+': '+String(e.text||''),260)),
+  return {period:`${iss.from} — ${iss.to}`,headline:String(iss.head||''),events:(iss.events||[]).slice(0,12).map(e=>clip(String(e.title||'')+': '+String(e.text||''),260)),
    captures:(iss.front||[]).filter(f=>Front.side(me).has(f.by)&&f.state==='captured').map(f=>f.n).slice(0,16),
    lost:(iss.front||[]).filter(f=>Game.enemies(me).includes(f.by)&&f.state==='captured').map(f=>f.n).slice(0,16),
    stats:(iss.stats||[]).filter(s=>s.tag===me).map(s=>`${s.f}: ${typeof s.from==='number'?+s.from.toFixed(2):s.from} → ${typeof s.to==='number'?+s.to.toFixed(2):s.to}${s.engine?' (движок)':''}`).slice(0,10),
@@ -57,7 +57,7 @@ const Corpus={
    journal:(iss.journal||[]).length,stock:typeof Strategy!=='undefined'?Math.round(Strategy.side(me).stock):null,
    model:(iss.stages||[]).map(s=>s.model).filter(Boolean).join(', ')};},
  async judge(rows,shared){
-  const sys='Ты — строгий тестировщик пошаговой геополитической песочницы о войне 2022 года. Игрок отдаёт приказ свободным текстом; ИИ-ведущий описывает последствия (reported — его исходный текст, text — то, что увидел игрок после проверки); движок проверяет физику (карту, темп, снабжение, удары, экономику) и записывает поправки (journal, ops, strikes). decision — как ИИ-ведущий разобрал приказ (режим/вид/цели/условия), parts — части составного приказа. Оцени каждый приказ по фактам хода. Критерии: (1) приказ понят верно (вопрос — без последствий, план — без исполнения, условие — ждёт условия, составной приказ — исполнены все части); (2) последствия правдоподобны и соразмерны, мир реагирует; (3) нет выдуманных побед и невозможных эффектов; (4) текст игрока не противоречит фактам движка (ops, strikes, captures) и поправки уместны; (5) текст понятен игроку, без служебных и шаблонных фраз, без «undefined». Шкала: 10 — без замечаний; 8–9 — мелочи; 5–7 — заметные проблемы (поправка движка в тексте, противоречие текста и фактов, пропущенная часть приказа, шаблонный текст, цель удара не та); 0–4 — приказ сломан. Поправка движка в тексте означает, что ИИ-ведущий ошибся, — это не ok. Вердикт ok только при оценке 8+, partial — 5–7, fail — ниже. Перечисляй конкретные проблемы. Верни строго JSON.';
+  const sys='Ты — строгий тестировщик пошаговой геополитической песочницы о войне 2022 года. Игрок отдаёт приказ свободным текстом; ИИ-ведущий описывает последствия (reported — его исходный текст, text — то, что увидел игрок после проверки); движок проверяет физику (карту, темп, снабжение, удары, экономику) и записывает поправки (journal, ops, strikes). decision — как ИИ-ведущий разобрал приказ (режим/вид/цели/условия), parts — части составного приказа. Оцени каждый приказ по фактам хода. Критерии: (1) приказ понят верно (вопрос — без последствий, план — без исполнения, условие — ждёт условия, составной приказ — исполнены все части); (2) последствия правдоподобны и соразмерны, мир реагирует; (3) нет выдуманных побед и невозможных эффектов; (4) текст игрока не противоречит фактам движка (ops, strikes, captures) и поправки уместны; (5) текст понятен игроку, без служебных и шаблонных фраз, без «undefined». Шкала: 10 — без замечаний; 8–9 — мелочи; 5–7 — заметные проблемы (поправка движка в тексте, противоречие текста и фактов, пропущенная часть приказа, шаблонный текст, цель удара не та); 0–4 — приказ сломан. Поправка движка в тексте означает, что ИИ-ведущий ошибся, — это не ok. Это альтернативная история: партия начинается 24 февраля 2022 года, дальше мир идёт по решениям игрока и ведущего. Оценивай правдоподобие на даты хода (period) и по фактам этой партии; реальные события после этих дат (кто задержан, что окружено, кто погиб) — не факты игры и не ошибка. edited:true — редактор уже исправил текст ведущего по фактам движка без поправки (штатная проверка): оценивай text, само расхождение reported и text — не ошибка. planned и rejected — внутренние предложения ведущего и отказы движка: если текст игрока им не противоречит, отклонённое лишнее предложение — не более чем мелочь (−1). Вердикт ok только при оценке 8+, partial — 5–7, fail — ниже. Перечисляй конкретные проблемы. Верни строго JSON.';
   const prompt=`ОБЩЕЕ ПО ХОДУ: ${JSON.stringify(shared)}\nПРИКАЗЫ ПАРТИИ (n — номер в ходе):\n${JSON.stringify(rows.map(r=>({id:r.id,n:r.n,order:r.text,expected:r.expect,outcome:r.result})))}\nВерни {"verdicts":[{"id":"…","verdict":"ok|partial|fail","score":0-10,"problems":["коротко"],"note":"одно предложение"}]}`;
   const r=await AI.call('lite',{system:sys,prompt,temp:.2,max:4096,think:'minimal',timeout:90000});
   const list=Array.isArray(r?.data?.verdicts)?r.data.verdicts:[];
@@ -83,7 +83,7 @@ const Corpus={
     rows.push(...batch);
    }
   }finally{restore();Store.paused=false;}
-  return this.last={started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 4',rows,turns};
+  return this.last={started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 5',rows,turns};
  },
  summary(rep){const by=k=>rep.rows.filter(r=>r.verdict===k).length,scores=rep.rows.map(r=>r.score).filter(Number.isFinite);return {total:rep.rows.length,ok:by('ok'),partial:by('partial'),fail:by('fail'),unrated:by('unrated'),avg:scores.length?+(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):null,errors:rep.turns.filter(t=>t.error).length};},
  markdown(rep){
