@@ -1,10 +1,10 @@
 // ===== Фронт: сетка контроля (~5 км), захваты населённых пунктов, контуры для карты =====
 const Front={
   F:null,
-  norm(s){ return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[іїй]/g,'и').replace(/є/g,'е').replace(/ґ/g,'г').replace(/ы/g,'и').replace(/э/g,'е').replace(/[ьъ'’ʼ`\-\s.]/g,''); },
+  norm(s){ return String(s||'').toLowerCase().replace(/\u0301/g,'').replace(/ё/g,'е').replace(/[іїй]/g,'и').replace(/є/g,'е').replace(/ґ/g,'г').replace(/ы/g,'и').replace(/э/g,'е').replace(/[ьъ'’ʼ`\-\s.]/g,''); },
   // пункты, которых нет в GeoNames с населением (зона отчуждения, аэродромы)
   EXTRA_TOWNS:[['ЗАЭС',34.585,47.511,0,'заэс|запорожскаяаэс|запорожскаяатомнаяэлектростанция|запорізькааес'],['Чернобыль',30.222,51.274,500,'чернобиль|чорнобиль'],['Припять',30.057,51.405,0,'припять|прип\'ять'],['Аэропорт Антонов',30.191,50.604,0,'аэропортантонов|антонов|гостомельскийаэропорт'],['Чонгар',34.48,46.0,1000,'чонгар'],['Армянск',33.69,46.106,21000,'армянск|армянськ'],['Перекоп',33.70,46.155,0,'перекоп']],
-  init(){ const F=this.F=window.FRONT; this.EXTRA_TOWNS.forEach(t=>{ if(!F.towns.some(q=>q[0]===t[0])) F.towns.push([t[0],t[1],t[2],t[3],[t[0],...t[4].split('|')].map(a=>this.norm(a)).join('|')]); }); this.W=F.W; this.H=F.H; const n=F.W*F.H; this.reg=new Int16Array(n).fill(-1);
+  init(){ const F=this.F=window.FRONT; if(!F.accentsStripped){F.accentsStripped=true;for(const q of F.towns){q[0]=String(q[0]).replace(/\u0301/g,'');if(typeof q[4]==='string')q[4]=q[4].replace(/\u0301/g,'');}} this.EXTRA_TOWNS.forEach(t=>{ if(!F.towns.some(q=>q[0]===t[0])) F.towns.push([t[0],t[1],t[2],t[3],[t[0],...t[4].split('|')].map(a=>this.norm(a)).join('|')]); }); this.W=F.W; this.H=F.H; const n=F.W*F.H; this.reg=new Int16Array(n).fill(-1);
     for(let i=0;i<n;i++){ const ch=F.grid.charCodeAt(i); if(ch!==32) this.reg[i]=ch-48; }
     this.ridx={}; F.regs.forEach((id,j)=>this.ridx[id]=j);
     this.base=F.regs.map(id=>Game.regById[id]?Game.regById[id].c:'UKR');

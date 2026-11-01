@@ -107,11 +107,14 @@ const Economy={
     // Floors are small: the model may amplify or damp the engine's trend, not flip it.
     const dev=f==='gdp'?Math.max(delta*.6,Math.abs(base.gdp||0)*.0025*scale):f==='inf'?Math.max(delta*.6,.8*scale,Math.abs(base.inf||0)*.1*scale):f==='st'?Math.max(delta*.6,3*scale):f==='gr'?Math.max(delta*.6,.5*scale):Math.max(delta*.6,.6*scale);
     let value=ref,why=label;
-    if(proposal&&Number.isFinite(proposal.to)){const asked=proposal.to,b=Number(base[f])||0,absurd=Math.abs(asked-ref)>dev*4;value=absurd?+ref.toFixed(2):+Math.min(ref+dev,Math.max(ref-dev,asked)).toFixed(2);why=absurd?label:proposal.why||label;
+    // Far outside the corridor the number still shows the direction of the
+    // story: it is clamped to the corridor's edge, like a moderate one.
+    // Against the engine's trend an absurd number is simply replaced by the estimate.
+    if(proposal&&Number.isFinite(proposal.to)){const asked=proposal.to,b=Number(base[f])||0,absurd=Math.abs(asked-ref)>dev*4,against=(ref-b)*(asked-b)<0;value=absurd&&against?+ref.toFixed(2):+Math.min(ref+dev,Math.max(ref-dev,asked)).toFixed(2);why=absurd?label:proposal.why||label;
      // The engine's direction holds: a decline may be damped to zero, not turned into growth.
      if((ref-b)*(value-b)<0)value=+b.toFixed(2);
      // A number far outside the estimate is not a nuance of the story: the engine's figure is used.
-     if(Math.abs(value-asked)>.005&&typeof TurnFlow!=='undefined')TurnFlow.note(issue,{kind:'stat',what:Game.cn(tag)+': '+(FIELDS[f]?.[0]||f),asked,applied:value,reason:absurd?`далеко за пределами расчёта экономики (${+ref.toFixed(2)} ± ${+dev.toFixed(2)}) — принят расчёт движка`:`вне коридора расчёта экономики (${+ref.toFixed(2)} ± ${+dev.toFixed(2)})`});}
+     if(Math.abs(value-asked)>.005&&typeof TurnFlow!=='undefined')TurnFlow.note(issue,{kind:'stat',what:Game.cn(tag)+': '+(FIELDS[f]?.[0]||f),asked,applied:value,reason:absurd?`далеко за пределами расчёта экономики (${+ref.toFixed(2)} ± ${+dev.toFixed(2)}) — ${against?'принят расчёт движка':'принята граница коридора'}`:`вне коридора расчёта экономики (${+ref.toFixed(2)} ± ${+dev.toFixed(2)})`});}
     issue.stats=issue.stats.filter(x=>!(x.tag===tag&&x.f===f));
     current[f]=value;if(value!==base[f])issue.stats.push({tag,f,from:base[f],to:value,why,...(proposal?{}:{engine:true})});
    }

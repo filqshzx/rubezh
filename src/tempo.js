@@ -11,7 +11,11 @@ const Tempo={
   if(!t||!Front.ensure())return null;const c=Combat.anchor(t);if(c<0)return null;
   const owner=Operations.owner(t),side=Front.side(by);if(side.has(owner))return {name:t.name,pop:t.pop||0,held:true,days:0,km:0};
   if(!Game.enemies(by).includes(owner))return null;
-  band=band||Combat.contactBand(by,220);const km=band.dist[c];if(!Number.isFinite(km))return {name:t.name,pop:t.pop||0,km:null,days:Infinity,approach:Infinity,siege:0,unreachable:true};
+  band=band||Combat.contactBand(by,220);let km=band.dist[c];
+  // Beyond the near band: the same search over the whole map, once per turn, so
+  // a far city (Львов, Одесса) gets its distance instead of «no land route».
+  if(!Number.isFinite(km)){const key=by+'|'+G.date+'|'+(G.front.turn||0)+'|'+(G.front.caps||[]).length+'|'+Front.own.length;if(this._wide?.key!==key)this._wide={key,band:Combat.contactBand(by,2500)};km=this._wide.band.dist[c];}
+  if(!Number.isFinite(km))return {name:t.name,pop:t.pop||0,km:null,days:Infinity,approach:Infinity,siege:0,unreachable:true};
   let balance=1;try{balance=Military.combatBalance(by,owner,t).multiplier||1;}catch(_){}
   const speed=Math.max(.3,this.rate(by)*Math.max(.35,Math.min(1.8,balance))),approach=km/speed;
   let siege=0;if((t.pop||0)>=8000){const rec=(G.front.siege||{})[Front.norm(t.name)],need=rec&&rec.by===by?Math.max(0,rec.need-rec.progress):Combat.siegeNeed(t,by);siege=need/Math.max(.15,Combat.siegePower(by,t,{type:'capture'}));}
@@ -45,6 +49,24 @@ const Tempo={
   if(out.length)G.front.weekPlan={from,to,rows:out};else delete G.front.weekPlan;return G.front.weekPlan||null;
  },
  focus(by,date){const w=G.front?.weekPlan;if(!w||!(date>w.from&&date<=w.to))return null;const rows=w.rows.filter(r=>r.by===by).slice(0,3);return rows.length?rows:null;},
+ // Per-order engine precheck for the prompt: what the engine will refuse or
+ // cannot reach this period, so the story does not promise it.
+ precheck(acts,days){
+  try{if(!Front.ensure())return '';days=Math.max(1,days||7);const rows=[],me=G.player;
+   (acts||[]).forEach((a,i)=>{const t=String(a?.t||'');if(!t||typeof Intent!=='undefined'&&(a.projectCommand||Intent.contract?.(a)))return;const notes=[];
+    if(typeof Intelligence!=='undefined'&&Intelligence.strikeOrder(t)){
+     const f=Intelligence.foreign?.(t)||TurnFlow.targets(t).map(x=>({t:x,owner:Operations.owner(x)})).find(x=>x.owner&&x.owner!==me&&!Front.side(me).has(x.owner)&&!Game.enemies(me).includes(x.owner));
+     if(f)notes.push(`${f.t.name} — территория государства «${Game.cn(f.owner)}», с которым нет войны: движок удар не выполнит; не описывай удар и реакцию на него как состоявшиеся`);}
+    else if(/взять|возьм|захват|окруж|штурм|наступ|освобод|прорв|выйти\s+к|дойти/i.test(t)&&!/не\s+(?:наступ|атак|штурм)|отвест|отступ|оборон|останов|прекрат|приостанов|отмен/i.test(t)){
+     for(const x of TurnFlow.targets(t).slice(0,4)){const e=this.estimate(x,me);if(!e)continue;
+      if(e.held)notes.push(`${x.name} уже под контролем вашей стороны — нового взятия не будет`);
+      else if(e.unreachable)notes.push(`${x.name}: нет сухопутного пути с текущей линии фронта`);
+      else if(e.days>days)notes.push(`${x.name}: ~${e.km} км, нужно ~${e.days} дн. с учётом штурма — за ${days} дн. не взять`);}}
+    if(notes.length)rows.push(`${i+1}. ${notes.join('; ')}`);
+   });
+   return rows.length?`ПРОВЕРКА ПРИКАЗОВ ДВИЖКОМ (расчёт по карте и правилам; results и events не должны ему противоречить):\n${rows.join('\n')}`:'';
+  }catch(e){console.warn('Tempo.precheck',e);return '';}
+ },
  // Short explanation for a claim the map did not confirm.
  why(t,by,days){const e=this.estimate(t,by);if(!e||e.held)return '';if(e.unreachable)return `${t.name}: нет сухопутного выхода к городу с текущей линии фронта.`;
   return e.days>days?`${t.name}: до города около ${e.km} км и ~${e.days} дн. с учётом штурма — за ${days} дн. не взять.`:`${t.name}: город не пал за период — штурм продолжается.`;}

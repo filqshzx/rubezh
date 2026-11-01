@@ -200,7 +200,7 @@ const Strategy={
    }
    stock.stock-=cost;stock.spent+=cost;s.ammoSpent=cost;s.costBillion=+(cost*this.rules.unitCost).toFixed(3);
    const target={name:s.place,lon:s.lon,lat:s.lat},region=this.region(target);
-   if(!s.report){const quality=Military.balance(s.by,s.defender,from).multiplier,hash=(s.place+from+s.by).split('').reduce((n,c)=>(n*33+c.charCodeAt(0))>>>0,0);s.success=hash%100<Math.min(88,Math.max(30,62*quality));}
+   if(!s.report){const quality=Military.balance(s.by,s.defender,from).multiplier,hash=((s.id||'')+(s.objectId||'')+s.place+from+s.by).split('').reduce((n,c)=>(n*33+c.charCodeAt(0))>>>0,0);s.success=hash%100<Math.min(88,Math.max(30,62*quality));}
    if(s.success){
     let object=s.objectId&&typeof Infra!=='undefined'?Infra.byId(s.objectId):null;
     // Only untargeted NPC area orders may choose an object; never substitute

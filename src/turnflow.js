@@ -1,12 +1,12 @@
 // TurnFlow v7: AI proposals -> dry-run/repair -> committed control -> verified reporting.
 // No reported success can paint land. Front.own remains the sole ownership authority.
 const TurnFlow={
- claim(s){return /захват|захвач|взят|взял|взяли|заня[лт]|освобожд|падени|пал\b|капитул|переш(?:[её]л|л[аи])|перешед|отбит|отвоев|установ.*контрол|контролир|под\s+(?:полны[йм]|контрол|охран)|контроль\s+над|очистили|разгром.*гарниз|установлен.*(?:контрол|лини|рубеж)|отведен|отведены|отвел|отвели|осад|окруж|кольцо.*сомк|отрезан.*снабж/i.test(String(s||''));},
+ claim(s){return /захват|захвач|взят|взял|взяли|взяв|заня[лтв]|освобо[дж]|овлад|падени|пал\b|капитул|переш(?:[её]л|л[аи])|перешед|отбит|отвоев|установ.*контрол|контролир|под\s+(?:полны[йм]|контрол|охран)|контроль\s+над|очистил|зачист|разгром.*гарниз|установлен.*(?:контрол|лини|рубеж)|отведен|отведены|отвел|отвели|осад|окруж|блокир|блокад|кольцо.*сомк|отрезан.*снабж|вош(?:ли|[её]л|ла)\s+в\s/i.test(String(s||''));},
  military(s){return /фронт|во[йе]н|войск|вс\s*(?:рф|у)|гарнизон|наступ|контрудар|контратак|отступ|отвод|бо[йеё]|сво|оккуп|лнр|днр|оборон|штурм|снабжен|азовстал|захват|захвач|взят|освобожд|мариуп|аэс|осад|окруж|капитул|контроль\s+над/i.test(String(s||''));},
  // Alias table of all towns, built once: normalized stems and ending sets.
  _aliases(){const towns=Front.F.towns;if(this._at?.n===towns.length)return this._at.list;
-  const basic=new Set(['','а','я','е','и','у','ю','ом','ем','ами','ями','ов','ев','ье','ья','ью'].map(Front.norm)),adjective=new Set([...basic,...['ой','ою','ую','ая','еи','ого','ому','ых','ии','ие','их'].map(Front.norm)]);
-  const list=towns.map(q=>({q,key:Front.norm(q[0]),multi:/[\s-]/.test(q[0]),al:[q[0],...q[4].split('|')].map(raw=>{const a=Front.norm(raw);if(a.length<4)return null;const feminine=/(?:а|я)$/.test(a),adjectival=/(?:ая|яя|ии)$/.test(a);return {a,stem:a.replace(/(?:ая|яя|ии|а|я)$/,''),ends:feminine||adjectival?adjective:basic};}).filter(Boolean)}));
+  const basic=new Set(['','а','я','е','и','у','ю','ом','ем','ами','ями','ов','ев','ье','ья','ью'].map(Front.norm)),adjective=new Set([...basic,...['ой','ою','ую','ая','еи','ого','ому','ых','ии','ие','их'].map(Front.norm)]);const bound=new Set([...adjective].filter(Boolean));
+  const list=towns.map(q=>({q,key:Front.norm(q[0]),multi:/[\s-]/.test(q[0]),al:[q[0],...q[4].split('|')].map(raw=>{const a=Front.norm(raw);if(a.length<4)return null;const feminine=/(?:а|я)$/.test(a),adjectival=/(?:ая|яя|ии)$/.test(a);return {a,stem:a.replace(/(?:ая|яя|ии|а|я)$/,''),ends:feminine||adjectival?bound:basic};}).filter(Boolean)}));
   this._at={n:towns.length,list};return list;
  },
  targets(text){
@@ -42,7 +42,34 @@ const TurnFlow={
  statusAt(t,by,date){if(!date||date>=G.date)return this.status(t,by);const rows=(G.front.cityHistory||[]).filter(h=>Front.norm(h.name)===Front.norm(t.name)&&h.date<=date).sort((a,b)=>a.date.localeCompare(b.date));const h=rows.at(-1);if(!h)return {status:'inactive',name:t.name};if(h.status==='captured')return {status:Front.side(by||G.player).has(h.by)?'captured':'inactive',defender:h.by,name:t.name};return h.by===(by||G.player)?{status:h.status,defender:'защитник',name:t.name}:{status:'inactive',name:t.name};},
  reset(){Front._g=null;Combat.invalidate();Front.ensure();},
  // «Обороняющиеся сохранили контроль», «взять не удалось» — not a claim of capture.
- negated(s){return /обороняющ\S*\s+(?:сохранил|сохраня|удерж|продолжа|отбил|отраз)|не\s+(?:удалось|смогл|был[аио]?\s+взят|взят|взял|захвач|занят|пал)|сохранил[аи]?\s+контрол|сохраня[ею]т\s+контрол|отбил[аи]?\s+(?:атак|штурм|наступ|попытк)|отражен|отразил/i.test(String(s||''));},
+ negated(s){return /обороняющ\S*\s+(?:сохранил|сохраня|удерж|продолжа|отбил|отраз)|(?<![\p{L}])не\s+(?:удалось|удал(?:ся|ась|ись)|удаётся|удается|смогл|смогут|сумел|был[аио]?\s+(?:взят|окруж|блокир)|взят|взял|захвач|занят|пал|окруж|блокир|дош|дойти|достиг|вышл|выйти|продвин|получилось|состоял)|(?<![\p{L}])(?:так\s+и|пока|ещё|еще)\s+не\s|сохранил[аи]?\s+контрол|сохраня[ею]т\s+контрол|отбил[аи]?\s+(?:атак|штурм|наступ|попытк)|отражен|отразил|провалил|безуспешн|сорвал|сорван|отказал\S*\s+от|отмен[её]н/iu.test(String(s||''));},
+ // A purpose or a plan is not a report: «чтобы взять», «намерены окружить».
+ intent(s){return /(?<![\p{L}])(?:чтобы|дабы)(?![\p{L}])|для\s+(?:того|взятия|захвата|штурма|окружения|освобождения)|с\s+целью|намерен|планиру|рассчитыва|задач\S*\s+(?:взять|захватить|освободить|окружить)|приказ\S*\s+(?:взять|захватить|освободить|окружить|о\s+взятии)|(?:может|могут)\s+(?:быть\s+)?(?:взят|захвач|окруж)|будет\s+(?:взят|захвач|окруж)|возьм[уёе]т|захватят|освободят|окружат|угроз\S*\s+(?:окружения|взятия|захвата|падения)|риск\S*\s+(?:окружения|потери|падения)/iu.test(String(s||''));},
+ moving(s){return /(?<![\p{L}])(?:выш(?:ли|ел|ёл|ла)|вышл|подош|подошл|продвин|продвига|наступа|атаков|штурму|(?:ведут|вели|идут|ид[её]т|шли|стоят)(?![\p{L}])|двига|отош|отступ|закреп|окопа|обстрел|прорв|вклин|сосредоточ|перебро|подтян|развернул|встали|замедл|остановил|завязл|увяз|приблизил|подступ|продолжа|бо(?:и|ёв|ев|ях|ями|ю)(?![\p{L}])|сражени|столкновени|позиционн)/iu.test(String(s||''));},
+ // One sentence, cut into clauses: commas, dashes, adversative conjunctions,
+ // and «и» before a verb. A clause without its own verb continues the class
+ // of its neighbour: «взяли Купянск, Изюм и Балаклею».
+ clauses(sentence){
+  const rows=String(sentence||'').split(/\s*[,;:]\s+|\s+[—–]\s+|\s+(?:но|однако|а|зато|тогда\s+как|при\s+этом|в\s+то\s+время\s+как|после\s+чего)\s+|\s+и\s+(?=[\p{L}]+(?:в|вши|вшись|ли|ла|ло|л)\s)/iu).map(x=>x.trim()).filter(Boolean).map(text=>({text,kind:this.clauseKind(text)}));
+  // Only a short enumeration («Изюм и Балаклею», «Харьков») borrows a verb:
+  // first from the clause before it, else from the next clause with one.
+  const solid=k=>k!=='none'&&k!=='other',short=r=>r.kind==='none'&&r.text.split(/\s+/).length<=5;
+  for(let i=0;i<rows.length;i++){if(!short(rows[i]))continue;let k=null;
+   for(let j=i-1;j>=0;j--){if(rows[j].kind==='other')break;if(solid(rows[j].kind)){k=rows[j].kind;break;}}
+   if(!k)for(let j=i+1;j<rows.length;j++){if(rows[j].kind==='other')break;if(solid(rows[j].kind)){k=rows[j].kind;break;}}
+   if(k)rows[i].inherited=k;}
+  for(const r of rows)if(r.inherited){r.kind=r.inherited;delete r.inherited;}
+  return rows;
+ },
+ clauseKind(s){
+  const siege=/осад|окруж|кольц|блокир|блокад/i.test(s);
+  // «Удержать Изюм не удалось» admits a loss; it neither claims nor denies a capture by the speaker.
+  if(/не\s+(?:удалось|удал(?:ся|ась|ись)|смогл\S*|сумел\S*)\s+(?:\S+\s+)?(?:удерж|отстоя|сохран|защит|оборон|отбить\s+атак)|(?:удерж|отстоя|сохран|защит)\S*\s+\S+(?:\s+\S+)?\s+не\s+(?:удалось|смогл|сумел)/i.test(s))return 'other';
+  if(this.negated(s))return siege?'deny-encircled':'deny';
+  if(this.intent(s))return 'intent';
+  if(!this.claim(s))return /держ(?:ится|атся|ался|ались)|устоял|выстоял|не\s+сда[её]тся|сопротивля/i.test(s)?'deny':this.moving(s)?'other':'none';
+  return siege&&!/взят|взял|взяв|падени|капитул|захват|захвач|заня[лтв]|освобо|овлад|контрол/i.test(s)?'encircled':'captured';
+ },
  claims(d){const out=[];for(const e of [...(d.events||[]),...(d.markers||[])]){const text=(e.title||'')+' '+(e.text||'');if(!this.claim(text))continue;const by=Game.tag(e.tag)||(e.tags||[]).map(t=>Game.tag(t)).find(t=>Game.enemies(t).length)||G.player;
   const claimed=[e.title||'',...String(e.text||'').split(/(?<=[.!?])\s+|\n+/)].filter(x=>this.claim(x)&&!this.negated(x)).join(' ');if(!claimed)continue;
   for(const t of this.targets(claimed)){const key=Front.norm(t.name)+'_'+by;if(out.some(x=>x.key===key))continue;const need=/осад|окруж|кольц/i.test(text)&&!/взят|падени|капитул|захват|контрол/i.test(text)?'encircled':'captured';out.push({key,t,by,need,date:/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')?e.date:null});}}return out.slice(0,20);},
@@ -109,11 +136,37 @@ const TurnFlow={
   for(const a of orders)delete a.promptN;
  },
  // Who makes a territorial claim in this sentence.
- actor(s,fallback){s=String(s||'');
-  if(/укра[иї]нск|ВСУ|ЗСУ/i.test(s)&&!/росси|ВС\s*РФ/i.test(s))return 'UKR';
-  if(/росси|ВС\s*РФ/i.test(s)&&!/укра[иї]нск|ВСУ/i.test(s))return 'RUS';
-  if(/\bДНР\b/.test(s)&&G.C.DPR)return 'DPR';if(/\bЛНР\b/.test(s)&&G.C.LPR)return 'LPR';
+ actor(s,fallback){const found=this.doers(s);
+  if(found.length===1)return found[0];
+  if(found.length>1){const side=Front.side(found[0]);if(found.every(t=>side.has(t)))return fallback&&side.has(fallback)?fallback:found[0];}
   return fallback||G.player;},
+ // Who does the act in a phrase: a force named before a verb of seizing or
+ // holding («ВСУ отбили», «российские войска заняли»), the holder («под
+ // контролем ВСУ») or the agent («освобождён украинскими войсками»). A force
+ // named as an object («бреши в обороне ВСУ», «засады ВСУ») is not the doer.
+ doers(s){s=String(s||'');const out=[];
+  const V='(?:освобо|отбил|отбит|верну|взял|взяв|взят|заня|захват|захвач|контролир|удерж|отвоев|выбил|вош[её]?л|овлад|установил|зачист|очистил|прорвал|окружил|окружен|окружён|блокир|форсир|продвинул|вытесн|отбросил|закрепил|штурму|наступа|вышл|выш[её]л|подош|отош|отступ|оставил|держ)';
+  const M={UKR:['ВСУ','ЗСУ','ВС\\s+Украины','Вооруж[её]нн\\S*\\s+сил\\S*\\s+Украины','украинск\\S*\\s+(?:войск|сил|подразделен|част|арм|бригад|гарнизон|защитник|военн|десант|морпех|артиллер|отряд|батальон|групп|колонн|теробор)\\S*','защитник\\S*','Украина'],
+   RUS:['ВС\\s*РФ','ВС\\s+России','Вооруж[её]нн\\S*\\s+сил\\S*\\s+(?:РФ|России)','российск\\S*\\s+(?:войск|сил|подразделен|част|арм|бригад|гарнизон|военн|десант|морпех|артиллер|отряд|батальон|групп|колонн|ВКС|ВВС|флот|авиац)\\S*','Россия'],
+   DPR:['(?<!(?:в|во|из|на|по|для|о|об|от|к|территори\\S*|республик\\S*)\\s)ДНР'],LPR:['(?<!(?:в|во|из|на|по|для|о|об|от|к|территори\\S*|республик\\S*)\\s)ЛНР']};
+  const AG={UKR:'(?:ВСУ|ЗСУ|украинскими\\s+\\S+)',RUS:'(?:ВС\\s*РФ|российскими\\s+\\S+)',DPR:'(?:силами\\s+ДНР|подразделениями\\s+ДНР)',LPR:'(?:силами\\s+ЛНР|подразделениями\\s+ЛНР)'};
+  for(const [tag,list] of Object.entries(M)){
+   if((tag==='DPR'||tag==='LPR')&&!G.C?.[tag])continue;
+   const m='(?:'+list.join('|')+')';
+   const doer=new RegExp('(?<![\\p{L}])'+m+'(?![\\p{L}])(?:\\s+[^\\s.,;:!?]+){0,3}?\\s+'+V,'iu');
+   const holder=new RegExp('(?:под\\s+контролем|в\\s+руках|оста[её]тся\\s+за)\\s+'+m,'iu');
+   const agent=new RegExp(V+'\\S*(?:\\s+[^\\s.,;:!?]+){0,2}?\\s+(?:силами\\s+|войсками\\s+|подразделениями\\s+)?'+AG[tag]+'(?![\\p{L}])','iu');
+   if(doer.test(s)||holder.test(s)||agent.test(s))out.push(tag);
+  }
+  return out;
+ },
+ // A force at the head of the sentence is its subject («Российские войска, наступая с севера, взяли…»).
+ subjectAt(s){s=String(s||'');
+  if(/^\s*(?:[\p{L}-]+\s+){0,2}?(?:ВСУ|ЗСУ|ВС\s+Украины|украинск\S*\s+(?:войск|сил|подразделен|част|арм|бригад|гарнизон|защитник|военн|десант))/iu.test(s))return 'UKR';
+  if(/^\s*(?:[\p{L}-]+\s+){0,2}?(?:ВС\s*РФ|российск\S*\s+(?:войск|сил|подразделен|част|арм|бригад|гарнизон|военн|десант|колонн))/iu.test(s))return 'RUS';
+  if(G.C?.DPR&&/^\s*(?:[\p{L}-]+\s+){0,2}?ДНР/u.test(s))return 'DPR';
+  if(G.C?.LPR&&/^\s*(?:[\p{L}-]+\s+){0,2}?ЛНР/u.test(s))return 'LPR';
+  return null;},
  // A claimed capture is an attempt, not a lie: the engine tries it as an
  // operation and the map decides. Plan targets without operations too.
  claimsToOps(d){
@@ -177,22 +230,43 @@ const TurnFlow={
  // Territorial claims in a text, each checked against the map at the end of
  // the period. ok:false marks a claim the map does not confirm.
  claimsIn(text,fallback,iss){
-  const out=[];text=String(text||'');if(!this.claim(text))return out;
+  const out=[];text=String(text||'');const denial=s=>!!iss&&(this.negated(s)||/держ(?:ится|атся)|устоял|выстоял/i.test(s));
+  if(!this.claim(text)&&!denial(text))return out;
   for(const sentence of text.split(/(?<=[.!?])\s+|\n+/)){
-   if(!this.claim(sentence)||this.negated(sentence))continue;const ts=this.targets(sentence);if(!ts.length)continue;
-   const by=this.actor(sentence,fallback);if(!Game.enemies(by).length)continue;
-   const siege=/осад|окруж|кольц|блокад/i.test(sentence)&&!/взят|взял|падени|капитул|захват|захвач|контрол/i.test(sentence),need=siege?'encircled':'captured';
-   const fresh=/взят|взял|захват|захвач|заня[лт]|освобо|падени|\bпал[аио]?\b|капитул|переш[её]л|перешл|отбит|отвоев|очистил|вош[её]?л/i.test(sentence);
-   for(const t of ts){
-    const status=this.status(t,by).status,ok=status===need||need==='encircled'&&status==='captured';
-    const before=(iss?.frontBefore||[]).find(x=>Front.norm(x.name)===Front.norm(t.name));
-    const takenNow=(iss?.front||[]).some(c=>Front.norm(c.n)===Front.norm(t.name)&&Front.side(by).has(c.by)&&(c.state||'captured')===need);
-    // Without a recorded start owner: control changes only through front
-    // captures or territory transfers, so a town held now and not taken in this
-    // period was already held (Белгород, Донецк in a Russian report).
-    const heldBefore=before?Front.side(by).has(before.owner):!!iss&&!takenNow&&!(iss.terr||[]).length;
-    const stale=ok&&need==='captured'&&fresh&&heldBefore&&!takenNow;
-    out.push({sentence,t,by,need,status,ok:ok&&!stale,stale});
+   if(!this.claim(sentence)&&!denial(sentence))continue;if(!this.targets(sentence).length)continue;
+   const lead=this.subjectAt(sentence),seen=new Set(),rows=this.clauses(sentence);let carry=null;
+   // «Первый штурм Харькова не удался, но к 2 марта город был взят»: the sentence tells the outcome itself.
+   const told=rows.some(r=>(r.kind==='captured'||r.kind==='encircled')&&!this.targets(r.text).length);
+   for(const row of rows){
+    const own=this.doers(row.text),by0=own.length===1?own[0]:own.length>1&&own.every(t=>Front.side(own[0]).has(t))?own[0]:null;if(by0)carry=by0;
+    if(!['captured','encircled','deny','deny-encircled'].includes(row.kind))continue;
+    const by=by0||carry||lead||fallback||G.player;if(!Game.enemies(by).length)continue;
+    for(const t of this.targets(row.text)){
+     const k=Front.norm(t.name);if(seen.has(k))continue;seen.add(k);
+     const capturedNow=(iss?.front||[]).filter(c=>Front.norm(c.n)===k&&Front.side(by).has(c.by));
+     if(row.kind.startsWith('deny')){
+      if(told)continue;
+      // «До Ковеля дойти не удалось» while the map shows Ковель taken this period.
+      // A defender's act («ВСУ отбили штурм Харькова») denies the other side's capture.
+      const defended=!!by0&&/отбил|отбит|отраз|удерж|держ|устоял|выстоял|сохран\S*\s+контрол|оборон/i.test(row.text);
+      const taker=(iss?.front||[]).find(c=>Front.norm(c.n)===k&&(defended?Game.enemies(by0).some(e=>Front.side(e).has(c.by)):Front.side(by).has(c.by)));
+      if(!taker)continue;
+      const need=row.kind==='deny-encircled'?'encircled':'captured',status=this.status(t,taker.by).status,state=taker.state||'captured';
+      if((state==='captured'||need==='encircled'&&state==='encircled')&&(status==='captured'||need==='encircled'&&status==='encircled'))out.push({sentence,t,by:taker.by,need,status,ok:false,denied:true});
+      continue;
+     }
+     const need=row.kind==='encircled'?'encircled':'captured';
+     const fresh=/взят|взял|взяв|захват|захвач|заня[лтв]|освобо|овлад|падени|(?<![\p{L}])пал[аио]?(?![\p{L}])|капитул|переш[её]л|перешл|отбит|отвоев|очистил|зачист|вош(?:ли|[её]л|ла)\s+в|под\s+контроль(?!ем)|установ\S*\s+(?:полн\S*\s+)?контрол/iu.test(row.text);
+     const status=this.status(t,by).status,ok=status===need||need==='encircled'&&status==='captured';
+     const before=(iss?.frontBefore||[]).find(x=>Front.norm(x.name)===k);
+     const takenNow=capturedNow.some(c=>(c.state||'captured')===need);
+     // Without a recorded start owner: control changes only through front
+     // captures or territory transfers, so a town held now and not taken in this
+     // period was already held (Белгород, Донецк in a Russian report).
+     const heldBefore=before?Front.side(by).has(before.owner):!!iss&&!takenNow&&!(iss.terr||[]).length;
+     const stale=ok&&need==='captured'&&fresh&&heldBefore&&!takenNow;
+     out.push({sentence,t,by,need,status,ok:ok&&!stale,stale});
+    }
    }
   }
   return out;
@@ -200,7 +274,11 @@ const TurnFlow={
  // Why the engine did not confirm a claim, in words for the player and the model.
  explain(x,iss){
   const days=iss?.from&&iss?.to?Math.max(1,D.diff(iss.from,iss.to)):7,name=x.t.name;
-  if(x.stale)return `${name} уже был под контролем до этого периода — нового взятия не было.`;
+  if(x.stale)return `${name}: город уже был под контролем до этого периода — нового взятия не было.`;
+  if(x.denied)return x.need==='encircled'&&x.status!=='captured'?`${name}: город окружён к концу периода.`:`${name}: город взят к концу периода.`;
+  // The side the text names does not hold the town: say who does, if that changed now.
+  const owner=typeof Operations!=='undefined'?Operations.owner(x.t):null,gen={RUS:'российских войск',UKR:'украинских войск',DPR:'подразделений ДНР',LPR:'подразделений ЛНР'};
+  if(owner&&Game.enemies(x.by).includes(owner)&&(iss?.front||[]).some(c=>Front.norm(c.n)===Front.norm(name)&&Front.side(owner).has(c.by)&&(c.state||'captured')==='captured'))return `${name}: город к концу периода под контролем ${gen[this.sideKey(owner)]||'другой стороны'}.`;
   const rej=(iss.frontRejected||[]).find(f=>Front.norm(f.place)===Front.norm(name)&&Front.side(x.by).has(f.by));
   if(rej&&/приказ/i.test(rej.reason||rej.error||''))return `${name}: ${WarReport.reason(rej)}`;
   const state=x.status==='assault'?'штурм продолжается':x.status==='advancing'?'бои на подступах':x.status==='encircled'?'гарнизон окружён, но держится':'город остаётся у обороняющихся';
@@ -209,6 +287,17 @@ const TurnFlow={
  },
  // Remove sentences the map refutes; nothing else in the story changes.
  // The model's words, a full stop, then the engine's reason.
+ // «взятый ранее», «после взятия», «удерживаемый»: the sentence recalls an old capture.
+ pastRef(s){return /(?<![\p{L}])(?:ранее|прежде|накануне|ещё\s+(?:в|до|на|с)|еще\s+(?:в|до|на|с)|уже\s+(?:был|наход|контрол|удерж)|после\s+(?:взяти|захват|освобожд|падени)|с\s+первых\s+(?:дней|часов))(?![\p{L}])|(?:взят|захвачен|освобожд[её]н|занят)н?(?:ом|ого|ый|ой|ую|ых)(?![\p{L}])|удерживаем|контролируем/iu.test(String(s||''));},
+ // A group of claims with nothing to explain (old captures retold as new): cut the sentences, keep the rest as written.
+ quietCut(iss,k,list){
+  if(k.startsWith('e:')){const e=iss.events?.[+k.slice(2)];if(!e)return false;const body=this.strip(e.text,list.filter(x=>x.where==='text'));if(!body)return false;
+   e.reportedTitle=e.reportedTitle||e.title;e.reportedText=e.reportedText||e.text;e.text=body;if(list.some(x=>x.where==='title'))e.title=this.headlineFrom(body)||e.title;return true;}
+  if(k.startsWith('head:'))return false;
+  const n=+k.slice(7),r=(iss.results||[]).find(r=>r.n===n);if(!r)return false;let body=this.strip(r.text,list);
+  if(!body&&r.fallback){body=r.fallback;if(r.details&&r.details.includes(body)){r.details=r.details.replace(body,'').trim();if(!r.details)delete r.details;}}
+  if(!body)return false;r.reportedText=r.reportedText||r.text;r.text=body;return true;
+ },
  amend(body,why){body=String(body||'').trim();if(body&&!/[.!?…]["»”)]?$/.test(body))body+='.';return (body?body+' ':'')+'Поправка движка: '+why;},
  strip(text,bad){const set=new Set(bad.map(x=>x.sentence));return String(text||'').split(/(?<=[.!?])\s+|\n+/).filter(s=>!set.has(s)).join(' ').trim();},
  headlineFrom(text){let t=String(text||'').split(/(?<=[.!?])\s+/)[0]||'';t=t.replace(/[.!?\s]+$/,'');if(t.length>90){t=t.slice(0,90);const k=t.lastIndexOf(' ');t=(k>50?t.slice(0,k):t).replace(/[,;:\s—-]+$/,'')+'…';}return t;},
@@ -218,14 +307,18 @@ const TurnFlow={
  verify(iss,d={}){
   if(iss.reportingRules===7)return;
   const covered=new Set(),found=[],key=(t,by)=>Front.norm(t.name)+'_'+this.sideKey(by);
-  const scan=(where,ref,text,fallback)=>{for(const x of this.claimsIn(text,fallback,iss)){if(x.ok)covered.add(key(x.t,x.by));else found.push({where,ref,...x});}};
+  const stale=[];
+  // A capture the town already had: a reference to the past («взятый ранее
+  // Геническ») stays and is only logged; a fresh claim («Белгород перешёл под
+  // контроль») is cut quietly, without an engine note in the text.
+  const scan=(where,ref,text,fallback)=>{for(const x of this.claimsIn(text,fallback,iss)){if(x.ok)covered.add(key(x.t,x.by));else if(x.stale&&this.pastRef(x.sentence))stale.push({where,ref,...x});else found.push({where,ref,...x,silent:!!x.stale});}};
   (iss.events||[]).forEach((e,i)=>{
    e.title=WarReport.clean(e.title);e.text=WarReport.clean(e.text);
    if(e.maneuverVerified||e.strikeVerified||e.developmentVerified||e.frontSummary)return;
    const by=(e.tags||[]).find(t=>Game.enemies(t).length)||G.player,n0=found.length;
    scan('title',i,e.title,by);scan('text',i,e.text,by);
    // A sentence without a town («Кольцо сомкнуто») speaks of the refuted title's town.
-   const refuted=found.slice(n0).find(x=>x.where==='title');
+   const refuted=found.slice(n0).find(x=>x.where==='title'&&!x.denied&&!x.silent);
    if(refuted)for(const sentence of String(e.text||'').split(/(?<=[.!?])\s+|\n+/))if(this.claim(sentence)&&!this.targets(sentence).length&&!found.some(x=>x.ref===i&&x.sentence===sentence))found.push({...refuted,where:'text',sentence,derived:true});
   });
   for(const r of iss.results||[])WarReport.result(r,iss);
@@ -235,7 +328,10 @@ const TurnFlow={
   const groups=new Map();for(const x of found){const k=(x.where==='title'||x.where==='text'?'e':x.where)+':'+x.ref;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);}
   const contradictions=[];
   for(const [k,list] of groups){
-   const why=[...new Set(list.map(x=>this.explain(x,iss)))].join(' ');
+   let why=[...new Set(list.filter(x=>!x.silent).map(x=>this.explain(x,iss)))].join(' ');
+   if(!why){if(this.quietCut(iss,k,list)){for(const x of list)this.note(iss,{kind:'claim',...(x.where==='result'?{n:x.ref}:{}),what:x.t.name,asked:x.sentence.slice(0,240),applied:'уже был под контролем',reason:this.explain(x,iss)});continue;}
+    // Nothing would be left of the text: say plainly that nothing changed.
+    why=[...new Set(list.map(x=>this.explain(x,iss)))].join(' ');}
    if(k.startsWith('e:')){const e=iss.events[+k.slice(2)];if(!e)continue;
     const original={title:e.reportedTitle||e.title,text:e.reportedText||e.text};e.reportedTitle=original.title;e.reportedText=original.text;
     const body=this.strip(e.text,list.filter(x=>x.where==='text'));
@@ -251,11 +347,12 @@ const TurnFlow={
     const original={text:r.reportedText||r.text};r.reportedText=original.text;
     let body=this.strip(r.text,list);
     if(!body&&r.fallback){body=r.fallback;if(r.details&&r.details.includes(body)){r.details=r.details.replace(body,'').trim();if(!r.details)delete r.details;}}
-    r.text=this.amend(body,why);if(r.ok==='успех')r.ok='частично';r.engineFix=true;
+    r.text=this.amend(body,why);if(r.ok==='успех'&&list.some(x=>!x.denied))r.ok='частично';r.engineFix=true;
     contradictions.push({id:'r'+n,original,why,claims:list.map(x=>x.sentence)});
    }
-   for(const x of list)if(!x.derived)this.note(iss,{kind:'claim',what:x.t.name,asked:x.sentence.slice(0,240),applied:x.stale?'уже был под контролем':({assault:'штурм продолжается',advancing:'бои на подступах',encircled:'окружён, держится',inactive:'без изменений',captured:'под контролем'})[x.status]||x.status,reason:this.explain(x,iss)});
+   for(const x of list)if(!x.derived)this.note(iss,{kind:'claim',...(x.where==='result'?{n:x.ref}:{}),what:x.t.name,asked:x.sentence.slice(0,240),applied:x.denied?(x.need==='encircled'&&x.status!=='captured'?'окружён':'взят'):x.stale?'уже был под контролем':({assault:'штурм продолжается',advancing:'бои на подступах',encircled:'окружён, держится',inactive:'без изменений',captured:'под контролем'})[x.status]||x.status,reason:this.explain(x,iss)});
   }
+  for(const x of stale)this.note(iss,{kind:'claim',...(x.where==='result'?{n:x.ref}:{}),what:x.t.name,asked:x.sentence.slice(0,240),applied:'уже был под контролем',reason:this.explain(x,iss)});
   iss.contradictions=contradictions;
   // Engine notes for captures the AI did not report. Three or more become one
   // front summary instead of a column of identical notes.
@@ -276,7 +373,24 @@ const TurnFlow={
   // Dialogue contains demands, threats and opinions, not newspaper claims.
   for(const th of Object.values(G.threads||{}))for(const m of th.msgs||[])if(m.from!=='ME'&&m.from!=='SYS'&&m.date>=iss.from)m.text=WarReport.clean(m.text);
   for(const p of G.procs||[]){const bad=this.claimsIn(p.note,p.owner,iss).filter(x=>!x.ok);p.note=WarReport.clean(bad.length?this.strip(p.note,bad):p.note);}
+  this.compactStats(iss);
   G.memory=this.memory(d.memory||G.memory);iss.reportingRules=7;iss.frontStates=(G.front.sieges||[]).map(s=>({...s}));
+ },
+ // Stat corrections of one country are one journal row: «Россия: инфляция,
+ // курс, стабильность», not a column of seven.
+ compactStats(iss){
+  const rows=iss.journal||[],stat=rows.filter(j=>j.kind==='stat');if(stat.length<2)return;
+  const groups=new Map();for(const j of stat){const i=String(j.what).indexOf(': '),country=i>0?j.what.slice(0,i):j.what,field=i>0?j.what.slice(i+2):j.what;if(!groups.has(country))groups.set(country,[]);groups.get(country).push({field,j});}
+  if([...groups.values()].every(g=>g.length<2))return;
+  const fmt=v=>{const n=Number(v);return v!==''&&Number.isFinite(n)?String(+n.toFixed(2)).replace('.',','):String(v);};
+  const merged=new Map();for(const [country,list] of groups){if(list.length<2)continue;
+   merged.set(country,{kind:'stat',what:(country+': '+list.map(x=>x.field.toLowerCase()).join(', ')).slice(0,160),asked:list.map(x=>`${x.field.toLowerCase()} ${fmt(x.j.asked)}`).join('; ').slice(0,300),applied:list.map(x=>`${x.field.toLowerCase()} ${fmt(x.j.applied)}`).join('; ').slice(0,300),
+    reason:('ИИ предложил значения вне коридора расчёта движка: '+[...new Set(list.map(x=>String(x.j.reason).replace(/^(?:далеко\s+за\s+пределами|вне\s+коридора)\s+расч[её]та\s+/,'').replace(/\s*\([^)]*\)/g,'').replace(/\s*—.*$/,'').trim()))].join(', ')+'. Применены границы коридора.').slice(0,400)});}
+  const out=[],done=new Set();
+  for(const j of rows){if(j.kind!=='stat'){out.push(j);continue;}const i=String(j.what).indexOf(': '),country=i>0?j.what.slice(0,i):j.what;
+   if(!merged.has(country)){out.push(j);continue;}if(!done.has(country)){done.add(country);out.push(merged.get(country));}}
+  iss.journal=out;
+  if(Array.isArray(G.journal)){const mine=r=>r.kind==='stat'&&r.issue===iss.n&&merged.has(String(r.what).split(': ')[0]);G.journal=G.journal.filter(r=>!mine(r));for(const r of merged.values())G.journal.push({...r,issue:iss.n,date:iss.to});}
  },
  // Editor pass (fast model) only when the map refuted something: rewrite the
  // cut texts naturally. Any failure keeps the deterministic correction.

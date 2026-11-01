@@ -104,7 +104,8 @@ const Maneuvers={
  },
  report(order,issue){
   const kind=this.kind(order);if(!kind)return null;const names=new Set(TurnFlow.targets(order).map(t=>Front.norm(t.name))),states=(issue.maneuvers||[]).filter(m=>m.kind===kind&&names.has(Front.norm(m.anchor))&&m.by===G.player);
-  if(!states.length)return {ok:'частично',text:'Для смыкания флангов требуется продвижение на соседних участках. Удержание центрального города само по себе не означает выполнения манёвра.'};
+  // No maneuver was set up this period: the order is reported by its ordinary front facts.
+  if(!states.length)return null;
   const text=states.map(s=>{
    if(s.complete)return (s.anchorWasHeld?`${s.anchor} удерживался ещё до операции. `:'')+(s.completedBefore?`В районе ${s.anchor} клещи уже были сомкнуты к началу хода; нового окружения за этот период нет.`:`В районе ${s.anchor} ${s.remainingPocket?'перекрыта сухопутная связь вражеского участка с тылом (около '+s.isolatedKm2+' км²)':'вражеский участок занят'}. Клещи сомкнуты; это результат изменения контроля вокруг города.`);
    const changed=s.changedThisTurn??s.newlyControlled,progress=changed?`За этот ход под контроль перешло около ${Math.round(changed*(s.cellArea||1))} км² прилегающей территории. `:'';

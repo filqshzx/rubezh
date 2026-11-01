@@ -320,8 +320,10 @@ const Infra = {
   // a TPP, not whichever energy object happens to be largest.
   typeHint(text) {
     const s=String(text||''),types=[];
-    const rules={tpp:/тэц|тэп/i,npp:/аэс/i,hesp:/гэс|гаэс/i,substation:/подстанц/i,refinery:/нпз|нефтеперераб/i,fuel_depot:/нефтебаз|топливн.{0,12}склад/i,rail_node:/железнодорож|ж\/д|вокзал|эшелон/i,bridge:/мост/i,port:/порт|гаван|флот|вмс/i,airbase:/аэродром|авиабаз|авиац/i,water:/водоканал|водоснабж/i,command:/узел связи|связ|пво/i,defense_plant:/завод|оборонн/i,industry:/завод|предприяти/i};
+    const rules={tpp:/тэц|тэп/i,npp:/аэс/i,hesp:/гэс|гаэс/i,substation:/подстанц/i,refinery:/нпз|нефтеперераб/i,fuel_depot:/нефтебаз|топливн.{0,12}склад|склад\S*\s+(?:гсм|топлив)/i,ammo_depot:/склад\S*\s+(?:боеприпас|снаряд|ракет|вооружен|арсенал)|арсенал|боеприпас\S*\s+склад|артсклад/i,rail_node:/железнодорож|ж\/д|вокзал|эшелон/i,bridge:/мост/i,port:/порт|гаван|флот|вмс/i,airbase:/аэродром|авиабаз|авиац/i,water:/водоканал|водоснабж/i,command:/узел связи|связ|пво|штаб|командн|командован|ставк|главнокоманд|генштаб|правительствен/i,defense_plant:/завод|оборонн/i,industry:/завод|предприяти/i};
     for(const [type,re] of Object.entries(rules))if(re.test(s))types.push(type);
+    // «Энергосистема», «обесточить города»: generation and the grid, never a nuclear plant by default.
+    if(!types.length&&/энергосистем|энергосет|электросет|энергоинфраструктур|энергетик|обесточ|блэкаут/i.test(s))types.push('tpp','hesp','substation');
     return types.length?types:null;
   },
   // Objects in a named city, for a single named strike.

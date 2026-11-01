@@ -9,8 +9,8 @@ const WarReport={
   const captured=rows.filter(c=>c.state==='captured'),encircled=rows.filter(c=>c.state==='encircled'),moving=rows.filter(c=>['advancing','assault'].includes(c.state)),parts=[];
   if(captured.length)parts.push(`Занято пунктов: ${captured.length} (в том числе ${captured.slice(0,2).map(c=>c.n).join(', ')}).`);
   if(encircled.length)parts.push(`Окружено гарнизонов: ${encircled.length}.`);
-  if(moving.length)parts.push(`Бои и продвижение продолжаются на ${moving.length} направлениях.`);
-  const held=new Set(captured.map(c=>Front.norm(c.n))),failed=new Set((issue.frontRejected||[]).filter(scope).filter(f=>!held.has(Front.norm(f.place))).map(f=>Front.norm(f.place)));
+  if(moving.length){const way=this.approach(moving),n=way.assault.length+way.near.length;if(n)parts.push(`Бои и штурм — ${n} ${this.plural(n,['направление','направления','направлений'])}.`);if(way.far.length)parts.push(`Продвижение к дальним целям — ${way.far.length} ${this.plural(way.far.length,['направление','направления','направлений'])}.`);if(way.landing.length)parts.push(`Высадка (плацдарм на берегу): ${way.landing.map(c=>c.n).slice(0,2).join(', ')}.`);}
+  const held=new Set(captured.map(c=>Front.norm(c.n))),failed=new Set((issue.frontRejected||[]).filter(scope).filter(f=>!held.has(Front.norm(f.place))&&!/уже под контролем/.test(f.reason||f.error||'')).map(f=>Front.norm(f.place)));
   if(failed.size)parts.push(`${failed.size} ${this.plural(failed.size,['участок не продвинулся','участка не продвинулись','участков не продвинулись'])}: намеченные рубежи не достигнуты.`);
   if(!parts.length)return r;
   r.details=r.details||r.text;r.text=parts.join(' ');return r;
@@ -139,15 +139,32 @@ const WarReport={
   const scope=this.scope(issue,order),ops=(issue.front||[]).filter(scope),failed=(issue.frontRejected||[]).filter(scope);
   const unique=new Map();for(const c of ops)unique.set(Front.norm(c.n),c);
   const rows=[...unique.values()],state=c=>this.capState(c),parts=[];
-  const captured=rows.filter(c=>state(c)==='captured'),encircled=rows.filter(c=>state(c)==='encircled'),moving=rows.filter(c=>['advancing','assault'].includes(state(c)));
-  const list=a=>a.slice(0,4).map(c=>c.n).join(', ')+(a.length>4?` и ещё ${a.length-4}`:'');
+  const captured=rows.filter(c=>state(c)==='captured'),encircled=rows.filter(c=>state(c)==='encircled'),moving=rows.filter(c=>['advancing','assault','landing'].includes(state(c)));
+  const list=a=>a.slice(0,4).map(c=>c.label||c.n).join(', ')+(a.length>4?` и ещё ${a.length-4}`:'');
   if(captured.length)parts.push(`Под контролем: ${list(captured)}.`);
   if(encircled.length)parts.push(`В окружении: ${list(encircled)}.`);
-  if(moving.length)parts.push(`Бои и продвижение: ${list(moving)}.`);
-  const done=new Set(captured.map(c=>Front.norm(c.n))),outstanding=[...new Map(failed.filter(f=>!done.has(Front.norm(f.place))).map(f=>[Front.norm(f.place),f])).values()];
+  // «Бои» only where the troops are: a far goal is a direction with the distance left.
+  const way=this.approach(moving);
+  if(way.landing.length)parts.push(`Высадка (плацдарм на берегу): ${list(way.landing)}.`);
+  if(way.assault.length)parts.push(`Штурм: ${list(way.assault)}.`);
+  if(way.near.length)parts.push(`Бои на подступах: ${list(way.near)}.`);
+  if(way.far.length)parts.push(`Продвижение к целям: ${list(way.far)}.`);
+  // A town already held is not a stalled sector.
+  const done=new Set(captured.map(c=>Front.norm(c.n))),outstanding=[...new Map(failed.filter(f=>!done.has(Front.norm(f.place))&&!/уже под контролем/.test(f.reason||f.error||'')).map(f=>[Front.norm(f.place),f])).values()];
   if(outstanding.length===1)parts.push(`${outstanding[0].place}: ${this.reason(outstanding[0])}`);
   else if(outstanding.length>1)parts.push(`${outstanding.length} ${this.plural(outstanding.length,['участок не продвинулся','участка не продвинулись','участков не продвинулись'])}: ${this.reason(outstanding[0])}`);
   return {text:parts.join(' '),captured,encircled,moving,outstanding,unique};
+ },
+ // Moving operations by distance: a landing, an assault, fighting on the
+ // approaches (≤30 km left) and far goals with the distance still to go.
+ approach(moving){
+  const out={landing:[],assault:[],near:[],far:[]};
+  for(const c of moving||[]){const st=this.capState(c);
+   if(c.type==='landing'||st==='landing'){out.landing.push(c);continue;}
+   if(st==='assault'){out.assault.push(c);continue;}
+   const t=Front.find(c.n);let e=null;try{e=t&&typeof Tempo!=='undefined'?Tempo.estimate(t,c.by||G.player):null;}catch(_){}
+   if(e&&!e.held&&(e.unreachable||e.km>30))out.far.push({...c,label:e.km?`${c.n} (~${e.km} км)`:c.n});else out.near.push(c);}
+  return out;
  },
  // 2.0: the model's result stays the card text. Engine facts (captures,
  // stalled sectors, development indices) go to details; ok follows the facts.
@@ -170,7 +187,8 @@ const WarReport={
   }
   const offensive=typeof Operations!=='undefined'?Operations.offensive(order):/наступ|штурм|окруж|захват|взят|освобожд|продвин|атак|ввод.{0,35}войск|вве[сд]т.{0,35}войск/i.test(order);
   if(offensive||decision?.kind==='ground'){
-   if(typeof Maneuvers!=='undefined'&&Maneuvers.kind(order)){const m=Maneuvers.report(order,issue)||{};if(m.text)details.push(m.text);
+   const m=typeof Maneuvers!=='undefined'&&Maneuvers.kind(order)?Maneuvers.report(order,issue):null;
+   if(m){if(m.text)details.push(m.text);
     if(!r.text){r.text=m.text||'';if(m.ok)r.ok=m.ok;if(m.text)details.splice(details.indexOf(m.text),1);}else if(m.ok)this.overclaim(r,issue,m.ok,m.text,details);}
    else{
     const f=this.facts(issue,order);if(f.text)details.push(f.text);
