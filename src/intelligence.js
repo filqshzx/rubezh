@@ -1,7 +1,7 @@
 // Intelligence describes this fictional campaign. Reports have confidence,
 // expiry and a verifiable enemy-held location; they never establish ownership.
 const Intelligence={
- strikeOrder(text){const s=String(text||'');const c=Intent.lookup(s);if(c)return Intent.ready(c)&&c.operation!=='cancel'&&c.kind==='strike'&&!this.cyber(s);if(this.cyber(s))return false;if(typeof Intent!=='undefined'&&(Intent.deferred(s)||Intent.media(s)))return false;if(/^\s*(?:массированный\s+)?(?:ракетный\s+)?удар\s+по\s+/i.test(s))return true;return (/нанес(?:ти|[её]м|и)|наносить|обстрелять|разбомбить|бомбить|подавить|атаковать|провести|провед[её]м|начать|осуществить|организовать/i.test(s)||/удар(?:ить|им|ьте)/i.test(s)&&/ракет|авиа|бомб|дрон|беспилот|артил|калибр|искандер|крылат|вкс|самол[её]т|штаб|склад|арсенал|нпз|тэц|тэс|гэс|аэс|мост|аэродром|подстанц|энерг|порт|нефтебаз|завод|узл|объект|инфраструктур/i.test(s))&&/удар|бомбардиров|бомбить|обстрелять|подавить/i.test(s)&&!/не\s+(?:(?:нужно|следует|надо)\s+)?(?:нанос|нанес|бомб|разбомб|обстрел|подав|провод|провес|начин|атаков)|отмен|обсудить|возможност|рекоменд|можно\s+ли/i.test(s);},
+ strikeOrder(text){const s=String(text||'');const c=Intent.lookup(s);if(c)return Intent.ready(c)&&c.operation!=='cancel'&&c.kind==='strike'&&!this.cyber(s);if(this.cyber(s))return false;if(typeof Intent!=='undefined'&&(Intent.deferred(s)||Intent.media(s)))return false;if(/^\s*(?:массированный\s+)?(?:ракетный\s+)?удар\s+по\s+/i.test(s))return true;return (/нанес(?:ти|[её]м|и)|наносить|обстрелять|разбомбить|бомбить|подавить|атаковать|провести|провед[её]м|начать|осуществить|организовать/i.test(s)||/удар(?:ить|им|ьте)/i.test(s)&&/ракет|авиа|бомб|дрон|беспилот|артил|калибр|искандер|крылат|вкс|самол[её]т|штаб|склад|арсенал|нпз|тэц|тэс|гэс|аэс|мост|аэродром|подстанц|энерг|порт|нефтебаз|завод|узл|объект|инфраструктур/i.test(s))&&/удар|бомбардиров|бомбить|обстрелять|подавить/i.test(s)&&!/не\s+(?:(?:нужно|следует|надо)\s+)?(?:нанос|нанес|бомб|разбомб|обстрел|подав|провод|провес|начин|атаков)|отмен|прекрат|прекращ|останов|приостанов|запрет|обсудить|возможност|рекоменд|можно\s+ли/i.test(s)&&!(typeof Intent!=='undefined'&&Intent.stopsStrikes?.(s));},
  // 2.0 beta 5: a cyber attack is not a kinetic strike. «Атаковать банки
  // противника» by hackers spends no missiles and hits no power plant (corpus #4).
  kinetic(text){return /ракет|бомб|авиа|артил|дрон|беспилот|калибр|искандер|кинжал|снаряд|крылат|самол[её]т|вкс|рсзо|герань|шахед/i.test(String(text||''));},
@@ -287,7 +287,9 @@ const Intelligence={
   for(let n=1;n<=issue.acts.length;n++)if(this.strikeOnly(issue.acts[n-1])){let r=issue.results.find(r=>r.n===n);if(!r){r={n};issue.results.push(r);}}
  },
  // A damage claim that is not negated or hedged in its own sentence.
- damageClaim(s){s=String(s||'');return /уничтож|поражен|пораж[её]н|порази|разруш|выведен.{0,6}из строя|сожж|подорва|горит|пожар|детонац|попадани|обесточ|парализ/i.test(s)&&!/не\s+(?:удалось|подтвержд|поражен|пораж|уничтож|достиг|зафиксир|установлен)|без\s+подтвержд|уточня|перехвач|сбит|отраж[её]н|отразил|промах|неизвестн|неясн/i.test(s);},
+ damageClaim(s){s=String(s||'');return /уничтож|поражен|пораж[её]н|порази|разруш|выведен.{0,6}из строя|сожж|подорва|горит|пожар|детонац|попадани|обесточ|парализ/i.test(s)&&!/не\s+(?:удалось|подтвержд|поражен|пораж|уничтож|достиг|зафиксир|установлен|дал[аио]?|дали|принес|принёс|привел|привёл|привели|позволил\p{L}*|нанес\p{L}*\s+(?:\p{L}+\s+)?(?:ущерб|урон|повреждени))|без\s+подтвержд|уточня|перехвач|сбит|отраж[её]н|отразил|сорван|сорвал|промах|неизвестн|неясн/iu.test(s);},
+ // The story says a strike took place at all («удар нанесён», «ракеты выпущены»).
+ struck(s){s=String(s||'');return /(?<![\p{L}])(?:удар\p{L}*\s+(?:\p{L}+\s+){0,3}?(?:нанес[её]н|нанесли|нанесла|наносится|наносились|наносили|проведен|проведён|выполнен)|нанес\p{L}*\s+(?:\p{L}+\s+){0,3}?удар|(?:выпущен|запущен)\p{L}*\s+(?:\p{L}+\s+){0,2}?ракет|ракет\p{L}*\s+(?:\p{L}+\s+){0,2}?(?:выпущен|запущен|поразил|ударил)|обстрел\p{L}*\s+(?:\p{L}+\s+){0,2}?(?:провед|нанес|выполн))/iu.test(s)&&!/(?<![\p{L}])не\s+(?:нанос|нанес|провод|провед|выполн|был|было|запуск|выпуск)/iu.test(s);},
  // An edit of a refuted strike story still claims damage the engine did not confirm.
  overclaim(text,strike){const sentences=String(text||'').split(/(?<=[.!?])\s+|\n+/).filter(x=>this.damageClaim(x));if(!sentences.length||!strike)return false;
   if(strike.none)return true;const towns=(strike.towns||[]).map(Front.norm);return sentences.some(x=>TurnFlow.targets(x).some(t=>towns.includes(Front.norm(t.name))));},
@@ -317,10 +319,12 @@ const Intelligence={
   if(errors.length&&!attempted.length)r.error=errors[0].error;
   // The model's story stays the card text; the engine's verified list is the detail.
   // A strike that did not happen, or damage the engine did not confirm, is cut and explained.
-  if(own){const engine=r.text,claimsDamage=/уничтож|поражен|пораж[её]н|порази|разруш|выведен.{0,6}из строя|сожж|подорва|горит|пожар|детонац|попадани/i.test(own);
+  // 2.0 beta 6: damage is claimed by a sentence that is not negated or hedged
+  // («существенных разрушений не зафиксировано», «удары были сорваны ПВО» are not claims; corpus #5).
+  if(own){const engine=r.text,damage=sentences(x=>this.damageClaim(x)),claimsDamage=damage.length>0;
    // A strike on a third country did not happen: the story of it is not kept at all.
    if(errors.length&&!attempted.length&&errors.some(s=>s.thirdParty)){r.text=engine;r.engineFix=true;TurnFlow.note(issue,{kind:'strike',n:r.n,what:errors.find(s=>s.thirdParty).place||'удар по приказу '+r.n,asked:own.slice(0,200),applied:'удар не выполнен',reason:engine});}
-   else if(errors.length&&!attempted.length){r.text=TurnFlow.amend(own,engine);fix(engine,sentences(),{none:true});TurnFlow.note(issue,{kind:'strike',n:r.n,what:'удар по приказу '+r.n,asked:own.slice(0,200),applied:'удар не выполнен',reason:engine});}
+   else if(errors.length&&!attempted.length){r.text=TurnFlow.amend(own,engine);const told=sentences(x=>this.damageClaim(x)||this.struck(x));if(told.length)fix(`Удар не наносился: ${engine}`,told,{none:true,notExecuted:true});TurnFlow.note(issue,{kind:'strike',n:r.n,what:'удар по приказу '+r.n,asked:own.slice(0,200),applied:'удар не выполнен',reason:engine});}
    else if(claimsDamage&&!attempted.some(s=>s.success)){r.text=TurnFlow.amend(own,'поражение цели не подтверждено.');fix(`Удар нанесён, но поражение не подтверждено (ПВО, РЭБ, промахи): ${[...new Set(attempted.map(s=>s.targetName||s.place).filter(Boolean))].slice(0,6).join(', ')||'цель'}.`,sentences(x=>this.damageClaim(x)),{none:true});r.details=[engine,r.details].filter(Boolean).join(' ');TurnFlow.note(issue,{kind:'strike',n:r.n,what:'удар по приказу '+r.n,asked:own.slice(0,200),applied:'поражение не подтверждено',reason:'расчёт попадания по ПВО и качеству ударных средств'});}
    else{
     // Towns the story names as hit, where the engine confirmed no hit nearby.
@@ -329,12 +333,12 @@ const Intelligence={
     // for a campaign object placed at a town, the area around it (60 km).
     const named=s=>TurnFlow.targets(String(s.targetName||s.name||'')).map(t=>Front.norm(t.name)),adhoc=s=>typeof Infra!=='undefined'&&!!(s.objectId&&Infra.byId(s.objectId)?.adhoc);
     const confirmed=t=>hit.some(s=>Front.norm(s.place||'')===Front.norm(t.name)||named(s).includes(Front.norm(t.name))||Number.isFinite(s.lat)&&Number.isFinite(t.lat)&&Front.km([s.lon,s.lat],[t.lon,t.lat])<=(adhoc(s)?60:25));
-    let unconfirmed=claimsDamage?TurnFlow.targets(own).filter(t=>(typeof Operations==='undefined'||enemy.has(Operations.owner(t)))&&!confirmed(t)):[];
+    let unconfirmed=claimsDamage?TurnFlow.targets(damage.join(' ')).filter(t=>(typeof Operations==='undefined'||enemy.has(Operations.owner(t)))&&!confirmed(t)):[];
     // «в районе Балаклеи/Чугуева»: one confirmed name confirms its alternative.
     if(unconfirmed.length)for(const m of own.matchAll(/([\p{L}-]+(?:\s*\/\s*[\p{L}-]+)+)/gu)){const group=TurnFlow.targets(m[1].replace(/\s*\/\s*/g,', '));if(group.some(t=>confirmed(t)))unconfirmed=unconfirmed.filter(t=>!group.some(q=>Front.norm(q.name)===Front.norm(t.name)));}
     if(unconfirmed.length){const names=unconfirmed.map(t=>t.name).join(', ');r.text=TurnFlow.amend(own,`${names}: поражение не подтверждено — удары по ${unconfirmed.length===1?'этому пункту':'этим пунктам'} не засчитаны.`);r.engineFix=true;
      const norm=new Set(unconfirmed.map(t=>Front.norm(t.name))),hits=attempted.filter(s=>s.success).map(s=>s.targetName||s.place).filter(Boolean);
-     fix(`${names}: поражение не подтверждено, там удары не засчитаны.`+(hits.length?` Подтверждено поражение: ${[...new Set(hits)].slice(0,8).join(', ')}.`:''),sentences(x=>TurnFlow.targets(x).some(t=>norm.has(Front.norm(t.name)))),{towns:unconfirmed.map(t=>t.name)});TurnFlow.note(issue,{kind:'strike',n:r.n,what:names,asked:own.slice(0,200),applied:'поражение не подтверждено',reason:'в расчёте ударов нет подтверждённого поражения в '+(unconfirmed.length===1?'этом пункте':'этих пунктах')});}
+     fix(`${names}: поражение не подтверждено, там удары не засчитаны.`+(hits.length?` Подтверждено поражение: ${[...new Set(hits)].slice(0,8).join(', ')}.`:''),sentences(x=>this.damageClaim(x)&&TurnFlow.targets(x).some(t=>norm.has(Front.norm(t.name)))),{towns:unconfirmed.map(t=>t.name)});TurnFlow.note(issue,{kind:'strike',n:r.n,what:names,asked:own.slice(0,200),applied:'поражение не подтверждено',reason:'в расчёте ударов нет подтверждённого поражения в '+(unconfirmed.length===1?'этом пункте':'этих пунктах')});}
     else r.text=own;
     r.details=[engine,r.details].filter(Boolean).join(' ');}}
   return true;

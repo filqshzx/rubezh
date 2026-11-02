@@ -116,7 +116,7 @@ await test('Факты приказа: подписи «Фланг/Продви�
  assert.equal(run('TurnFlow.status(Front.find("Купянск"),"RUS").status'),'captured');assert.match(iss.results[0].text,/Колонны продвинулись вдоль Оскола\. Купянск — под контролем\.$/,iss.results[0].text);
 });
 await test('Подсказка движка: дальняя цель — сколько реально пройти за период, без «невыполнимо»',()=>{
- const far=run('Tempo.precheck([{k:"act",t:"Взять Львов"}],7)');assert.match(far,/за период реально продвижение ~\d+ км \(останется ~\d+ км\)/);assert.match(far,/без «невыполнимо»/);
+ const far=run('Tempo.precheck([{k:"act",t:"Взять Львов"}],7)');assert.match(far,/за период реально продвижение ~\d+(?:–\d+)? км \(до города останется ~\d+(?:–\d+)? км\)/);assert.match(far,/без «невыполнимо»/);
  assert.match(run('Tempo.precheck([{k:"act",t:"Взять Харьков"}],7)'),/выход на подступы/);
 });
 await test('Корпус: части составного приказа сведены в одну запись с разбором ИИ',()=>{

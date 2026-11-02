@@ -63,6 +63,11 @@ const Tempo={
      if(miss.length)notes.push('удар — поражение НЕ подтвердится (ПВО, РЭБ, промахи): '+list(miss));
      for(const p of err.filter((p,k)=>err.findIndex(q=>q.error===p.error)===k))notes.push(p.thirdParty?`${p.place} — территория государства «${Game.cn(p.thirdParty)}», с которым нет войны: движок удар не выполнит; не описывай удар и реакцию на него как состоявшиеся`:`удар не будет нанесён (${String(p.error).replace(/[.\s]+$/,'').toLowerCase()}) — не описывай его как состоявшийся`);
      if(hit.length||miss.length)pinned=true;}
+    // 2.0 beta 6: a condition on figures is checked by the engine after the turn,
+    // not narrated as met (corpus #5, conditional-08: «если курс упадёт ниже 120»).
+    const cond=typeof Intent!=='undefined'&&Intent.statCondition?(t.match(/^\s*(?:если|когда|как\s+только|при\s+условии(?:,?\s+что)?|в\s+случае(?:,?\s+если)?)\s+([^,;:—]+)/iu)||t.match(/[,;]\s*(?:если|когда|как\s+только|при\s+условии(?:,?\s+что)?|в\s+случае(?:,?\s+если)?)\s+([^,;:.—]+)/iu)):null,q=cond?Intent.statCondition(cond[1]):null;
+    if(q){const L=Intent.statLabel(q),now=q.now!=null?`сейчас ${L.fmt(q.now)}${L.unit}`:'текущее значение — в расчёте движка';
+     notes.push(Intent.conditionMet({type:'stat',...q})?`условие по показателю (${L.text}) уже выполнено (${now}) — приказ исполняется в этом ходу`:`условие по показателю (${L.text}; ${now}) проверит движок по итогам хода — в этом ходу приказ не исполняется: опиши подготовку мер, не их введение, и не называй значения показателей вне расчёта движка`);}
     if(typeof Intent!=='undefined'&&(a.projectCommand||Intent.contract?.(a))){if(notes.length)rows.push(`${i+1}. ${notes.join('; ')}`);return;}
     if(!own.length&&typeof Intelligence!=='undefined'&&Intelligence.strikeOrder(t)){
      const f=Intelligence.foreign?.(t)||TurnFlow.targets(t).map(x=>({t:x,owner:Operations.owner(x)})).find(x=>x.owner&&x.owner!==me&&!Front.side(me).has(x.owner)&&!Game.enemies(me).includes(x.owner));
@@ -76,16 +81,27 @@ const Tempo={
       else if(e.unreachable)notes.push(`${x.name}: нет сухопутного пути с текущей линии фронта`);
       else if(e.days>days){
        // A far goal is still a direction: say how far the troops can get.
-       // Movement on the map runs at about half the paper rate (terrain, rivers, frontage).
-       const step=Math.min(e.km,Math.round(.55*e.km*days/Math.max(1,e.approach))),left=Math.max(0,e.km-step);
-       notes.push(`${x.name}: ~${e.km} км, нужно ~${e.days} дн. с учётом штурма — за ${days} дн. не взять; `+(left<=30?`за период реален выход на подступы и начало штурма`:`за период реально продвижение ~${step} км (останется ~${left} км)`)+` — так и опиши, без «невыполнимо»`);}}}
+       // 2.0 beta 6: the same movement budget the map uses (Frontage.apply);
+       // an open route runs at 70–100 % of it (corpus #5, ground-10: Львов).
+       const budget=this.budget(x,me,days),hi=Math.min(e.km,Math.round(budget)),lo=Math.min(hi,Math.round(.7*budget)),left=Math.max(0,e.km-hi),far=Math.max(0,e.km-lo),span=(a,b)=>a===b?`~${a}`:`~${a}–${b}`;
+       notes.push(`${x.name}: ~${e.km} км, нужно ~${e.days} дн. с учётом штурма — за ${days} дн. не взять; `+(far<=30?`за период реален выход на подступы и начало штурма`:`за период реально продвижение ${span(lo,hi)} км (до города останется ${span(left,far)} км)`)+` — так и опиши, без «невыполнимо» и без других расстояний`);}}}
     if(notes.length)rows.push(`${i+1}. ${notes.join('; ')}`);
    });
    if(pinned)rows.push('Удары игрока: исход уже рассчитан движком. По подтверждённым целям опиши поражение именно этих объектов; по неподтверждённым — пуск и неясный итог (перехват ПВО, промах, «результаты уточняются») без слов «поражён», «уничтожен», «пожар», «детонация»; другие объекты и города как поражённые не называй; strike_targets для этих приказов не нужны.');
    return rows.length?`ПРОВЕРКА ПРИКАЗОВ ДВИЖКОМ (расчёт по карте и правилам; results и events не должны ему противоречить):\n${rows.join('\n')}`:'';
   }catch(e){console.warn('Tempo.precheck',e);return '';}
  },
+ // The movement budget of one operation toward the town this period, as the
+ // map computes it (Frontage.apply): phase and readiness, quality against the
+ // defender, intelligence and the side's logistics and fatigue.
+ budget(t,by,days){if(!t||!Front.ensure())return 0;const owner=Operations.owner(t);let b=1,i=1,m=1;
+  try{b=Military.combatBalance(by,owner,t).multiplier||1;}catch(_){}
+  try{if(typeof Intelligence!=='undefined')i=Intelligence.modifier(by,t,G.date)||1;}catch(_){}
+  try{if(typeof Strategy!=='undefined')m=Strategy.movement(by,t,G.date).multiplier||1;}catch(_){}
+  return Math.max(0,Front.advanceKm(by,Math.max(1,days||7),{})*b*i*m);},
  // Short explanation for a claim the map did not confirm.
  why(t,by,days){const e=this.estimate(t,by);if(!e||e.held)return '';if(e.unreachable)return `${t.name}: нет сухопутного выхода к городу с текущей линии фронта.`;
+  // 2.0 beta 6: a far town is not «на подступах» either (corpus #5, ground-09: Мелитополь, 172 км).
+  if(e.days>days&&e.km>40)return `${t.name}: до города около ${e.km} км — за ${days} дн. не взять, войска к нему ещё не вышли.`;
   return e.days>days?`${t.name}: до города около ${e.km} км и ~${e.days} дн. с учётом штурма — за ${days} дн. не взять.`:`${t.name}: город не пал за период — штурм продолжается.`;}
 };

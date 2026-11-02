@@ -9,9 +9,14 @@ const Frontage={
   const searchKm=Math.min(440,Math.max(260,maxKm*1.7)),src=C.sources(t,by,o,searchKm,full);if(src.error)return F.reject(src.error);
   const movementKey=[...side].sort().join(',');let spent=null;
   if(F._movement){spent=F._movement.get(movementKey);if(!spent){spent=new Float64Array(F.own.length);F._movement.set(movementKey,spent);}}
-  const core=C.coreRadius(t),cm=C.guard(t),allowed=i=>F.pass(i)&&(side.has(G.front.tags[F.own[i]])||en.has(G.front.tags[F.own[i]]))&&(!cm[i]||side.has(G.front.tags[F.own[i]]))&&(type!=='encircle'||!this.hold(t,i)),starts=type==='encircle'?C.disk(c,core+12).filter(i=>allowed(i)):[c];
+  const core=C.coreRadius(t),cm=C.guard(t),allowed=i=>F.pass(i)&&(side.has(G.front.tags[F.own[i]])||en.has(G.front.tags[F.own[i]]))&&(!cm[i]||side.has(G.front.tags[F.own[i]]))&&(type!=='encircle'||!this.hold(t,i)),starts=type==='encircle'?C.disk(c,core+12).filter(i=>allowed(i)&&!side.has(G.front.tags[F.own[i]])):[c];
+  // 2.0 beta 6: ring cells already ours (Сартана, Мангуш taken first) are not
+  // starts: the route goes to the part of the ring still to close (corpus #5, ground-02).
+  if(!starts.length){const st=C.state(t,by,{})||{};
+   if(type==='encircle'&&st.status==='encircled'){C.objective(t,by,type);C.invalidate();F.lastDiagnostics={...F.lastDiagnostics,reached:true,changedCells:0,reasons:[]};return {type,changed:[],grays:[],from:null,pts:[],maxKm,targetCell:c,frontage:null,state:C.state(t,by,{})||st};}
+   return F.reject('подступы к городу заняты, кольцо не замыкается');}
   const path=F.routeTo(starts,src.sup,()=>0,null,F.LIM,{maxKm:searchKm,allowed,costSup:full,cardinal:true});if(!path)return F.reject('нет местного проходимого маршрута');
-  let first=path.findIndex(i=>full[i]!==1);if(first<0)return null;
+  let first=path.findIndex(i=>full[i]!==1);if(first<0)return F.reject('маршрут не выходит на участок фронта');
   const entry=path[Math.max(0,first-1)],ll=F.cellLL(entry),kx=111*Math.cos(t.lat*Math.PI/180),frontPath=path.slice(Math.max(0,first-1));
   const requested=+o.width_km||0,ready=side.has('RUS')?F.ready():65;
   // Реалистичная ширина операций на основе анализа СВО

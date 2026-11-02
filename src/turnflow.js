@@ -8,7 +8,7 @@ const TurnFlow={
  // Alias table of all towns, built once: normalized stems and ending sets.
  _aliases(){const towns=Front.F.towns;if(this._at?.n===towns.length)return this._at.list;
   const basic=new Set(['','а','я','е','и','у','ю','ом','ем','ами','ями','ов','ев','ье','ья','ью'].map(Front.norm)),adjective=new Set([...basic,...['ой','ою','ую','ая','еи','ого','ому','ых','ии','ие','их'].map(Front.norm)]);const bound=new Set([...adjective].filter(Boolean));
-  const list=towns.map(q=>({q,key:Front.norm(q[0]),multi:/[\s-]/.test(q[0]),al:[q[0],...q[4].split('|')].map(raw=>{const a=Front.norm(raw);if(a.length<4)return null;const feminine=/(?:а|я)$/.test(a),adjectival=/(?:ая|яя|ии)$/.test(a);return {a,stem:a.replace(/(?:ая|яя|ии|а|я)$/,''),ends:feminine||adjectival?bound:basic};}).filter(Boolean)}));
+  const list=towns.map(q=>({q,key:Front.norm(q[0]),multi:/[\s-]/.test(q[0]),al:[q[0],...q[4].split('|')].map(raw=>{const a=Front.norm(raw);if(a.length<4)return null;const feminine=/(?:а|я)$/.test(a),adjectival=/(?:ая|яя|ии)$/.test(a);return {a,stem:a.replace(/(?:ая|яя|ии|а|я)$/,''),ends:feminine||adjectival?bound:basic,ua:/[іїєґ]/i.test(raw)};}).filter(Boolean)}));
   this._at={n:towns.length,list};return list;
  },
  targets(text){
@@ -19,20 +19,26 @@ const TurnFlow={
   const hit=this._memo.map.get(text);if(hit)return hit.map(t=>({...t}));
   const raw=text;for(const c of Object.values(G.C||{}))if(c.L&&c.L.includes(' '))text=text.replaceAll(c.L,'');
   const words=text.match(/[\p{L}\p{N}]+/gu)||[],tokens=words.map(x=>Front.norm(x)),found=new Map(),known=new Set((G.front.objectives||[]).map(o=>Front.norm(o.name))),byPre=new Map();
+  // 2.0 beta 6: prose with ordinary capitalisation names small towns with a capital
+  // letter: «были сорваны» is not the village Біла (corpus #5, strike-02).
+  const prose=words.slice(1).some(w=>/^\p{Lu}\p{Ll}/u.test(w));
+  // «Северное крыло», «Южное направление»: an adjective with its noun, not a town.
+  const noun=/^(?:крил|направлен|фланг|группиров|командован|обединен|соединен|охват|клещ|фас|кольц|полукольц|участ|наступлен|оборон|побереж|сектор|раион|част|колонн|воиск|сил|бригад|дивизи|арми|округ|флот|отряд|звен|плеч|фронт|оси|ос$|рубеж|выступ|берег|склон|мор|окраин|пригород|предмест|ветр|ветк|полос|крил)/;
   tokens.forEach((w,i)=>{const k=w.slice(0,2);if(!byPre.has(k))byPre.set(k,[]);byPre.get(k).push(i);});
   for(const {q,key,multi,al} of this._aliases()){if(q[3]<3000&&!known.has(key))continue;
    const hits=[];
    // A town named like an ordinary word («Советский», «Счастье»): only a
    // capitalised word names it — «бункеры советской постройки» is no town.
    const common=/(?:ск|цк)(?:ий|ое|ая)$|(?:ый|ое|ье)$/i.test(q[0]);
-   const match=al.some(({a,stem,ends})=>{const cand=byPre.get(stem.slice(0,2));
-    const h=cand?cand.filter(i=>{const w=tokens[i];if(!w.startsWith(stem)||!ends.has(w.slice(stem.length)))return false;if(common&&!/^\p{Lu}/u.test(words[i]||''))return false;const before=tokens.slice(Math.max(0,i-3),i).join(' ');if(stem==='днепр'&&/рек|берег|форсир|переправ|через|за$/.test(before)&&!/город/.test(before))return false;return true;}):[];
+   const match=al.some(({a,stem,ends,ua})=>{const cand=byPre.get(stem.slice(0,2));
+    const h=cand?cand.filter(i=>{const w=tokens[i];if(!w.startsWith(stem)||!ends.has(w.slice(stem.length)))return false;if(common&&!/^\p{Lu}/u.test(words[i]||''))return false;
+     if(ua&&!/[іїєґ]/i.test(words[i]||''))return false;if(prose&&q[3]<30000&&!/^\p{Lu}/u.test(words[i]||''))return false;if(common&&noun.test(tokens[i+1]||'')&&/^\p{Ll}/u.test(words[i+1]||''))return false;const before=tokens.slice(Math.max(0,i-3),i).join(' ');if(stem==='днепр'&&/рек|берег|форсир|переправ|через|за$/.test(before)&&!/город/.test(before))return false;return true;}):[];
     if(h.length){hits.push(...h);return true;}
     // Geographic adjectives count only with a local operational noun. A
     // nationality (e.g. «украинской армии») never supplies a city target.
     if(cand&&a!=='украинск'&&cand.some(i=>{const w=tokens[i];return w.startsWith(stem)&&['скои','ская','скую','ском','ского','скому','ских','ские'].includes(w.slice(stem.length))&&tokens.slice(i+1,i+3).some(n=>/^(?:направлен|операци|наступательн|оборонительн|раион|участ)/.test(n));}))return true;
     if(!multi)return false;
-    for(let i=0;i<tokens.length;i++){if(!stem.startsWith(tokens[i])&&!tokens[i].startsWith(stem))continue;for(let count=2;count<=4&&i+count<=tokens.length;count++){const w=tokens.slice(i,i+count).join('');if(w.startsWith(stem)&&ends.has(w.slice(stem.length)))return true;}}
+    for(let i=0;i<tokens.length;i++){if(!stem.startsWith(tokens[i])&&!tokens[i].startsWith(stem))continue;for(let count=2;count<=4&&i+count<=tokens.length;count++){const w=tokens.slice(i,i+count).join('');if(w.startsWith(stem)&&ends.has(w.slice(stem.length))){for(let j=i;j<i+count;j++)hits.push(j);return true;}}}
     return false;
    });
    if(!match)continue;const old=found.get(key);if(!old||q[3]>old.pop)found.set(key,{name:q[0],lon:q[1],lat:q[2],pop:q[3],hits});
@@ -387,6 +393,7 @@ const TurnFlow={
  // Why the engine did not confirm a claim, in words for the player and the model.
  explain(x,iss){
   const days=iss?.from&&iss?.to?Math.max(1,D.diff(iss.from,iss.to)):7,name=x.t.name;
+  if(x.distance)return `${name}: до города около ${x.distance.actual} км по карте на конец периода.`;
   if(x.stale)return `${name}: город уже был под контролем до этого периода — нового взятия не было.`;
   if(x.denied)return x.need==='encircled'&&x.status!=='captured'?`${name}: город окружён к концу периода.`:`${name}: город взят к концу периода.`;
   // The side the text names does not hold the town: say who does, if that changed now.
@@ -394,6 +401,10 @@ const TurnFlow={
   if(owner&&Game.enemies(x.by).includes(owner)&&(iss?.front||[]).some(c=>Front.norm(c.n)===Front.norm(name)&&Front.side(owner).has(c.by)&&(c.state||'captured')==='captured'))return `${name}: город к концу периода под контролем ${gen[this.sideKey(owner)]||'другой стороны'}.`;
   const rej=(iss.frontRejected||[]).find(f=>Front.norm(f.place)===Front.norm(name)&&Front.side(x.by).has(f.by));
   if(rej&&/приказ/i.test(rej.reason||rej.error||''))return `${name}: ${WarReport.reason(rej)}`;
+  // 2.0 beta 6: a ring is explained as a ring, not by the time a capture would take (corpus #5, ground-02).
+  if(x.need==='encircled'&&x.status!=='captured'&&x.status!=='encircled'){const e=typeof Tempo==='undefined'?null:Tempo.estimate(x.t,x.by);
+   if(e&&!e.held&&!e.unreachable&&e.km>40)return `${name}: кольцо вокруг города за период не замкнуто — до города около ${e.km} км, войска к нему ещё не вышли.`;
+   return `${name}: кольцо вокруг города за период не замкнуто${x.status==='assault'?' — идёт штурм':x.status==='advancing'?' — бои на подступах':''}.`;}
   const state=x.status==='assault'?'штурм продолжается':x.status==='advancing'?'бои на подступах':x.status==='encircled'?'гарнизон окружён, но держится':'боёв за город за период не было, он остаётся у обороняющихся';
   // «Штурм продолжается» — только если бои за город действительно шли;
   // дальность объясняет лишь недостижимую за период цель.
@@ -416,6 +427,66 @@ const TurnFlow={
  // Questions, plans and orders waiting for a condition answer in words: their
  // forecasts («можем взять Херсон») are not claims of done work.
  answerOnly(iss,n){const d=(iss?.orderDecisions||[])[n-1];return !!d&&(d.mode!=='execute'||!!d.pending);},
+ // 2.0 beta 6: an order waiting for its condition is not done. «Банк России
+ // задействовал меры валютного контроля» under «если курс упадёт ниже 120» while
+ // the rate is 90 (corpus #5, conditional-08) is cut and explained.
+ enacted(s){s=String(s||'');
+  return /(?<![\p{L}])(?:введ[её]н\p{L}*|ввели|вв[её]л[аио]?|вводит(?:ся)?|вводятся|вступил\p{L}*|вступа(?:ет|ют)|задействовал\p{L}*|задействован\p{L}*|примен(?:ил|или|ила|ило|ено|ены|ена|ён|ен|яется|яются)|запущен\p{L}*|запустил\p{L}*|объявил\p{L}*|объявлен\p{L}*|утвердил\p{L}*|утвержд[её]н\p{L}*|подписал\p{L}*|подписан\p{L}*|начал(?:ось|ась|ись|ся|а|и)?|начат[аоы]?|установил\p{L}*|установлен[аоы]?|принял[аио]?|приняли|принят[аоы]?|реализовал\p{L}*|реализован[аоы]?|выполнил\p{L}*|выполнен[аоы]?|исполнен[аоы]?|осуществил\p{L}*|осуществл[её]н[аоы]?|пров[её]л|провел[аио]|проведен[аоы]?|проведён|запретил\p{L}*|запрещ[её]н[аоы]?|ограничил\p{L}*|ограничен[аоы]?|обязал\p{L}*|заработал\p{L}*|действу(?:ет|ют)|включил\p{L}*|включен[аоы]?|закрыл\p{L}*|закрыт[аоы]?|взял[аи]?|взят[аоы]?|заняли|занял[аио]?|захватили|захвачен[аоы]?|освободили|освобожд[её]н[аоы]?|окружили|окруж[её]н[аоы]?|нанесли|нанес[её]н)(?![\p{L}])/iu.test(s)
+   // «Поручение принято», «утвердили порядок на случай…»: the order itself or its preparation.
+   &&!/(?:поручени|приказ|распоряжени|указани)\p{L}*\s+(?:\p{L}+\s+){0,8}?(?:принят|принял|получ|сохран|зарегистр|поставлен)|(?:принят|принял|получ)\p{L}*\s+(?:\p{L}+\s+){0,2}?(?:поручени|приказ|распоряжени|указани|к\s+исполнению|к\s+сведению)/iu.test(s)
+   &&!/(?<![\p{L}])(?:будет|будут|станет|станут|бы|готов\p{L}*|подготов\p{L}*|разработ\p{L}*|проект\p{L}*|планир\p{L}*|план\p{L}*|сценари\p{L}*|механизм\p{L}*|порядок|порядка|намерен\p{L}*|ожида\p{L}*|жд[её]т|ждут|если|в\s+случае|на\s+случай|при\s+условии|как\s+только|пока\s+не|отлож\p{L}*|резерв\p{L}*|может|могут|сможет|смогут|не\s+(?:введ|вв[её]л|вступ|задейств|примен|запущ|запуст|объяв|утвержд|утверд|подпис|начат|начал|установ|принят|принял|реализов|выполн|исполн|осуществ|провед|пров[её]л|запрещ|запрет|огранич|действу|включ|взят|взял|занят|занял|захва|освобо|окруж|нанес))/iu.test(s);},
+ // Content stems of the action part of a conditional order («ввести валютный
+ // контроль» of «Если курс упадёт ниже 120, ввести валютный контроль»).
+ actionStems(order,conditions){
+  const words=s=>(String(s||'').toLowerCase().replace(/ё/g,'е').match(/\p{L}{4,}/gu)||[]);
+  let action=String(order||'').replace(/^\s*(?:если|когда|как\s+только|при\s+условии|в\s+случае|после\s+того\s*,?\s+как|после)(?![\p{L}])[^,;:—]*[,;:—]\s*/iu,'').replace(/[,;]?\s*(?:если|когда|как\s+только|при\s+условии|в\s+случае)(?![\p{L}]).*$/iu,'');
+  const skip=new Set(['если','когда','только','после','того','этого','этом','всех','всем','свои','своих','наши','наших','нашу','надо','нужно','необходимо','следует','прошу','приказываю','немедленно','срочно','также','более','менее','ниже','выше','чтобы','случае','условии',...(conditions||[]).flatMap(words)]);
+  return [...new Set(words(action).filter(w=>!skip.has(w)))].slice(0,12);
+ },
+ // Two words share a stem when their common beginning covers all but the ending.
+ sameStem(a,b){let k=0;while(k<a.length&&k<b.length&&a[k]===b[k])k++;return k>=Math.max(4,Math.min(a.length,b.length)-2);},
+ enactedFor(s,stems){if(!stems?.length||!this.enacted(s))return false;const words=String(s||'').toLowerCase().replace(/ё/g,'е').match(/\p{L}{4,}/gu)||[];
+  const shared=stems.filter(st=>words.some(w=>this.sameStem(st,w))).length+(/(?<![\p{L}])(?:мер[аыу]?|режим\p{L}*|указ\p{L}*|постановлени\p{L}*|закон\p{L}*|решени\p{L}*|приказ\p{L}*|поручени\p{L}*)(?![\p{L}])/iu.test(s)?1:0);
+  return shared>=Math.min(2,stems.length);},
+ pendingWhy(d){
+  const cond=String(d?.conditions?.[0]||'').replace(/[.\s]+$/,''),p=(d?.stat||[])[0];
+  if(p&&typeof Intent!=='undefined'){const L=Intent.statLabel(p),now=Intent.statValue(p.tag||G.player,p.field),value=Number.isFinite(now)?`${L.name} — ${L.fmt(now)}${L.unit}`:L.text;
+   return Intent.conditionMet({type:'stat',...p,tag:p.tag||G.player})?`Условие «${cond}» выполнено к концу периода (${value}): приказ вступит в силу со следующего хода, в этом периоде он не исполнялся.`:`Условие «${cond}» пока не выполнено (${value}): приказ ждёт его и в этом периоде не исполнялся.`;}
+  return cond?`Приказ ждёт условия «${cond}» и в этом периоде не исполнялся.`:'Приказ ждёт своего условия и в этом периоде не исполнялся.';},
+ pendingClaims(iss){
+  for(const r of iss.results||[]){
+   const d=(iss.orderDecisions||[])[r.n-1];if(!d||d.mode!=='execute'||!d.pending||!r.text||r.error)continue;
+   const order=String(iss.acts?.[r.n-1]||''),stems=this.actionStems(order,d.conditions);if(!stems.length)continue;
+   const own=String(r.text),bad=own.split(/(?<=[.!?])\s+|\n+/).filter(s=>s.trim()&&this.enactedFor(s,stems));if(!bad.length)continue;
+   const why=this.pendingWhy(d),original={text:r.reportedText||own};r.reportedText=original.text;
+   r.text=this.amend(this.strip(own,bad.map(sentence=>({sentence}))),why);r.engineFix=true;
+   if(Array.isArray(iss.strikeFixes))iss.strikeFixes.push({id:'r'+r.n,original,why,claims:bad,pending:{stems}});
+   this.note(iss,{kind:'order',n:r.n,what:order.slice(0,160),asked:bad.join(' ').slice(0,300),applied:'ждёт условия',reason:why});
+  }
+ },
+ // 2.0 beta 6: «до Львова осталось 150 км» checked against the map at the end
+ // of the period (corpus #5, ground-10: ~75 km left; ground-14).
+ distanceClaims(text,by=G.player){
+  const out=[];text=String(text||'');if(typeof Tempo==='undefined'||!/км|километр/i.test(text))return out;
+  const num='(?<a>\\d+(?:[.,]\\d+)?)(?:\\s*[–—-]\\s*(?<b>\\d+(?:[.,]\\d+)?))?\\s*(?:км|километр\\p{L}*)(?![\\p{L}])',name='(?<n>\\p{Lu}[\\p{L}-]+(?:\\s+\\p{Lu}[\\p{L}-]+)?)',part='(?:(?:окраин|пригород|подступ|предмест|центр)\\p{L}*\\s+)?';
+  const res=[new RegExp(`(?<![\\p{L}])[Дд]о\\s+${part}${name}(?<gap>[^.!?\\d]{0,40}?)${num}`,'gu'),new RegExp(`(?<![\\p{L}])[Вв]\\s+(?:(?:около|примерно|порядка|приблизительно|каких-то|считанных)\\s+)?${num}\\s+(?:(?:к|на)\\s+\\p{L}+\\s+)?от\\s+${part}${name}`,'gu'),new RegExp(`(?<pre>(?<![\\p{L}])[Нн]а\\s+)?${num}\\s+(?:\\p{L}+\\s+)?до\\s+${part}${name}`,'gu')];
+  for(const sentence of text.split(/(?<=[.!?])\s+|\n+/)){if(!/км|километр/i.test(sentence))continue;
+   const doers=this.doers(sentence),lead=this.subjectAt(sentence)||(doers.length===1?doers[0]:null);if(lead&&!Front.side(by).has(lead))continue;
+   const seen=new Set();
+   for(const re of res)for(const m of sentence.matchAll(re)){const g=m.groups||{};if(g.pre||/(?<![\p{L}])на\s*$/iu.test(g.gap||'')||/(?<![\p{L}])(?:на|по)\s+(?:\p{L}+\s+)?$/iu.test(sentence.slice(Math.max(0,m.index-24),m.index)))continue;
+    const t=this.targets(g.n)[0];if(!t||seen.has(t.name))continue;seen.add(t.name);
+    const e=Tempo.estimate(t,by);if(!e||e.held||e.unreachable||!Number.isFinite(e.km))continue;
+    const a=+String(g.a).replace(',','.'),b=g.b?+String(g.b).replace(',','.'):a;if(!Number.isFinite(a)||!Number.isFinite(b))continue;
+    const claimed=Math.round((a+b)/2),actual=e.km;out.push({sentence,t,by,claimed,actual,ok:Math.abs(claimed-actual)<=Math.max(30,.5*actual)});}
+  }
+  return out;
+ },
+ // An edit still brings troops to a town they never reached.
+ approaches(text,names){const norm=new Set((names||[]).map(Front.norm));if(!norm.size)return false;
+  return String(text||'').split(/(?<=[.!?])\s+|\n+/).some(s=>{const named=this.targets(s),own=named.some(t=>norm.has(Front.norm(t.name)));if(named.length&&!own)return false;
+   if(/подступ|подош(?:л|[её]л)|подход(?:ят|или|ит)|вы(?:шли|шел|шёл|шла|ходят|ходили)\s+(?:\p{L}+\s+){0,2}?(?:к|на)\s|окраин|пригород|штурм|ворвал|(?:бо(?:и|ёв|ях)|сражени\p{L}*)\s+(?:\p{L}+\s+)?(?:за|в|у|под)\s/iu.test(s))return true;
+   // «бои под Мелитополем», «у Мелитополя»: a preposition of place before the far town.
+   return own&&/(?<![\p{L}])(?:[Пп]од|[Уу]|[Вв]озле|[Оо]коло|[Бб]лиз|[Вв]близи)\s+\p{Lu}/u.test(s)&&!/под\s+контрол/iu.test(s);});},
  amend(body,why){body=String(body||'').trim();if(body&&!/[.!?…]["»”)]?$/.test(body))body+='.';return (body?body+' ':'')+'Поправка движка: '+why;},
  strip(text,bad){const set=new Set(bad.map(x=>x.sentence));return String(text||'').split(/(?<=[.!?])\s+|\n+/).filter(s=>!set.has(s)).join(' ').trim();},
  headlineFrom(text){let t=String(text||'').split(/(?<=[.!?])\s+/)[0]||'';t=t.replace(/[.!?\s]+$/,'');if(t.length>90){t=t.slice(0,90);const k=t.lastIndexOf(' ');t=(k>50?t.slice(0,k):t).replace(/[,;:\s—-]+$/,'')+'…';}return t;},
@@ -441,11 +512,18 @@ const TurnFlow={
   });
   iss.strikeFixes=[];
   for(const r of iss.results||[])WarReport.result(r,iss);
+  this.pendingClaims(iss);
   scan('head',0,iss.head,G.player);
   for(const r of iss.results||[])if(r.text&&!r.error&&!this.answerOnly(iss,r.n))scan('result',r.n,r.text,G.player);
+  // A distance the map refutes («до Львова осталось 150 км» with ~75 km left).
+  for(const r of iss.results||[]){const d=(iss.orderDecisions||[])[r.n-1];if(!r.text||r.error||r.kind==='strike'||!d||d.mode!=='execute'||d.pending||d.kind!=='ground')continue;
+   for(const c of this.distanceClaims(r.text,G.player))if(!c.ok&&!found.some(x=>x.where==='result'&&x.ref===r.n&&x.sentence===c.sentence))found.push({where:'result',ref:r.n,sentence:c.sentence,t:c.t,by:c.by,need:'captured',status:'distance',distance:{claimed:c.claimed,actual:c.actual},ok:false});}
   // Deterministic correction, applied at once: cut refuted sentences and say why.
   const groups=new Map();for(const x of found){const k=(x.where==='title'||x.where==='text'?'e':x.where)+':'+x.ref;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);}
-  const contradictions=[];
+  const contradictions=[],days=iss.from&&iss.to?Math.max(1,D.diff(iss.from,iss.to)):7;
+  // Towns the troops never reached: the editor must not bring them «на подступы».
+  const farOf=list=>{const out=[];for(const x of list){if(x.denied||x.stale||x.distance||typeof Tempo==='undefined')continue;const e=Tempo.estimate(x.t,x.by);if(e&&!e.held&&(e.unreachable||e.km>40&&e.days>days))out.push(x.t.name);}return [...new Set(out)];};
+  const extra=list=>{const far=farOf(list);return {...(far.length?{far}:{}),...(list.some(x=>x.distance)?{distance:true}:{})};};
   for(const [k,list] of groups){
    let why=[...new Set(list.filter(x=>!x.silent).map(x=>this.explain(x,iss)))].join(' ');
    if(!why){if(this.quietCut(iss,k,list)){for(const x of list)this.note(iss,{kind:'claim',...(x.where==='result'?{n:x.ref}:{}),what:x.t.name,asked:x.sentence.slice(0,240),applied:'уже был под контролем',reason:this.explain(x,iss)});continue;}
@@ -457,24 +535,24 @@ const TurnFlow={
     const badTitle=list.some(x=>x.where==='title');
     e.text=this.amend(body,why);
     if(badTitle){const t=list.find(x=>x.where==='title').t;e.title=this.headlineFrom(body)||WarReport.title(t.name,this.status(t,list[0].by).status);}
-    e.engineFix=true;e.fixId='e'+k.slice(2);contradictions.push({id:e.fixId,original,why,claims:list.map(x=>x.sentence)});
+    e.engineFix=true;e.fixId='e'+k.slice(2);contradictions.push({id:e.fixId,original,why,claims:list.map(x=>x.sentence),...extra(list)});
    }else if(k.startsWith('head:')){
     const original={title:iss.reportedHead||iss.head};iss.reportedHead=original.title;
     iss.head=(iss.events||[]).filter(e=>!e.engineFix).slice().sort((a,b)=>b.imp-a.imp)[0]?.title||this.headlineFrom(this.strip(iss.head,list))||'Положение на фронте';
-    contradictions.push({id:'head',original,why,claims:list.map(x=>x.sentence)});
+    contradictions.push({id:'head',original,why,claims:list.map(x=>x.sentence),...extra(list)});
    }else{const n=+k.slice(7),r=(iss.results||[]).find(r=>r.n===n);if(!r)continue;
     const original={text:r.reportedText||r.text};r.reportedText=original.text;
     let body=this.strip(r.text,list);
     if(!body&&r.fallback){body=r.fallback;if(r.details&&r.details.includes(body)){r.details=r.details.replace(body,'').trim();if(!r.details)delete r.details;}}
-    r.text=this.amend(body,why);if(r.ok==='успех'&&list.some(x=>!x.denied))r.ok='частично';r.engineFix=true;
-    contradictions.push({id:'r'+n,original,why,claims:list.map(x=>x.sentence)});
+    r.text=this.amend(body,why);if(r.ok==='успех'&&list.some(x=>!x.denied&&!x.distance))r.ok='частично';r.engineFix=true;
+    contradictions.push({id:'r'+n,original,why,claims:list.map(x=>x.sentence),...extra(list)});
    }
-   for(const x of list)if(!x.derived)this.note(iss,{kind:'claim',...(x.where==='result'?{n:x.ref}:{}),what:x.t.name,asked:x.sentence.slice(0,240),applied:x.denied?(x.need==='encircled'&&x.status!=='captured'?'окружён':'взят'):x.stale?'уже был под контролем':({assault:'штурм продолжается',advancing:'бои на подступах',encircled:'окружён, держится',inactive:'без изменений',captured:'под контролем'})[x.status]||x.status,reason:this.explain(x,iss)});
+   for(const x of list)if(!x.derived)this.note(iss,{kind:'claim',...(x.where==='result'?{n:x.ref}:{}),what:x.t.name,asked:x.sentence.slice(0,240),applied:x.distance?`до города ~${x.distance.actual} км`:x.denied?(x.need==='encircled'&&x.status!=='captured'?'окружён':'взят'):x.stale?'уже был под контролем':({assault:'штурм продолжается',advancing:'бои на подступах',encircled:'окружён, держится',inactive:'без изменений',captured:'под контролем'})[x.status]||x.status,reason:this.explain(x,iss)});
   }
   for(const x of stale)this.note(iss,{kind:'claim',...(x.where==='result'?{n:x.ref}:{}),what:x.t.name,asked:x.sentence.slice(0,240),applied:'уже был под контролем',reason:this.explain(x,iss)});
   // Refuted strike stories (Intelligence.result) go to the same editor pass.
   for(const f of iss.strikeFixes||[]){const same=contradictions.find(x=>x.id===f.id);
-   if(same){same.claims=[...new Set([...same.claims,...f.claims])];same.why=same.why+' '+f.why;same.strike=f.strike;}else contradictions.push(f);}
+   if(same){same.claims=[...new Set([...same.claims,...f.claims])];same.why=same.why+' '+f.why;if(f.strike)same.strike=f.strike;if(f.pending)same.pending=f.pending;}else contradictions.push(f);}
   delete iss.strikeFixes;
   iss.contradictions=contradictions;
   // Engine notes for captures the AI did not report. Three or more become one
@@ -520,9 +598,16 @@ const TurnFlow={
  async fixTexts(iss,progress){
   const list=iss?.contradictions||[];if(!list.length||typeof AI==='undefined')return 0;
   if(progress)progress('Сверяю тексты с картой…');
-  const items=list.map(x=>({id:x.id,...x.original,refuted:x.claims,facts:x.why}));
+  // 2.0 beta 6: one rule per text from the engine's facts, not shared examples —
+  // the editor copied «удар нанесён, результаты уточняются» into a strike that
+  // never happened and «вышли на подступы» to a town 172 km away (corpus #5).
+  const rule=x=>[x.strike?.notExecuted?'удар не наносился: так и напиши, без «удар нанесён», «ракеты выпущены» и «результаты уточняются»':x.strike?.towns?`поражение в пунктах ${x.strike.towns.join(', ')} не подтверждено — не называй их поражёнными`:x.strike?'удар нанесён, но поражение не подтверждено: пуск и неясный итог, без «поражён», «уничтожен», «пожар»':'',
+   x.pending?'приказ ждёт условия и не исполнялся: опиши подготовку и ожидание, не введение мер, без значений показателей, которых нет в фактах':'',
+   x.far?.length?`${x.far.join(', ')}: войска к ${x.far.length===1?'городу':'этим городам'} не вышли — не пиши о подступах, окраинах, боях и штурме`:'',
+   x.distance?'расстояния до городов — только из фактов':''].filter(Boolean).join('; ');
+  const items=list.map(x=>({id:x.id,...x.original,refuted:x.claims,facts:x.why,...(rule(x)?{rule:rule(x)}:{})}));
   let rows=null;
-  try{const r=await AI.call('lite',{system:'Ты редактор газеты в игре-песочнице альтернативной истории. Исправь ТОЛЬКО перечисленные тексты так, чтобы они не противоречили фактам: убери или переформулируй опровергнутые утверждения — о взятии и окружении городов («выход на подступы», «штурм продолжается», «наступление остановлено») и о поражении целей ударов, которое не подтверждено («удар нанесён, результаты уточняются», «часть ракет перехвачена ПВО»); подтверждённые поражения оставь как есть. Сохрани стиль, конкретику и всё остальное содержание. Не добавляй новых событий и не упоминай движок, карту или проверку. Верни JSON {"items":[{"id":"e3","title":"заголовок или null","text":"текст"}]}.',prompt:`ДАТА КОНЦА ПЕРИОДА: ${iss.to}\nТЕКСТЫ И ФАКТЫ:\n${JSON.stringify(items)}`,temp:.3,max:5000,think:'low',timeout:45000});rows=r?.data?.items;}
+  try{const r=await AI.call('lite',{system:'Ты редактор газеты в игре-песочнице альтернативной истории. Исправь ТОЛЬКО перечисленные тексты так, чтобы они не противоречили фактам (facts — истина на конец периода; rule — что из них следует для этого текста): убери или переформулируй опровергнутые утверждения (refuted) и напиши по фактам именно этого текста, а не по шаблону. Что подтверждено, оставь как есть. Сохрани стиль, конкретику и всё остальное содержание. Не добавляй новых событий, расстояний и цифр, которых нет в тексте или фактах, и не упоминай движок, карту или проверку. Верни JSON {"items":[{"id":"e3","title":"заголовок или null","text":"текст"}]}.',prompt:`ДАТА КОНЦА ПЕРИОДА: ${iss.to}\nТЕКСТЫ И ФАКТЫ:\n${JSON.stringify(items)}`,temp:.3,max:5000,think:'low',timeout:45000});rows=r?.data?.items;}
   catch(e){console.warn('fixTexts',e);return 0;}
   if(!Array.isArray(rows))return 0;let fixed=0;
   for(const row of rows){
@@ -531,12 +616,24 @@ const TurnFlow={
    const ev=x.id.startsWith('e')?(iss.events||[]).find(e=>e.fixId===x.id):null,fallback=((ev?.tags||[]).find(t=>Game.enemies(t).length))||G.player;
    if([title,text].some(s=>s&&this.claimsIn(s,fallback,iss).some(c=>!c.ok)))continue; // the edit repeats a refuted claim
    if(x.strike&&text&&typeof Intelligence!=='undefined'&&Intelligence.overclaim(text,x.strike))continue; // the edit still claims an unconfirmed hit
+   if(!this.editHolds(x,title,text,fallback))continue; // the edit tells the refuted story again in other words
    if(x.id==='head'){if(title||text){iss.head=title||this.headlineFrom(text);fixed++;}continue;}
    if(ev){if(title)ev.title=title;if(text)ev.text=text;ev.engineEdited=true;fixed++;continue;}if(x.id.startsWith('e'))continue;
    const r=(iss.results||[]).find(r=>'r'+r.n===x.id);if(r&&text){r.text=text;r.engineEdited=true;fixed++;}
   }
-  if(fixed)for(const j of iss.journal||[])if(j.kind==='claim'||j.kind==='strike'&&rows.some(row=>row?.id==='r'+j.n&&(iss.results||[]).some(r=>r.n===j.n&&r.engineEdited)))j.edited=true;
+  if(fixed)for(const j of iss.journal||[])if(j.kind==='claim'||(j.kind==='strike'||j.kind==='order'&&j.applied==='ждёт условия')&&rows.some(row=>row?.id==='r'+j.n&&(iss.results||[]).some(r=>r.n===j.n&&r.engineEdited)))j.edited=true;
   return fixed;
+ },
+ // An editor's rewrite that brings back what the facts refute: a strike that
+ // never happened, a pending order enacted, troops at a town they never reached,
+ // a wrong distance.
+ editHolds(x,title,text,by){
+  const sentences=s=>String(s||'').split(/(?<=[.!?])\s+|\n+/).filter(q=>q.trim());
+  if(x.strike?.notExecuted&&typeof Intelligence!=='undefined'&&[title,text].some(s=>sentences(s).some(q=>Intelligence.struck(q)||Intelligence.damageClaim(q)||/результат\p{L}*\s+(?:\p{L}+\s+)?уточня|(?<![\p{L}])(?:перехвач|сбит)\p{L}*/iu.test(q)&&!/(?<![\p{L}])не\s/iu.test(q))))return false;
+  if(x.pending&&[title,text].some(s=>sentences(s).some(q=>this.enactedFor(q,x.pending.stems))))return false;
+  if(x.far?.length&&[title,text].some(s=>s&&this.approaches(s,x.far)))return false;
+  if(text&&this.distanceClaims(text,by).some(c=>!c.ok))return false;
+  return true;
  },
  reconcile(){
   Front.ensure();Military.ensure();Combat.sync();

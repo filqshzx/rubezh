@@ -210,7 +210,9 @@ ${Front.phaseText().includes('эффект внезапности')?`- ФАЗА 
     // 2.0 beta 5: «наградить командира, взявшего последний город» — the host
     // must know which towns the player's side really took (corpus #4, people-01).
     {const mine=(G.front?.caps||[]).filter(c=>Front.side(me).has(c.by)&&c.type!=='encircle'&&c.type!=='landing'&&(c.state==='captured'||!c.state&&(c.type||'capture')==='capture')).filter((c,i,a)=>a.findIndex(x=>x.n===c.n)===i).slice(0,5);
-     p+=`\nПОСЛЕДНИЕ ГОРОДА, ВЗЯТЫЕ ВАШЕЙ СТОРОНОЙ (по карте): ${mine.length?mine.map(c=>c.n+' ('+c.date+')').join('; '):'в этой партии пока ни одного — не приписывай взятий ни войскам, ни командирам'}\n`;}
+     // 2.0 beta 6: and who took it — a town taken by the ДНР is no Russian commander's feat (corpus #5, people-01).
+     const who=c=>c.by===me?'ваши войска':({RUS:'ВС РФ',UKR:'ВСУ',DPR:'ДНР',LPR:'ЛНР'})[c.by]||Game.cn(c.by);
+     p+=`\nПОСЛЕДНИЕ ГОРОДА, ВЗЯТЫЕ ВАШЕЙ СТОРОНОЙ (по карте): ${mine.length?mine.map(c=>c.n+' ('+c.date+', '+who(c)+')').join('; ')+(mine.some(c=>c.by!==me)?' — взятие союзника не приписывай своим войскам и командирам':''):'в этой партии пока ни одного — не приписывай взятий ни войскам, ни командирам'}\n`;}
     p+=`\nМЕТКИ НА КАРТЕ СЕЙЧАС:\n${(G.marks||[]).map(m=>`${m.id}: ${m.title}`).join('; ')||'нет'}\n`;
     const dip=this.diploSince(G.turn); if(dip) p+=`\nДИПЛОМАТИЧЕСКИЕ ПЕРЕГОВОРЫ ИГРОКА ЗА ЭТОТ ХОД (учитывай договорённости и обещания):\n${dip}\n`;
     p+=`\nПРИКАЗЫ ИГРОКА (${this.cn(me)}):\n`+(acts.length?acts.map((a,i)=>`${i+1}. ${a.t}${typeof Intent!=='undefined'&&(a.projectCommand||Intent.contract(a))?' [решение принято]':''}`).join('\n'):'(нет новых приказов — действующий курс продолжается; мир продолжает жить и производить события)')+'\n';
@@ -261,7 +263,7 @@ ${Front.phaseText().includes('эффект внезапности')?`- ФАЗА 
     if(typeof Intent!=='undefined'){
      iss.orderDecisions=orders.map(a=>{const c=Intent.contract(a);if(!c){const m=Intent.mode(a.t);return m!=='execute'?{mode:m,kind:null,byText:true}:null;}const p=c.plan;
       return {mode:c.mode,kind:c.kind,...(p?{groundType:p.kind,targets:(p.targets||[]).slice(0,8),...(p.from?{from:p.from}:{}),...(p.regions?.length?{regions:p.regions.slice(0,6)}:{}),...(p.wide?{wide:true}:{}),...(p.maneuver?{maneuver:p.maneuver,anchors:(p.anchors||[]).slice(0,6)}:{}),...(p.restrictions?.length?{restrictions:p.restrictions.slice(0,4).map(x=>({action:x.action,targets:(x.targets||[]).slice(0,6),regions:(x.regions||[]).slice(0,4)}))}:{})}:{}),
-       ...(c.conditions?.length?{conditions:c.conditions.slice(0,4).map(x=>String(x).slice(0,160))}:{}),...(c.mode==='execute'&&!Intent.ready(c)?{pending:true}:{}),...(c.operation==='cancel'?{cancel:true}:{})};});
+       ...(c.conditions?.length?{conditions:c.conditions.slice(0,4).map(x=>String(x).slice(0,160))}:{}),...(c.mode==='execute'&&!Intent.ready(c)?{pending:true}:{}),...((c.prerequisites||[]).some(q=>q?.type==='stat')?{stat:c.prerequisites.filter(q=>q?.type==='stat').slice(0,3).map(q=>({field:q.field,op:q.op,value:q.value,tag:q.tag||G.player}))}:{}),...(c.operation==='cancel'?{cancel:true}:{})};});
      if(orders.some(a=>a.parentOrder))iss.orderParts=orders.map(a=>a.parentOrder?{order:String(a.parentOrder.text||'').slice(0,600),part:a.parentOrder.part,total:a.parentOrder.total}:null);
     }
     if(typeof Intent!=='undefined')iss.orderIntents=Intent.resolve(orders,d).flatMap((a,i)=>a.intent?[{n:i+1,kind:a.intent}]:[]);

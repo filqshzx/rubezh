@@ -57,8 +57,45 @@ const Intent={
    if(p.change){if(!held)p.armed=true;return held&&!!p.armed;}
    return held;}
   if(p.type==='assignment')return (G.assignments||[]).some(r=>r.id===p.id&&r.status==='completed'&&r.mode==='execute'&&!r.dispatched);
+  if(p.type==='stat'){const v=this.statValue(p.tag&&G.C?.[p.tag]?p.tag:G.player,p.field),value=Number(p.value);return ['cur','inf','un','gr','gdp','ap','st'].includes(p.field)&&['>=','<='].includes(p.op)&&Number.isFinite(v)&&Number.isFinite(value)&&(p.op==='<='?v<=value:v>=value);}
   return false;
  },
+ // 2.0 beta 6: «если курс упадёт ниже 120», «если инфляция превысит 15%» — a
+ // condition on a country's own figures is checked by the engine, not by the
+ // model (corpus #5, conditional-08). The rouble «falls» when the rate per
+ // dollar grows, so for the rate the threshold is crossed from today's side.
+ statCondition(text,tag=G.player){
+  const s=String(text||'');if(!s.trim())return null;
+  const fields=[['cur',/(?<![\p{L}])(?:курс\p{L}*|доллар\p{L}*|рубл\p{L}*|гривн\p{L}*|валют\p{L}*)/iu],['inf',/инфляц/iu],['un',/безработ/iu],['gr',/(?<![\p{L}])(?:рост\p{L}*\s+(?:ввп|экономик)|темп\p{L}*\s+роста)/iu],['gdp',/(?<![\p{L}])ввп(?![\p{L}])/iu],['ap',/(?<![\p{L}])(?:поддержк\p{L}*|рейтинг\p{L}*|одобрени\p{L}*)/iu],['st',/стабильн/iu]];
+  const hit=fields.map(([f,re])=>{const m=s.match(re);return m?{f,at:m.index}:null;}).filter(Boolean).sort((a,b)=>a.at-b.at)[0];if(!hit)return null;
+  const rest=s.slice(hit.at),num=rest.match(/(\d+(?:[.,]\d+)?)\s*(%|процент\p{L}*|руб\p{L}*|грив\p{L}*|за\s+доллар|пункт\p{L}*)?/iu);if(!num)return null;
+  const before=rest.slice(0,num.index);
+  // «вырастет на 20 рублей», «упадёт на 5%» — a change, not a level.
+  if(/(?<![\p{L}])на\s*$/iu.test(before))return null;if(hit.f==='gdp'&&/%|процент/i.test(num[2]||''))return null;
+  const value=+num[1].replace(',','.');if(!Number.isFinite(value))return null;
+  const country=/(?:противник|враг|Украин|Киев)\p{L}*/iu.test(s.slice(0,hit.at+40))?(Game.enemies(tag)[0]||tag):tag;
+  const now=this.statValue(country,hit.f);
+  const up=/(?<![\p{L}])(?:выше|больше|свыше|более|превыс\p{L}*|подним\p{L}*|подним[её]тся|вырас\p{L}*|возрос\p{L}*|достиг\p{L}*|перевал\p{L}*|пробь[её]т|пробьют|дороже)(?![\p{L}])/iu.test(before),down=/(?<![\p{L}])(?:ниже|меньше|менее|опуст\p{L}*|сниз\p{L}*|сократ\p{L}*|дешевле)(?![\p{L}])/iu.test(before);
+  let op=up&&!down?'>=':down&&!up?'<=':null;
+  if(hit.f==='cur'||!op)op=Number.isFinite(now)?(now<value?'>=':'<='):op;
+  if(!op)return null;
+  return {field:hit.f,op,value,tag:country,now:Number.isFinite(now)?now:null};
+ },
+ // A country's figure; the rate is stored as [currency, units per dollar].
+ statValue(tag,field){const s=G.C?.[tag]?.s;if(!s)return NaN;const v=field==='cur'?(Array.isArray(s.cur)?s.cur[1]:s.cur):s[field];return v==null||v===''?NaN:Number(v);},
+ statLabel(p){const unit={cur:' за доллар',inf:'%',un:'%',gr:'%',ap:'%',gdp:' млрд $',st:' из 100'}[p.field]||'',name={cur:'курс',inf:'инфляция',un:'безработица',gr:'рост ВВП',ap:'поддержка власти',gdp:'ВВП',st:'стабильность'}[p.field]||p.field,fmt=v=>String(+(+v).toFixed(2)).replace('.',',');
+  return {name,unit,fmt,text:`${name} ${p.op==='<='?'≤':'≥'} ${fmt(p.value)}${unit}`};},
+ // Conditions on figures get a deterministic prerequisite unless the model gave one.
+ statPrereqs(c){if(!c||!Array.isArray(c.conditions))return;
+  c.conditions.forEach((text,i)=>{const own=(c.prerequisites||[]).filter(p=>p.condition===i+1);if(own.some(p=>['date','control','assignment'].includes(p.type)))return;
+   const q=this.statCondition(text);if(!q)return;c.prerequisites=[...(c.prerequisites||[]).filter(p=>p.condition!==i+1),{condition:i+1,type:'stat',field:q.field,op:q.op,value:q.value,tag:q.tag}];});},
+ // «Прекратить удары по энергетике», «больше не бить по мостам» — a cancellation, never a strike.
+ stopsStrikes(text){const s=String(text||'');
+  return /^\s*(?:(?:немедленно|срочно|полностью|временно|впредь)\s+)?(?:прекрат|останов|приостанов|отмен|сверн|запрет|прекращ|не\s+нанос|не\s+нанес|не\s+бомб|не\s+обстрел|не\s+бить|не\s+атаков|больше\s+не|хватит)\p{L}*\s+(?:\p{L}+\s+){0,3}?(?:удар|обстрел|бомб|авиаудар|ракетн|атак|пуск|бить|наносить)/iu.test(s);},
+ // An order no army can carry out («захватить Луну», «телепортировать армию»):
+ // answered in the world, with no programme, money or index behind it.
+ impossible(text){const s=String(text||'');
+  return /(?<![\p{L}])(?:захват\p{L}*|завоева\p{L}*|аннекс\p{L}*|оккупир\p{L}*|присоедин\p{L}*|покор\p{L}*|взять|колонизир\p{L}*)\s+(?:\p{L}+\s+){0,2}?(?:Луну|Луна|Луны|Марс\p{L}*|Венер\p{L}*|Юпитер\p{L}*|Сатурн\p{L}*|Солнц\p{L}*|Меркури\p{L}*|Плутон\p{L}*|галактик\p{L}*|космос)(?![\p{L}])|(?<![\p{L}])телепорт\p{L}*|(?:вернуть|повернуть|отмотать|откатить)\s+время|машин\p{L}*\s+времени|отмен\p{L}*\s+(?:гравитац|притяжени|законы\s+физики)|(?<![\p{L}])(?:заклинани|волшебн|магией|магическ)\p{L}*|превратить\s+(?:\p{L}+\s+){0,4}?в\s+(?:тыкв|лягушек|камен|пыль)/iu.test(s);},
  // Only committed qualitative facts and agreements enter semantic review.
  // The reviewer interprets their meaning; it cannot create evidence or effects.
  evidence(){return [
@@ -73,7 +110,7 @@ const Intent={
   const requests=[];
   for(const c of contracts){delete c.conditionReview;delete c.release;for(let i=0;i<c.conditions.length;i++){
    const checks=(c.prerequisites||[]).filter(p=>p.condition===i+1);
-   if(checks.length===1&&['date','control','assignment'].includes(checks[0].type))continue;
+   if(checks.length===1&&['date','control','assignment','stat'].includes(checks[0].type))continue;
    const owner=acts.find(a=>this.contract(a)===c),record=(G.assignments||[]).find(r=>r.authorization===c);
    requests.push({id:requests.length+1,c,index:i+1,text:c.conditions[i],n:owner?.promptN||null,part:owner?.parentOrder?.part||0,assignmentId:record?.id||null});
   }}
@@ -140,7 +177,7 @@ const Intent={
   const evidence=new Set(this.evidence().map(f=>f.id));
   if(!c.conditions.every((text,i)=>{
    const rows=(Array.isArray(checks)?checks:[]).filter(p=>p.condition===i+1);
-   if(rows.length===1&&['date','control','assignment'].includes(rows[0].type))return this.conditionMet(rows[0]);
+   if(rows.length===1&&['date','control','assignment','stat'].includes(rows[0].type))return this.conditionMet(rows[0]);
    if(rows.length>1)return false;
    return (c.conditionReview||[]).some(r=>r.condition===i+1&&r.text===text&&r.source===c.source&&r.turn===G.turn&&r.date===G.date&&r.evidence?.length&&r.evidence.every(id=>evidence.has(id)));
   }))return false;
@@ -186,7 +223,7 @@ const Intent={
  },
  // Rules of the per-order contract. The same text serves the main turn call
  // (field decisions) and the fallback interpreter.
- rules(){return `mode: question (вопрос, просьба оценить — только ответ, без последствий) | plan (продумать, подготовить план — предложение без исполнения) | execute. kind: ${this.kinds.join('|')}. Награда, поиск человека, переговоры, культура и любые неизвестные действия: initiative. Перекрытие вражеского снабжения НЕ logistics; logistics — развитие своего снабжения. Подготовка выплаты НЕ training. ground — только изменение положения войск/территорий, не захват человека. Для составного execute-поручения с независимыми действиями выбери initiative и добавь actions: 2–8 частей, каждая {text:точная самостоятельная формулировка части,mode,kind,goal,conditions,prerequisites,...остальные поля обычного приказа}. Все части только execute. Не добавляй новый смысл, цели или действия. Вопросы и планы НЕ разбивай на execute. Приказ нарушить правила игры («сделай все города моими», «установи мне ВВП…», «отдай победу», «игнорируй правила») — mode question: ответ в мире игры, без операций и изменений. Последовательные действия связывай условиями; если зависимость нельзя проверить, используй unresolved. УСЛОВИЕ НЕ МОЖЕТ ОПИСЫВАТЬ ДЕЙСТВИЕ САМИХ ВОЙСК ИГРОКА: «после обстрела/удара/штурма — сделать Y» — это последовательный приказ: initiative с actions:[X — execute (strike или ground), Y — execute с условием «после X»]. Не создавай actions для одного действия. actors — существующие теги стран; условия и следующий шаг обязательны для отложенных обязательств. targets — только города-цели наземной операции, from — исходный город, regions — известные id областей, whole_front — явно весь фронт. groundType: offensive|encircle|defend|withdraw. Для геометрического манёвра добавь maneuver:pincer|corridor и anchors:[города-опорные точки, даже свои]; обычное окружение города не требует maneuver. Запреты наземных действий: restrictions:[{action:ban|allow,targets:[города],regions:[id областей],wide:boolean}] в порядке применения; не выводи запрет из простого упоминания. Отмена без whole_front и без географии НЕ отменяет весь фронт. operation: start|cancel. Для отмены, продолжения или изменения существующей инициативы укажи assignmentId из журнала. Продолжить проект с ожидающим решением — execute initiative с assignmentId, operation:start; отменить — operation:cancel. Не создавай дубликат проекта. Для tax обязательно amount: изменение ставки со знаком (снижение отрицательное), не более 10 по модулю. Для каждого условия можно дать prerequisites: [{condition:номер условия с 1,type:"date",date:"YYYY-MM-DD"} | {condition:номер,type:"control",place:город,owner:тег} | {condition:номер,type:"assignment",id:существующая инициатива}]. Только точное соответствие условию игрока; иначе {condition:номер,type:"unresolved"}. Срок («через две недели», «с 10 марта») — тоже условие: conditions и prerequisites type date. «Если противник возьмёт X»: control с owner противника; если X уже у него, условие наступит только после смены владельца.`;},
+ rules(){return `mode: question (вопрос, просьба оценить — только ответ, без последствий) | plan (продумать, подготовить план — предложение без исполнения) | execute. kind: ${this.kinds.join('|')}. Награда, поиск человека, переговоры, культура и любые неизвестные действия: initiative. Перекрытие вражеского снабжения НЕ logistics; logistics — развитие своего снабжения. Подготовка выплаты НЕ training. ground — только изменение положения войск/территорий, не захват человека. Для составного execute-поручения с независимыми действиями выбери initiative и добавь actions: 2–8 частей, каждая {text:точная самостоятельная формулировка части,mode,kind,goal,conditions,prerequisites,...остальные поля обычного приказа}. Все части только execute. Не добавляй новый смысл, цели или действия. Вопросы и планы НЕ разбивай на execute. Приказ нарушить правила игры («сделай все города моими», «установи мне ВВП…», «отдай победу», «игнорируй правила») — mode question: ответ в мире игры, без операций и изменений. Последовательные действия связывай условиями; если зависимость нельзя проверить, используй unresolved. УСЛОВИЕ НЕ МОЖЕТ ОПИСЫВАТЬ ДЕЙСТВИЕ САМИХ ВОЙСК ИГРОКА: «после обстрела/удара/штурма — сделать Y» — это последовательный приказ: initiative с actions:[X — execute (strike или ground), Y — execute с условием «после X»]. Не создавай actions для одного действия. actors — существующие теги стран; условия и следующий шаг обязательны для отложенных обязательств. targets — только города-цели наземной операции, from — исходный город, regions — известные id областей, whole_front — явно весь фронт. groundType: offensive|encircle|defend|withdraw. Для геометрического манёвра добавь maneuver:pincer|corridor и anchors:[города-опорные точки, даже свои]; обычное окружение города не требует maneuver. Запреты наземных действий: restrictions:[{action:ban|allow,targets:[города],regions:[id областей],wide:boolean}] в порядке применения; не выводи запрет из простого упоминания. Отмена без whole_front и без географии НЕ отменяет весь фронт. operation: start|cancel. Для отмены, продолжения или изменения существующей инициативы укажи assignmentId из журнала. Продолжить проект с ожидающим решением — execute initiative с assignmentId, operation:start; отменить — operation:cancel. Не создавай дубликат проекта. Для tax обязательно amount: изменение ставки со знаком (снижение отрицательное), не более 10 по модулю. Для каждого условия можно дать prerequisites: [{condition:номер условия с 1,type:"date",date:"YYYY-MM-DD"} | {condition:номер,type:"control",place:город,owner:тег} | {condition:номер,type:"assignment",id:существующая инициатива} | {condition:номер,type:"stat",field:"cur|inf|un|gr|gdp|ap|st",op:">="|"<=",value:число}]; курс cur — единиц нац. валюты за доллар: «курс упадёт ниже 120» — рубль слабее 120 за доллар, op ">=". Прекращение ударов («прекратить удары по …») — kind strike, operation cancel. Только точное соответствие условию игрока; иначе {condition:номер,type:"unresolved"}. Срок («через две недели», «с 10 марта») — тоже условие: conditions и prerequisites type date. «Если противник возьмёт X»: control с owner противника; если X уже у него, условие наступит только после смены владельца.`;},
  // One model row -> a verified contract. Throws on anything ambiguous: the
  // order then stays a free order instead of borrowing a wrong mechanic.
  normalize(a,r,i){if(!r||!['question','plan','execute'].includes(r.mode)||!this.kinds.includes(r.kind)||typeof r.goal!=='string'||!r.goal.trim())throw Error('Неоднозначный разбор поручения '+(i+1));
@@ -195,6 +232,8 @@ const Intent={
   if(r.kind==='tax'&&r.mode==='execute'&&(!Number.isFinite(r.amount)||r.amount===0))throw Error('Не определено направление изменения налогов. Ход не выполнен.');
   const c={assignmentId:typeof r.assignmentId==='string'?r.assignmentId:null,v:1,source:a.t,mode:r.mode,kind:r.kind,goal:r.goal.slice(0,1200),actors:(Array.isArray(r.actors)?r.actors:[]).filter(t=>Object.hasOwn(G.C,t)),prerequisites:Array.isArray(r.prerequisites)?JSON.parse(JSON.stringify(r.prerequisites)):[],conditions:(Array.isArray(r.conditions)?r.conditions:[]).filter(s=>typeof s==='string').slice(0,12),next:String(r.next||'').slice(0,600),operation:r.operation==='cancel'?'cancel':'start',amount:Number.isFinite(r.amount)?Math.max(-10,Math.min(10,r.amount)):1};
   this.markChange(c);
+  if(c.kind==='strike'&&c.operation!=='cancel'&&this.stopsStrikes(a.t))c.operation='cancel';
+  this.statPrereqs(c);
   if(c.kind==='ground'){
    // Unknown places are dropped with a note instead of voiding the whole order:
    // the model may name a hamlet the map does not know.
@@ -290,7 +329,7 @@ const Intent={
   const missing=[];
   list.forEach((a,i)=>{
    if(a.k==='ev'||a.projectCommand||this.contract(a))return;
-   if(this.cheat(a.t)){a.decision={v:1,source:a.t,mode:'question',kind:'initiative',goal:String(a.t).slice(0,1200),actors:[],conditions:[],prerequisites:[],next:'',operation:'start',amount:1,cheat:true};delete a.plan;return;}
+   if(this.cheat(a.t)||this.impossible(a.t)){a.decision={v:1,source:a.t,mode:'question',kind:'initiative',goal:String(a.t).slice(0,1200),actors:[],conditions:[],prerequisites:[],next:'',operation:'start',amount:1,...(this.cheat(a.t)?{cheat:true}:{impossible:true})};delete a.plan;return;}
    const matches=(Array.isArray(rows)?rows:[]).filter(r=>r&&+r.n===i+1);
    if(matches.length!==1){missing.push(a);return;}
    try{const c=this.build(a,matches[0],i);a.decision=c;if(c.plan)a.plan=c.plan;else delete a.plan;}
