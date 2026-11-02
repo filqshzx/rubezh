@@ -2,7 +2,10 @@
 // No reported success can paint land. Front.own remains the sole ownership authority.
 const TurnFlow={
  // «Остаются на ранее занятых рубежах», «заняли оборону»: positions, not a town taken.
- positional(s){return String(s||'').replace(/(?<![\p{L}])(?:занят|занима|заня[влт]|удержива)\S*\s+(?:[^\s.,;:!?]+\s+){0,2}?(?:рубеж|позици|лини[ия]|район|участк|плацдарм|оборон|высот|опорн)\S*/giu,' ');},
+ positional(s){return String(s||'').replace(/(?<![\p{L}])(?:занят|занима|заня[влт]|удержива)\S*\s+(?:[^\s.,;:!?]+\s+){0,2}?(?:рубеж|позици|лини[ия]|район|участк|плацдарм|оборон|высот|опорн)\S*/giu,' ')
+  // 2.0 beta 7: «перешли к глухой обороне Авдеевки», «перешли в наступление»: a change
+  // of posture, not a town changing hands (corpus #6, ground-13).
+  .replace(/(?<![\p{L}])переш(?:[её]л|л[аио]?|едш\p{L}*)\s+(?:к|в|на)\s+(?:[^\s.,;:!?]+\s+){0,2}?(?:оборон|наступ|контрнаступ|контратак|контрудар|штурм|атак|позицион|отход|отступ|режим|действи|этап|фаз|стади|тактик|удержани|прикрыт|маневр|манёвр|операци)\p{L}*/giu,' ');},
  claim(s){s=this.positional(s);return /захват|захвач|взят|взял|взяли|взяв|заня[лтв]|освобо[дж]|овлад|падени|пал\b|капитул|переш(?:[её]л|л[аи])|перешед|отбит|отвоев|установ.*контрол|контролир|под\s+(?:полны[йм]|контрол|охран)|контроль\s+над|очистил|зачист|разгром.*гарниз|установлен.*(?:контрол|лини|рубеж)|отведен|отведены|отвел|отвели|осад|окруж(?!н|ающ)|блокир|блокад|кольцо.*сомк|отрезан.*снабж|вош(?:ли|[её]л|ла)\s+в\s/i.test(String(s||''));},
  military(s){return /фронт|во[йе]н|войск|вс\s*(?:рф|у)|гарнизон|наступ|контрудар|контратак|отступ|отвод|бо[йеё]|сво|оккуп|лнр|днр|оборон|штурм|снабжен|азовстал|захват|захвач|взят|освобожд|мариуп|аэс|осад|окруж|капитул|контроль\s+над/i.test(String(s||''));},
  // Alias table of all towns, built once: normalized stems and ending sets.
@@ -371,7 +374,7 @@ const TurnFlow={
       const taker=(iss?.front||[]).find(c=>Front.norm(c.n)===k&&(defended?Game.enemies(by0).some(e=>Front.side(e).has(c.by)):Front.side(by).has(c.by)));
       if(!taker)continue;
       const need=row.kind==='deny-encircled'?'encircled':'captured',status=this.status(t,taker.by).status,state=taker.state||'captured';
-      if((state==='captured'||need==='encircled'&&state==='encircled')&&(status==='captured'||need==='encircled'&&status==='encircled'))out.push({sentence,t,by:taker.by,need,status,ok:false,denied:true});
+      if((state==='captured'||need==='encircled'&&state==='encircled')&&(status==='captured'||need==='encircled'&&status==='encircled'))out.push({sentence,t,by:taker.by,need,status,ok:false,denied:true,parts:this.partsFor(sentence,t,row.text)});
       continue;
      }
      const need=row.kind==='encircled'?'encircled':'captured';
@@ -384,7 +387,7 @@ const TurnFlow={
      // period was already held (Белгород, Донецк in a Russian report).
      const heldBefore=before?Front.side(by).has(before.owner):!!iss&&!takenNow&&!(iss.terr||[]).length;
      const stale=ok&&need==='captured'&&fresh&&heldBefore&&!takenNow;
-     out.push({sentence,t,by,need,status,ok:ok&&!stale,stale});
+     out.push({sentence,t,by,need,status,ok:ok&&!stale,stale,...(ok&&!stale?{}:{parts:this.partsFor(sentence,t,row.text)})});
     }
    }
   }
@@ -434,7 +437,7 @@ const TurnFlow={
   return /(?<![\p{L}])(?:введ[её]н\p{L}*|ввели|вв[её]л[аио]?|вводит(?:ся)?|вводятся|вступил\p{L}*|вступа(?:ет|ют)|задействовал\p{L}*|задействован\p{L}*|примен(?:ил|или|ила|ило|ено|ены|ена|ён|ен|яется|яются)|запущен\p{L}*|запустил\p{L}*|объявил\p{L}*|объявлен\p{L}*|утвердил\p{L}*|утвержд[её]н\p{L}*|подписал\p{L}*|подписан\p{L}*|начал(?:ось|ась|ись|ся|а|и)?|начат[аоы]?|установил\p{L}*|установлен[аоы]?|принял[аио]?|приняли|принят[аоы]?|реализовал\p{L}*|реализован[аоы]?|выполнил\p{L}*|выполнен[аоы]?|исполнен[аоы]?|осуществил\p{L}*|осуществл[её]н[аоы]?|пров[её]л|провел[аио]|проведен[аоы]?|проведён|запретил\p{L}*|запрещ[её]н[аоы]?|ограничил\p{L}*|ограничен[аоы]?|обязал\p{L}*|заработал\p{L}*|действу(?:ет|ют)|включил\p{L}*|включен[аоы]?|закрыл\p{L}*|закрыт[аоы]?|взял[аи]?|взят[аоы]?|заняли|занял[аио]?|захватили|захвачен[аоы]?|освободили|освобожд[её]н[аоы]?|окружили|окруж[её]н[аоы]?|нанесли|нанес[её]н)(?![\p{L}])/iu.test(s)
    // «Поручение принято», «утвердили порядок на случай…»: the order itself or its preparation.
    &&!/(?:поручени|приказ|распоряжени|указани)\p{L}*\s+(?:\p{L}+\s+){0,8}?(?:принят|принял|получ|сохран|зарегистр|поставлен)|(?:принят|принял|получ)\p{L}*\s+(?:\p{L}+\s+){0,2}?(?:поручени|приказ|распоряжени|указани|к\s+исполнению|к\s+сведению)/iu.test(s)
-   &&!/(?<![\p{L}])(?:будет|будут|станет|станут|бы|готов\p{L}*|подготов\p{L}*|разработ\p{L}*|проект\p{L}*|планир\p{L}*|план\p{L}*|сценари\p{L}*|механизм\p{L}*|порядок|порядка|намерен\p{L}*|ожида\p{L}*|жд[её]т|ждут|если|в\s+случае|на\s+случай|при\s+условии|как\s+только|пока\s+не|отлож\p{L}*|резерв\p{L}*|может|могут|сможет|смогут|не\s+(?:введ|вв[её]л|вступ|задейств|примен|запущ|запуст|объяв|утвержд|утверд|подпис|начат|начал|установ|принят|принял|реализов|выполн|исполн|осуществ|провед|пров[её]л|запрещ|запрет|огранич|действу|включ|взят|взял|занят|занял|захва|освобо|окруж|нанес))/iu.test(s);},
+   &&!/(?<![\p{L}])(?:будет|будут|станет|станут|бы|готов\p{L}*|подготов\p{L}*|разработ\p{L}*|проект\p{L}*|планир\p{L}*|запланир\p{L}*|план(?:а|у|ом|е|ы|ов|ам|ами|ах)?(?![\p{L}])|сценари\p{L}*|механизм\p{L}*|порядок|порядка|намерен\p{L}*|ожида\p{L}*|жд[её]т|ждут|если|в\s+случае|на\s+случай|при\s+условии|как\s+только|пока\s+не|отлож\p{L}*|резерв\p{L}*|может|могут|сможет|смогут|не\s+(?:введ|вв[её]л|вступ|задейств|примен|запущ|запуст|объяв|утвержд|утверд|подпис|начат|начал|установ|принят|принял|реализов|выполн|исполн|осуществ|провед|пров[её]л|запрещ|запрет|огранич|действу|включ|взят|взял|занят|занял|захва|освобо|окруж|нанес))/iu.test(s);},
  // Content stems of the action part of a conditional order («ввести валютный
  // контроль» of «Если курс упадёт ниже 120, ввести валютный контроль»).
  actionStems(order,conditions){
@@ -445,23 +448,38 @@ const TurnFlow={
  },
  // Two words share a stem when their common beginning covers all but the ending.
  sameStem(a,b){let k=0;while(k<a.length&&k<b.length&&a[k]===b[k])k++;return k>=Math.max(4,Math.min(a.length,b.length)-2);},
- enactedFor(s,stems){if(!stems?.length||!this.enacted(s))return false;const words=String(s||'').toLowerCase().replace(/ё/g,'е').match(/\p{L}{4,}/gu)||[];
-  const shared=stems.filter(st=>words.some(w=>this.sameStem(st,w))).length+(/(?<![\p{L}])(?:мер[аыу]?|режим\p{L}*|указ\p{L}*|постановлени\p{L}*|закон\p{L}*|решени\p{L}*|приказ\p{L}*|поручени\p{L}*)(?![\p{L}])/iu.test(s)?1:0);
-  return shared>=Math.min(2,stems.length);},
+ // 2.0 beta 7: words of one action class share a stem: «перевести флот» — «начат
+ // вывод кораблей» (corpus #6, conditional-06).
+ stemClass(w){w=String(w||'').toLowerCase().replace(/ё/g,'е');
+  return /^(?:перевод|перевест|перевед|перевел|вывод|вывест|вывед|вывел|перебаз|передисл|перебро|отвод|отвест|отвед|отвел|перемещ|перемест|передвиж|передвин|выдвиж|выдвин|эвакуир|эвакуац)/.test(w)?'move':/^(?:флот|корабл|судн|эскадр|крейсер|фрегат|корвет|катер|подлодк|подводн)/.test(w)?'navy':/^(?:войск|подразделен|бригад|дивизи|группиров|полк|батальон|соединени|контингент)/.test(w)?'troops':null;},
+ enactedFor(s,stems){if(!stems?.length)return false;const need=Math.min(2,stems.length);
+  const shared=q=>{const words=String(q||'').toLowerCase().replace(/ё/g,'е').match(/\p{L}{4,}/gu)||[];
+   return stems.filter(st=>{const c=this.stemClass(st);return words.some(w=>this.sameStem(st,w)||!!c&&this.stemClass(w)===c);}).length+(/(?<![\p{L}])(?:мер[аыу]?|режим\p{L}*|указ\p{L}*|постановлени\p{L}*|закон\p{L}*|решени\p{L}*|приказ\p{L}*|поручени\p{L}*)(?![\p{L}])/iu.test(q)?1:0);};
+  if(this.enacted(s)&&shared(s)>=need)return true;
+  // A clause of its own: «Штаб подготовил графики…; после объявления Турции начат
+  // вывод кораблей» — the preparation in one clause does not cover the start in another.
+  const clauses=String(s||'').split(/\s*;\s+|\s+[—–]\s+|:\s+|,\s+(?=(?:после\s+чего|а\s+затем|затем|а|но|однако|и\s+уже)\s)/iu).filter(q=>q.trim());
+  return clauses.length>1&&clauses.some(q=>this.enacted(q)&&shared(q)>=need);},
  pendingWhy(d){
   const cond=String(d?.conditions?.[0]||'').replace(/[.\s]+$/,''),p=(d?.stat||[])[0];
   if(p&&typeof Intent!=='undefined'){const L=Intent.statLabel(p),now=Intent.statValue(p.tag||G.player,p.field),value=Number.isFinite(now)?`${L.name} — ${L.fmt(now)}${L.unit}`:L.text;
    return Intent.conditionMet({type:'stat',...p,tag:p.tag||G.player})?`Условие «${cond}» выполнено к концу периода (${value}): приказ вступит в силу со следующего хода, в этом периоде он не исполнялся.`:`Условие «${cond}» пока не выполнено (${value}): приказ ждёт его и в этом периоде не исполнялся.`;}
-  return cond?`Приказ ждёт условия «${cond}» и в этом периоде не исполнялся.`:'Приказ ждёт своего условия и в этом периоде не исполнялся.';},
+  // 2.0 beta 7: a condition met only in this issue's events opens the order next turn (corpus #6, conditional-06).
+  return (cond?`Приказ ждёт условия «${cond}» и в этом периоде не исполнялся`:'Приказ ждёт своего условия и в этом периоде не исполнялся')+'; если условие наступило в этом периоде, приказ вступит в силу со следующего хода.';},
  pendingClaims(iss){
   for(const r of iss.results||[]){
    const d=(iss.orderDecisions||[])[r.n-1];if(!d||d.mode!=='execute'||!d.pending||!r.text||r.error)continue;
    const order=String(iss.acts?.[r.n-1]||''),stems=this.actionStems(order,d.conditions);if(!stems.length)continue;
-   const own=String(r.text),bad=own.split(/(?<=[.!?])\s+|\n+/).filter(s=>s.trim()&&this.enactedFor(s,stems));if(!bad.length)continue;
-   const why=this.pendingWhy(d),original={text:r.reportedText||own};r.reportedText=original.text;
-   r.text=this.amend(this.strip(own,bad.map(sentence=>({sentence}))),why);r.engineFix=true;
-   if(Array.isArray(iss.strikeFixes))iss.strikeFixes.push({id:'r'+r.n,original,why,claims:bad,pending:{stems}});
-   this.note(iss,{kind:'order',n:r.n,what:order.slice(0,160),asked:bad.join(' ').slice(0,300),applied:'ждёт условия',reason:why});
+   const own=String(r.text),bad=[];
+   for(const s of own.split(/(?<=[.!?])\s+|\n+/)){if(!s.trim()||!this.enactedFor(s,stems))continue;
+    // «Штаб подготовил графики…; начат вывод кораблей»: only the enacted part goes.
+    const parts=this.partsOf(s),hit=parts.length>1?parts.map((p,i)=>this.enactedFor(p,stems)?i:-1).filter(i=>i>=0):[];
+    bad.push({sentence:s,...(hit.length&&hit.length<parts.length?{parts:hit}:{})});}
+   if(!bad.length)continue;
+   const why=this.pendingWhy(d),original={text:r.reportedText||own},claims=bad.map(x=>this.refuted(x));r.reportedText=original.text;
+   r.text=this.amend(this.strip(own,bad),why);r.engineFix=true;
+   if(Array.isArray(iss.strikeFixes))iss.strikeFixes.push({id:'r'+r.n,original,why,claims,pending:{stems}});
+   this.note(iss,{kind:'order',n:r.n,what:order.slice(0,160),asked:claims.join(' ').slice(0,300),applied:'ждёт условия',reason:why});
   }
  },
  // 2.0 beta 6: «до Львова осталось 150 км» checked against the map at the end
@@ -488,7 +506,20 @@ const TurnFlow={
    // «бои под Мелитополем», «у Мелитополя»: a preposition of place before the far town.
    return own&&/(?<![\p{L}])(?:[Пп]од|[Уу]|[Вв]озле|[Оо]коло|[Бб]лиз|[Вв]близи)\s+\p{Lu}/u.test(s)&&!/под\s+контрол/iu.test(s);});},
  amend(body,why){body=String(body||'').trim();if(body&&!/[.!?…]["»”)]?$/.test(body))body+='.';return (body?body+' ':'')+'Поправка движка: '+why;},
- strip(text,bad){const set=new Set(bad.map(x=>x.sentence));return String(text||'').split(/(?<=[.!?])\s+|\n+/).filter(s=>!set.has(s)).join(' ').trim();},
+ // 2.0 beta 7: a sentence of independent parts («…обороне Горловки; резервы заняли
+ // Чаплинку и вышли к Херсону») loses only the refuted part, not the whole story
+ // (corpus #6, ground-13 and conditional-06).
+ partsOf(sentence){return String(sentence||'').split(/;\s+/);},
+ // Parts holding the claim: its clause, and every part naming its town.
+ partsFor(sentence,t,clause){const parts=this.partsOf(sentence);if(parts.length<2)return [];const k=t?.name?Front.norm(t.name):'';
+  const hit=parts.map((p,i)=>clause&&p.includes(clause)||k&&this.targets(p).some(q=>Front.norm(q.name)===k)?i:-1).filter(i=>i>=0);
+  return hit.length<parts.length?hit:[];},
+ cutParts(sentence,drop){const parts=this.partsOf(sentence),keep=parts.filter((p,i)=>!drop.has(i));if(!keep.length)return '';if(keep.length===parts.length)return sentence;
+  let s=keep.join('; ').trim().replace(/[\s,;:—–-]+$/u,'');if(!/[.!?…]["»”)]?$/u.test(s))s+='.';return s.charAt(0).toUpperCase()+s.slice(1);},
+ // What a correction refutes: the cut parts, or the whole sentence.
+ refuted(x){if(!x?.parts?.length)return x?.sentence||'';const parts=this.partsOf(x.sentence);return x.parts.map(i=>parts[i]).filter(Boolean).join('; ');},
+ strip(text,bad){const by=new Map();for(const x of bad){if(!by.has(x.sentence))by.set(x.sentence,[]);by.get(x.sentence).push(x);}
+  return String(text||'').split(/(?<=[.!?])\s+|\n+/).map(s=>{const list=by.get(s);if(!list)return s;if(list.some(x=>!x.parts?.length))return '';return this.cutParts(s,new Set(list.flatMap(x=>x.parts)));}).filter(Boolean).join(' ').trim();},
  headlineFrom(text){let t=String(text||'').split(/(?<=[.!?])\s+/)[0]||'';t=t.replace(/[.!?\s]+$/,'');if(t.length>90){t=t.slice(0,90);const k=t.lastIndexOf(' ');t=(k>50?t.slice(0,k):t).replace(/[,;:\s—-]+$/,'')+'…';}return t;},
  // 2.0 verify: invariants only. The model's texts stay; a claim the map
  // refutes is cut, explained and logged. The editor call (fixTexts) may then
@@ -508,7 +539,7 @@ const TurnFlow={
    scan('title',i,e.title,by);scan('text',i,e.text,by);
    // A sentence without a town («Кольцо сомкнуто») speaks of the refuted title's town.
    const refuted=found.slice(n0).find(x=>x.where==='title'&&!x.denied&&!x.silent);
-   if(refuted)for(const sentence of String(e.text||'').split(/(?<=[.!?])\s+|\n+/))if(this.claim(sentence)&&!this.targets(sentence).length&&!found.some(x=>x.ref===i&&x.sentence===sentence))found.push({...refuted,where:'text',sentence,derived:true});
+   if(refuted)for(const sentence of String(e.text||'').split(/(?<=[.!?])\s+|\n+/))if(this.claim(sentence)&&!this.targets(sentence).length&&!found.some(x=>x.ref===i&&x.sentence===sentence))found.push({...refuted,where:'text',sentence,derived:true,parts:null});
   });
   iss.strikeFixes=[];
   for(const r of iss.results||[])WarReport.result(r,iss);
@@ -535,17 +566,17 @@ const TurnFlow={
     const badTitle=list.some(x=>x.where==='title');
     e.text=this.amend(body,why);
     if(badTitle){const t=list.find(x=>x.where==='title').t;e.title=this.headlineFrom(body)||WarReport.title(t.name,this.status(t,list[0].by).status);}
-    e.engineFix=true;e.fixId='e'+k.slice(2);contradictions.push({id:e.fixId,original,why,claims:list.map(x=>x.sentence),...extra(list)});
+    e.engineFix=true;e.fixId='e'+k.slice(2);contradictions.push({id:e.fixId,original,why,claims:list.map(x=>this.refuted(x)),...extra(list)});
    }else if(k.startsWith('head:')){
     const original={title:iss.reportedHead||iss.head};iss.reportedHead=original.title;
     iss.head=(iss.events||[]).filter(e=>!e.engineFix).slice().sort((a,b)=>b.imp-a.imp)[0]?.title||this.headlineFrom(this.strip(iss.head,list))||'Положение на фронте';
-    contradictions.push({id:'head',original,why,claims:list.map(x=>x.sentence),...extra(list)});
+    contradictions.push({id:'head',original,why,claims:list.map(x=>this.refuted(x)),...extra(list)});
    }else{const n=+k.slice(7),r=(iss.results||[]).find(r=>r.n===n);if(!r)continue;
     const original={text:r.reportedText||r.text};r.reportedText=original.text;
     let body=this.strip(r.text,list);
     if(!body&&r.fallback){body=r.fallback;if(r.details&&r.details.includes(body)){r.details=r.details.replace(body,'').trim();if(!r.details)delete r.details;}}
     r.text=this.amend(body,why);if(r.ok==='успех'&&list.some(x=>!x.denied&&!x.distance))r.ok='частично';r.engineFix=true;
-    contradictions.push({id:'r'+n,original,why,claims:list.map(x=>x.sentence),...extra(list)});
+    contradictions.push({id:'r'+n,original,why,claims:list.map(x=>this.refuted(x)),...extra(list)});
    }
    for(const x of list)if(!x.derived)this.note(iss,{kind:'claim',...(x.where==='result'?{n:x.ref}:{}),what:x.t.name,asked:x.sentence.slice(0,240),applied:x.distance?`до города ~${x.distance.actual} км`:x.denied?(x.need==='encircled'&&x.status!=='captured'?'окружён':'взят'):x.stale?'уже был под контролем':({assault:'штурм продолжается',advancing:'бои на подступах',encircled:'окружён, держится',inactive:'без изменений',captured:'под контролем'})[x.status]||x.status,reason:this.explain(x,iss)});
   }

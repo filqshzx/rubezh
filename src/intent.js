@@ -101,8 +101,14 @@ const Intent={
  evidence(){return [
   ...(G.assignments||[]).flatMap(r=>(r.facts||[]).map(f=>({id:f.id,text:f.text,actor:f.actor,date:f.date,domain:f.domain}))),
   ...(G.pacts||[]).map((p,i)=>({id:'pact:'+i,text:p.text,actors:p.parties,date:p.date})),
-  ...(typeof WorldSim==='undefined'?[]:WorldSim.ensure().facts)
+  ...(typeof WorldSim==='undefined'?[]:WorldSim.ensure().facts),
+  ...this.news()
  ].filter(f=>typeof f.id==='string'&&typeof f.text==='string'&&f.date&&f.date<=G.date);},
+ // 2.0 beta 7: published news of the last three issues. «Если Турция закроет
+ // проливы…» has no other record to cite: the event of one issue confirms the
+ // condition on the next turn (corpus #6, conditional-06). Engine capture notes
+ // are already control facts.
+ news(){return (G.issues||[]).slice(-3).flatMap(is=>(is.events||[]).map((e,i)=>e&&!e.frontVerified&&!e.frontSummary&&(e.title||e.text)?{id:'news:'+is.n+':'+i,text:String((e.title?e.title+': ':'')+(e.text||'')).slice(0,400),actor:(e.tags||[])[0]||null,date:/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')?e.date:is.to,domain:'news'}:null).filter(Boolean));},
  // Semantic conditions waiting for evidence. Deterministic prerequisites
  // (date, control, assignment) never reach the model.
  reviewRequests(acts,{assignments=true}={}){
@@ -133,7 +139,16 @@ const Intent={
  reviewBrief(req,numbering){
   if(!req?.requests?.length)return '';
   const rows=req.requests.map(r=>{const n=numbering.find(x=>x.assignmentId&&x.assignmentId===r.assignmentId)?.n;return `c${r.id}: ${n?'приказ '+n+' — ':''}«${r.c.source}» — условие ${r.index}: ${r.text}`;});
-  return `УСЛОВИЯ НА ПРОВЕРКУ (ответь в condition_reviews для каждого id):\n${rows.join('\n')}\nСОХРАНЁННЫЕ ФАКТЫ (единственные допустимые evidence): ${JSON.stringify(req.evidence.slice(-60).map(f=>({id:f.id,text:String(f.text).slice(0,220),date:f.date})))}`;
+  return `УСЛОВИЯ НА ПРОВЕРКУ (ответь в condition_reviews для каждого id):\n${rows.join('\n')}\nСОХРАНЁННЫЕ ФАКТЫ (единственные допустимые evidence; news — опубликованные новости прошлых выпусков): ${this.evidenceList(req.evidence)}`;
+ },
+ // News of the last issues do not push the engine's records out of the list.
+ evidenceList(ev){const list=[...ev.filter(f=>f.domain!=='news').slice(-45),...ev.filter(f=>f.domain==='news').slice(-30)];return JSON.stringify(list.map(f=>({id:f.id,text:String(f.text).slice(0,220),date:f.date})));},
+ // 2.0 beta 7: a new order with a condition may already be covered by saved
+ // facts or past news; without the list the host could not cite them.
+ factsBrief(acts){
+  if(!(acts||[]).some(a=>/(?:^|[,;:—]\s*)(?:если|когда|как\s+только|при\s+условии|в\s+случае|после)(?![\p{L}])/iu.test(String(a?.t||''))))return '';
+  const ev=this.evidence();if(!ev.length)return '';
+  return `СОХРАНЁННЫЕ ФАКТЫ ДЛЯ УСЛОВИЙ НОВЫХ ПРИКАЗОВ (единственные допустимые evidence в condition_reviews; news — опубликованные новости прошлых выпусков): ${this.evidenceList(ev)}`;
  },
  async reviewConditions(acts){
   const req=this.reviewRequests(acts);

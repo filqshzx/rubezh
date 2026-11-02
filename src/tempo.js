@@ -68,6 +68,11 @@ const Tempo={
     const cond=typeof Intent!=='undefined'&&Intent.statCondition?(t.match(/^\s*(?:если|когда|как\s+только|при\s+условии(?:,?\s+что)?|в\s+случае(?:,?\s+если)?)\s+([^,;:—]+)/iu)||t.match(/[,;]\s*(?:если|когда|как\s+только|при\s+условии(?:,?\s+что)?|в\s+случае(?:,?\s+если)?)\s+([^,;:.—]+)/iu)):null,q=cond?Intent.statCondition(cond[1]):null;
     if(q){const L=Intent.statLabel(q),now=q.now!=null?`сейчас ${L.fmt(q.now)}${L.unit}`:'текущее значение — в расчёте движка';
      notes.push(Intent.conditionMet({type:'stat',...q})?`условие по показателю (${L.text}) уже выполнено (${now}) — приказ исполняется в этом ходу`:`условие по показателю (${L.text}; ${now}) проверит движок по итогам хода — в этом ходу приказ не исполняется: опиши подготовку мер, не их введение, и не называй значения показателей вне расчёта движка`);}
+    // 2.0 beta 7: any other condition counts only on saved facts at the start of the
+    // turn: Turkey closing the straits in this issue's events opens the order next
+    // turn, not this one (corpus #6, conditional-06).
+    else if(cond&&!/^(?:это\s+)?(?:потребуется|понадобится|нужно|необходим|будет\s+(?:нужно|необходимо)|возможно|получится|удастся|позволит)/iu.test(cond[1].trim())){const c0=Intent.contract?.(a);
+     if(!(c0&&Intent.ready(c0)))notes.push(`условие «${cond[1].trim()}» засчитывается только по сохранённым фактам на начало хода (condition_reviews): если оно наступит лишь в событиях этого выпуска, в results напиши, что приказ вступит в силу со следующего хода, и опиши подготовку, а не начало исполнения`);}
     if(typeof Intent!=='undefined'&&(a.projectCommand||Intent.contract?.(a))){if(notes.length)rows.push(`${i+1}. ${notes.join('; ')}`);return;}
     if(!own.length&&typeof Intelligence!=='undefined'&&Intelligence.strikeOrder(t)){
      const f=Intelligence.foreign?.(t)||TurnFlow.targets(t).map(x=>({t:x,owner:Operations.owner(x)})).find(x=>x.owner&&x.owner!==me&&!Front.side(me).has(x.owner)&&!Game.enemies(me).includes(x.owner));

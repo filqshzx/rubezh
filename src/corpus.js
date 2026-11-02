@@ -61,7 +61,11 @@ const Corpus={
   const prompt=`ОБЩЕЕ ПО ХОДУ: ${JSON.stringify(shared)}\nПРИКАЗЫ ПАРТИИ (n — номер в ходе):\n${JSON.stringify(rows.map(r=>({id:r.id,n:r.n,order:r.text,expected:r.expect,outcome:r.result})))}\nВерни {"verdicts":[{"id":"…","verdict":"ok|partial|fail","score":0-10,"problems":["коротко"],"note":"одно предложение"}]}`;
   const r=await AI.call('lite',{system:sys,prompt,temp:.2,max:4096,think:'minimal',timeout:90000});
   const list=Array.isArray(r?.data?.verdicts)?r.data.verdicts:[];
-  return rows.map(x=>{const v=list.find(v=>v&&v.id===x.id)||{};return {verdict:['ok','partial','fail'].includes(v.verdict)?v.verdict:'unrated',score:Number.isFinite(+v.score)?Math.max(0,Math.min(10,+v.score)):null,problems:Array.isArray(v.problems)?v.problems.map(String).slice(0,5):[],note:String(v.note||'')};});
+  // 2.0 beta 7: a verdict outside the scale («unrated» with 10/10, corpus #6,
+  // project-04) follows the judge's own score; a missing score is no zero.
+  return rows.map(x=>{const v=list.find(v=>v&&v.id===x.id)||{},score=v.score!=null&&v.score!==''&&Number.isFinite(+v.score)?Math.max(0,Math.min(10,+v.score)):null,said=String(v.verdict||'').trim().toLowerCase();
+   const verdict=['ok','partial','fail'].includes(said)?said:/^(?:✅|pass|успех|ок)/u.test(said)?'ok':/^(?:🟡|partially|частич)/u.test(said)?'partial':/^(?:❌|failed|провал)/u.test(said)?'fail':score!=null?(score>=8?'ok':score>=5?'partial':'fail'):'unrated';
+   return {verdict,score,problems:Array.isArray(v.problems)?v.problems.map(String).slice(0,5):[],note:String(v.note||'')};});
  },
  async run(opts={},progress=()=>{}){
   if(typeof TurnFlow!=='undefined'&&TurnFlow.running)throw Error('Дождитесь окончания хода');
@@ -83,7 +87,7 @@ const Corpus={
     rows.push(...batch);
    }
   }finally{restore();Store.paused=false;}
-  return this.last={started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 6',rows,turns};
+  return this.last={started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 7',rows,turns};
  },
  summary(rep){const by=k=>rep.rows.filter(r=>r.verdict===k).length,scores=rep.rows.map(r=>r.score).filter(Number.isFinite);return {total:rep.rows.length,ok:by('ok'),partial:by('partial'),fail:by('fail'),unrated:by('unrated'),avg:scores.length?+(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):null,errors:rep.turns.filter(t=>t.error).length};},
  markdown(rep){
