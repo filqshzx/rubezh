@@ -34,7 +34,8 @@ await test('Старое взятие: ссылка на прошлое оста
  const iss=verify([{n:1,ok:'успех',text:'Харьков взят. Белгород и Донецк перешли под контроль ВС РФ.'}]);
  const [a]=iss.results;assert(!/Белгород/.test(a.text),a.text);assert.match(a.text,/Поправка движка: Харьков/);assert(!/уже был под контролем/.test(a.text));
  const iss2=verify([{n:2,ok:'успех',text:'Войска продвинулись к Волновахе. Взятый ранее Донецк стал тыловой базой.'}],[],'[]');
- assert.match(iss2.results[0].text,/Взятый ранее Донецк/);assert(!/Поправка движка/.test(iss2.results[0].text));assert(iss2.journal.some(j=>j.what==='Донецк'&&j.applied==='уже был под контролем'));
+ assert.match(iss2.results[0].text,/Взятый ранее Донецк/);assert(!/Поправка движка/.test(iss2.results[0].text));// 2.0 beta 9: ссылка на прошлое верна как написана — в журнале «без правки».
+ assert(iss2.journal.some(j=>j.what==='Донецк'&&j.applied==='без правки'&&/ссылается на прошлое/.test(j.reason)),JSON.stringify(iss2.journal));
  assert(iss.journal.some(j=>j.what==='Белгород'&&j.applied==='уже был под контролем'&&/город уже был под контролем до этого периода/.test(j.reason)));
 });
 await test('Факты приказа: дальняя цель — направление с расстоянием, «уже под контролем» — не застрявший участок',()=>{

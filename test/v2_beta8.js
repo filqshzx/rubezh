@@ -101,7 +101,7 @@ await test('Прогон сценариев: состояние идёт из х
  const calls=scenarioAI();
  const rep=await R('Corpus.runScenarios({ids:["stop-01","news-01"]},t=>progress.push(t))');
  assert.equal(run('JSON.stringify(G)'),before,'партия игрока не изменилась');assert.equal(run('Store.paused'),false);assert.equal(run('TurnFlow.running'),false);
- assert.equal(rep.kind,'scenarios');assert.equal(rep.version,'2.0 beta 8');
+ assert.equal(rep.kind,'scenarios');assert.match(rep.version,/^2\.0 beta \d+$/);
  assert.equal(calls.main,7,'по основному вызову на ход');assert.equal(calls.judge,2,'судья — по разу на сценарий');
  // Даты: внутри сценария ход продолжает прошлый, новый сценарий — снова с начала партии.
  assert.deepEqual(calls.periods.map(d=>d===start),[true,false,false,false,true,false,false],JSON.stringify(calls.periods));

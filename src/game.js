@@ -297,7 +297,7 @@ ${Front.phaseText().includes('эффект внезапности')?`- ФАЗА 
     (d.war_start||[]).forEach(w=>{ if(!w||!Array.isArray(w.a)||!Array.isArray(w.b)||!w.a.length||!w.b.length) return; const a=w.a.map(x=>this.tag(x)).filter(Boolean), b=w.b.map(x=>this.tag(x)).filter(Boolean); if(!a.length||!b.length) return; a.concat(b).forEach(x=>this.C(x)); G.wars.push({id:'w'+Date.now()+Math.random(),name:w.name||(this.cn(a[0])+' — '+this.cn(b[0])),a,b,start:end}); });
     // фронт: захваты населённых пунктов → сетка контроля → владельцы регионов
     if(typeof Tempo!=='undefined'){ Front.ensure(); Tempo.setPlan(d.plan,from,end); iss.plan=G.front.weekPlan?.rows||[]; }
-    try{ const fr=Front.applyTurn(d,end,terrIds,acts); iss.military=Military.changes(from,end); iss.front=fr.caps.map(c=>({n:c.n,by:c.by,date:c.date,type:c.type,state:c.state||null,changed:c.changed,diagnostics:c.diagnostics})); iss.frontRejected=[...(iss.frontRejected||[]),...(fr.rejected||[]).filter(x=>!x.internal)];iss.simulationRejected=(fr.rejected||[]).filter(x=>x.internal);
+    try{ const fr=Front.applyTurn(d,end,terrIds,acts); iss.military=Military.changes(from,end); iss.front=fr.caps.map(c=>({n:c.n,by:c.by,date:c.date,type:c.type,state:c.state||null,changed:c.changed,diagnostics:c.diagnostics,...(c.swept?{swept:true}:{})})); iss.frontRejected=[...(iss.frontRejected||[]),...(fr.rejected||[]).filter(x=>!x.internal)];iss.simulationRejected=(fr.rejected||[]).filter(x=>x.internal);
       if(typeof Operations!=='undefined'){Object.assign(iss,Operations.losses(d,[...(fr.engagements||[]),...strikes.filter(s=>!s.error)],from,end));Operations.recordLosses(iss);}
       iss.frontPlan=fr.plan||d.front||[];
       Military.commitProjects(iss);

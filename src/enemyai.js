@@ -83,7 +83,8 @@ const EnemyAI={
     const since=D.add(date,-30),foe=new Set(Game.enemies(tag));
     let towns=0,cells=0;
     for(const c of G.front.caps||[]){
-      if(!c||c.date<since||!foe.has(c.by)||c.state!=='captured')continue;
+      // Towns swept along a push are counted by its cells, not as separate bites.
+      if(!c||c.swept||c.date<since||!foe.has(c.by)||c.state!=='captured')continue;
       towns++;cells+=Math.max(0,+c.changed||0);
     }
     return Math.min(0.9,towns*0.12+cells/500);

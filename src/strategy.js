@@ -339,7 +339,7 @@ const Strategy={
    if(done){op.status='done';op.end=issue.to;}
   }
   // Load is accumulated per sector and naturally recovers when it is inactive.
-  const visited=new Set();for(const f of issue.front||[]){const region=f.diagnostics?.region||this.region(Front.find(f.n));if(!region)continue;const key=f.by+'|'+region;if(visited.has(key))continue;visited.add(key);const old=state.fatigue[key],remaining=old?Math.max(0,old.value-Math.max(0,D.diff(old.date,issue.from))*.8):0;state.fatigue[key]={value:Math.min(45,remaining+days*.65),date:issue.to};}
+  const visited=new Set();for(const f of issue.front||[]){if(f.swept)continue;const region=f.diagnostics?.region||this.region(Front.find(f.n));if(!region)continue;const key=f.by+'|'+region;if(visited.has(key))continue;visited.add(key);const old=state.fatigue[key],remaining=old?Math.max(0,old.value-Math.max(0,D.diff(old.date,issue.from))*.8):0;state.fatigue[key]={value:Math.min(45,remaining+days*.65),date:issue.to};}
   this.charge(issue,baseline);
   // Repair crews and the fuel pool advance once per turn, after the damage of
   // this turn has already been read into GDP and supply.

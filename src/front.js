@@ -224,6 +224,20 @@ const Front={
       const date=f&&/^\d{4}-\d{2}-\d{2}$/.test(f.date||'')&&f.date>from&&f.date<=end?f.date:D.add(from,Math.max(1,Math.ceil(days*(j+1)/a.length)));
       return {f,date,j}; }).sort((a,b)=>a.date.localeCompare(b.date)||a.j-b.j);
     const maneuverBefore=new Map(typeof Maneuvers==='undefined'?[]:(G.front.maneuvers||[]).map(m=>[m.id,Maneuvers.status(m)]));
+    // 2.0 beta 9: a broad push or a campaign sector moves the line through towns
+    // that have no row of their own (Дергачи behind «Наступать на Харьков»,
+    // Курахово behind «Продвижение: Горняк»). The map changed hands silently, and
+    // the paper, the facts of the order and a later «потеряно» disagreed with it
+    // (scenario run #1). A town whose side differs at the end of the period gets
+    // a capture row; so does one retaken after a capture row of the other side.
+    const towns=typeof Operations==='undefined'?[]:Operations.towns(),anchors=towns.map(t=>Combat.anchor(t)),start=anchors.map(c=>c>=0?this.own[c]:-1),held=start.slice(),flipped=new Map();
+    const sweep=date=>{for(let k=0;k<towns.length;k++){const c=anchors[k];if(c<0||this.own[c]===held[k])continue;held[k]=this.own[c];flipped.set(k,date);}};
+    const settle=()=>{for(const [k,date] of flipped){
+      const by=G.front.tags[held[k]],before=G.front.tags[start[k]];if(!by)continue;const side=Front.side(by),t=towns[k],key=Front.norm(t.name);
+      const rows=caps.filter(x=>Front.norm(x.n)===key&&(x.state||'captured')==='captured'),mine=rows.some(x=>side.has(x.by)),theirs=rows.some(x=>!side.has(x.by));
+      if(mine||(before&&side.has(before)&&!theirs))continue;
+      caps.push({n:t.name,by,date,lon:t.lon,lat:t.lat,type:'swept',state:'captured',changed:0,maneuverId:null,sector:false,swept:true,diagnostics:null});
+      records.push({name:t.name,by,date,type:'swept',status:'captured'});}};
     const execute=(f,date)=>{
       if(!f||!f.place||!f.by)return;const by=Game.tag(f.by);if(!by)return;Game.C(by);
       const point=Number.isInteger(f.engineCell)&&f.engineCell>=0&&f.engineCell<this.own.length;
@@ -270,14 +284,16 @@ const Front={
     try{ for(let off=0;off<days;off+=7){ const dt=Math.min(7,days-off),stepEnd=D.add(from,off+dt); G.date=stepEnd; this._stepDays=dt; this.lastSteps++;
       G.front.turn=(G.front.turn||0)+1; const GR=this.gray(); Object.keys(GR).forEach(i=>{ if(GR[i]<G.front.turn) delete GR[i]; });
       this.grow(dt,rec);
-      while(h<ops.length&&ops[h].date<=stepEnd){const {f,date}=ops[h++];execute(f,date);}
+      sweep(stepEnd);
+      while(h<ops.length&&ops[h].date<=stepEnd){const {f,date}=ops[h++];execute(f,date);sweep(date);}
       if(G.front.campaignSimulation&&typeof Maneuvers!=='undefined'&&pulses<12&&(this.lastSteps%cadence===0||off+dt===days)){
-       const generated=Maneuvers.campaignPlans(stepEnd,7*cadence,acts);for(const f of generated){f.effortDays=7*cadence;planned.push(f);execute(f,stepEnd);}pulses++;
+       const generated=Maneuvers.campaignPlans(stepEnd,7*cadence,acts);for(const f of generated){f.effortDays=7*cadence;planned.push(f);execute(f,stepEnd);sweep(stepEnd);}pulses++;
       }
-      this.smooth(rec); this.pockets(rec); this.cleanGray();
+      this.smooth(rec); this.pockets(rec); this.cleanGray(); sweep(stepEnd);
       snapCap();
     } } finally { G.date=from; delete this._stepDays; delete this._movement; }
-    G.front.rec=[...rec].filter(i=>this.own[i]!==255); G.front.arrows=arrows.slice(-40); G.front.caps=[...caps,...(G.front.caps||[])].slice(0,80); G.front.rejected=rejected; G.front.cityHistory=[...(G.front.cityHistory||[]),...records].slice(-160); G.front.rules=5;
+    sweep(end);settle();
+    G.front.rec=[...rec].filter(i=>this.own[i]!==255); G.front.arrows=arrows.slice(-40); G.front.caps=[...caps,...(G.front.caps||[])].slice(0,120); G.front.rejected=rejected; G.front.cityHistory=[...(G.front.cityHistory||[]),...records].slice(-240); G.front.rules=5;
     this.save();
     // сохранить кадры для анимации — проигрываются после применения хода (в UI)
     if(animFrames.length>1){

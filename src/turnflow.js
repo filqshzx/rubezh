@@ -62,7 +62,7 @@ const TurnFlow={
  statusAt(t,by,date){if(!date||date>=G.date)return this.status(t,by);const rows=(G.front.cityHistory||[]).filter(h=>Front.norm(h.name)===Front.norm(t.name)&&h.date<=date).sort((a,b)=>a.date.localeCompare(b.date));const h=rows.at(-1);if(!h)return {status:'inactive',name:t.name};if(h.status==='captured')return {status:Front.side(by||G.player).has(h.by)?'captured':'inactive',defender:h.by,name:t.name};return h.by===(by||G.player)?{status:h.status,defender:'защитник',name:t.name}:{status:'inactive',name:t.name};},
  reset(){Front._g=null;Combat.invalidate();Front.ensure();},
  // «Обороняющиеся сохранили контроль», «взять не удалось» — not a claim of capture.
- negated(s){return /обороняющ\S*\s+(?:сохранил|сохраня|удерж|продолжа|отбил|отраз)|(?<![\p{L}])не\s+(?:удалось|удал(?:ся|ась|ись)|удаётся|удается|смогл|смогут|сумел|был[аио]?\s+(?:взят|окруж|блокир)|взят|взял|захвач|занят|пал|окруж|блокир|дош|дойти|достиг|вышл|выйти|продвин|получилось|состоял|планир|предполага|ставил|ставит|предусматрив)|(?<![\p{L}])(?:так\s+и|пока|ещё|еще)\s+не\s|сохранил[аи]?\s+контрол|сохраня[ею]т\s+контрол|отбил[аи]?\s+(?:атак|штурм|наступ|попытк)|отражен|отразил|провалил|безуспешн|сорвал|сорван|отказал\S*\s+от|отмен[её]н|невозмож|нереальн|нереален/iu.test(String(s||''));},
+ negated(s){return /обороняющ\S*\s+(?:сохранил|сохраня|удерж|продолжа|отбил|отраз)|(?<![\p{L}])не\s+(?:удалось|удал(?:ся|ась|ись)|удаётся|удается|смогл|смогут|сумел|мог(?:ли|ла|ло)?(?![\p{L}])|был[аио]?\s+(?:взят|окруж|блокир)|взят|взял|захвач|занят|пал|окруж|блокир|дош|дойти|достиг|вышл|выйти|продвин|получилось|состоял|планир|предполага|ставил|ставит|предусматрив)|(?<![\p{L}])(?:так\s+и|пока|ещё|еще)\s+не\s|сохранил[аи]?\s+контрол|сохраня[ею]т\s+контрол|отбил[аи]?\s+(?:атак|штурм|наступ|попытк)|отражен|отразил|провалил|безуспешн|сорвал|сорван|отказал\S*\s+от|отмен[её]н|невозмож|нереальн|нереален/iu.test(String(s||''));},
  // A purpose or a plan is not a report: «чтобы взять», «намерены окружить».
  intent(s){return /(?<![\p{L}])(?:чтобы|дабы)(?![\p{L}])|для\s+(?:того|взятия|захвата|штурма|окружения|освобождения)|с\s+целью|намерен|планиру|рассчитыва|задач\S*\s+(?:взять|захватить|освободить|окружить)|приказ\S*\s+(?:взять|захватить|освободить|окружить|о\s+взятии)|(?:может|могут)\s+(?:быть\s+)?(?:взят|захвач|окруж)|будет\s+(?:взят|захвач|окруж)|возьм[уёе]т|захватят|освободят|окружат|угроз\S*\s+(?:окружения|взятия|захвата|падения)|риск\S*\s+(?:окружения|потери|падения)/iu.test(String(s||''));},
  moving(s){return /(?<![\p{L}])(?:выш(?:ли|ел|ёл|ла)|вышл|подош|подошл|продвин|продвига|наступа|атаков|штурму|(?:ведут|вели|идут|ид[её]т|шли|стоят)(?![\p{L}])|двига|отош|отступ|закреп|окопа|обстрел|прорв|вклин|сосредоточ|перебро|подтян|развернул|встали|замедл|остановил|завязл|увяз|приблизил|подступ|продолжа|бо(?:и|ёв|ев|ях|ями|ю)(?![\p{L}])|сражени|столкновени|позиционн)/iu.test(String(s||''));},
@@ -96,6 +96,8 @@ const TurnFlow={
   const inf=/(?<![\p{L}])(?:взять|захватить|освободить|окружить|занять|овладеть|отбить|блокировать|зачистить)(?![\p{L}])/giu;
   if(inf.test(s)&&!/(?:удалось|удал(?:ся|ась|ись)|смогл\S*|сумел\S*|получилось)\s+(?:\S+\s+){0,2}?(?:взять|захватить|освободить|окружить|занять|овладеть|отбить|блокировать|зачистить)(?![\p{L}])/iu.test(s)&&!this.claim(s.replace(inf,' ')))return 'intent';
   if(!this.claim(s))return /держ(?:ится|атся|ался|ались)|устоял|выстоял|не\s+сда[её]тся|сопротивля/i.test(s)?'deny':this.moving(s)?'other':'none';
+  // 2.0 beta 9: «штурм и зачистка продолжаются» — the fight goes on, nothing is taken yet (scenario run #1, reward-01).
+  if(/штурм|зачист/i.test(s)&&/продолжа|(?<![\p{L}])(?:ид[её]т|идут|вед[её]тся|ведутся)(?![\p{L}])/iu.test(s)&&!/взят|взял|взяв|захвач|захват(?:ил|ыва)|заня[лтв]|освобо|овлад|контрол|(?<![\p{L}])пал[аио]?(?![\p{L}])/iu.test(s))return 'other';
   return siege&&!/взят|взял|взяв|падени|капитул|захват|захвач|заня[лтв]|освобо|овлад|контрол/i.test(s)?'encircled':'captured';
  },
  claims(d){const out=[];for(const e of [...(d.events||[]),...(d.markers||[])]){const text=(e.title||'')+' '+(e.text||'');if(!this.claim(text))continue;const by=Game.tag(e.tag)||(e.tags||[]).map(t=>Game.tag(t)).find(t=>Game.enemies(t).length)||G.player;
@@ -153,7 +155,10 @@ const TurnFlow={
     let n=pick(x[field],x.part,kinds);
     // One result per part: a second result for the same compound order goes to the next free part.
     if(results){const rows=map.get(+x[field])||[];if(n!=null&&used.has(n)&&!x.part){const free=rows.find(r=>!used.has(r.n));if(free)n=free.n;}if(n!=null)used.add(n);}
-    if(n==null){const c=numbering.find(q=>q.n===+x[field]);if(c&&results)this.note(null,{kind:'order',what:c.source,asked:String(x.text||'').slice(0,200),applied:'не исполнялся',reason:'условие приказа не подтверждено фактами — исполнение отложено'});continue;}
+    // 2.0 beta 9: a free deferred initiative released this turn has no order row;
+    // its assignment report tells the result (scenario run #1, news-01).
+    if(n==null){const c=numbering.find(q=>q.n===+x[field]),record=c?.assignmentId&&(G.assignments||[]).find(r=>r.id===c.assignmentId);
+     if(c&&results&&!(record&&(Intent.ready(record.authorization)||Intent.started(record))))this.note(null,{kind:'order',what:c.source,asked:String(x.text||'').slice(0,200),applied:'не исполнялся',reason:'условие приказа не подтверждено фактами — исполнение отложено'});continue;}
     out.push({...x,[field]:n});}return out;};
   d.results=remap(d.results,'n',null,true);
   d.strike_targets=remap(d.strike_targets,'n',['strike']);
@@ -371,7 +376,11 @@ const TurnFlow={
     const by=by0||carry||lead||fallback||G.player;if(!Game.enemies(by).length)continue;
     // «Вышли к окраинам Мариуполя и замкнули кольцо блокады»: a clause about «город»
     // or «кольцо» without a name speaks of the one town of its sentence.
-    const named=named0(row),list=named.length?named:(row.kind==='captured'||row.kind==='encircled')&&lone.length===1&&/(?<![\p{L}])(?:город|кольц|блокад|осад)/iu.test(row.text)&&/(?<![\p{L}])(?:взят[аоы]?|взял[аи]?|взяли|захвачен\S*|захватили|занят[аоы]?|заняли|освобожд[её]н\S*|освободили|окруж[её]н\S*|окружили|блокирован\S*|блокировали|замкнул\S*|сомкнул\S*|пал[аио]?|перешёл|перешел|перешл[аио])(?![\p{L}])/iu.test(row.text)?lone:[];
+    // 2.0 beta 9: «вышли на подступы к Мелитополю, однако закрепиться в самом городе не удалось»
+    // while the map shows Мелитополь taken: the denial speaks of the one town of
+    // its sentence (scenario run #1, reward-01). A defender's act is not read here.
+    const cityDeny=row.kind.startsWith('deny')&&!named0(row).length&&lone.length===1&&/(?<![\p{L}])город/iu.test(row.text)&&!/отбил|отбит|отраз|удерж|держ|устоял|выстоял|сохран|оборон/i.test(row.text);
+    const named=named0(row),list=named.length?named:cityDeny?lone:(row.kind==='captured'||row.kind==='encircled')&&lone.length===1&&/(?<![\p{L}])(?:город|кольц|блокад|осад)/iu.test(row.text)&&/(?<![\p{L}])(?:взят[аоы]?|взял[аи]?|взяли|захвачен\S*|захватили|занят[аоы]?|заняли|освобожд[её]н\S*|освободили|окруж[её]н\S*|окружили|блокирован\S*|блокировали|замкнул\S*|сомкнул\S*|пал[аио]?|перешёл|перешел|перешл[аио])(?![\p{L}])/iu.test(row.text)?lone:[];
     for(const t of list){
      const k=Front.norm(t.name);if(seen.has(k))continue;seen.add(k);
      const capturedNow=(iss?.front||[]).filter(c=>Front.norm(c.n)===k&&Front.side(by).has(c.by));
@@ -426,7 +435,7 @@ const TurnFlow={
  // Remove sentences the map refutes; nothing else in the story changes.
  // The model's words, a full stop, then the engine's reason.
  // «взятый ранее», «после взятия», «удерживаемый»: the sentence recalls an old capture.
- pastRef(s){return /(?<![\p{L}])(?:ранее|прежде|накануне|ещё\s+(?:в|до|на|с)|еще\s+(?:в|до|на|с)|уже\s+(?:был|наход|контрол|удерж)|после\s+(?:взяти|захват|освобожд|падени)|с\s+первых\s+(?:дней|часов))(?![\p{L}])|(?:взят|захвачен|освобожд[её]н|занят)н?(?:ом|ого|ый|ой|ую|ых)(?![\p{L}])|удерживаем|контролируем/iu.test(String(s||''));},
+ pastRef(s){return /(?<![\p{L}])(?:ранее|прежде|накануне|ещё\s+(?:в|до|на|с)|еще\s+(?:в|до|на|с)|уже\s+(?:был|наход|контрол|удерж)|с\s+первых\s+(?:дней|часов))(?![\p{L}])|(?:взят|захвачен|освобожд[её]н|занят)н?(?:ом|ого|ый|ой|ую|ых)(?![\p{L}])|удерживаем|контролируем|(?<![\p{L}])после\s+(?:взяти|захват|освобожд|падени|овладени)|(?<![\p{L}])(?:взявш|захвативш|освободивш|овладевш|занявш)\p{L}*|(?<![\p{L}])(?:за|при|в\s+честь|по\s+случаю|в\s+ходе|во\s+время)\s+(?:\p{L}+\s+)?(?:взяти|захват|освобожд|овладени)|(?<![\p{L}])(?:обеспечивш|отличивш|руководивш|командовавш|участвовавш)\p{L}*\s+(?:\p{L}+\s+){0,3}?(?:взяти|захват|освобожд|овладени|штурм)/iu.test(String(s||''));},
  // A group of claims with nothing to explain (old captures retold as new): cut the sentences, keep the rest as written.
  // 2.0 beta 8: an old capture named in a list with a new one («заняли Волчанск и
  // Казачью Лопань», Лопань held since the last turn) loses only its name, and the
@@ -613,7 +622,8 @@ const TurnFlow={
    }
    for(const x of list)if(!x.derived)this.note(iss,{kind:'claim',...(x.where==='result'?{n:x.ref}:{}),what:x.t.name,asked:x.sentence.slice(0,240),applied:x.distance?`до города ~${x.distance.actual} км`:x.denied?(x.need==='encircled'&&x.status!=='captured'?'окружён':'взят'):x.stale?'уже был под контролем':({assault:'штурм продолжается',advancing:'бои на подступах',encircled:'окружён, держится',inactive:'без изменений',captured:'под контролем'})[x.status]||x.status,reason:this.explain(x,iss)});
   }
-  for(const x of stale)this.note(iss,{kind:'claim',...(x.where==='result'?{n:x.ref}:{}),what:x.t.name,asked:x.sentence.slice(0,240),applied:'уже был под контролем',reason:this.explain(x,iss)});
+  // A past reference is right as written: logged as such, not as a correction.
+  for(const x of stale)this.note(iss,{kind:'claim',...(x.where==='result'?{n:x.ref}:{}),what:x.t.name,asked:x.sentence.slice(0,240),applied:'без правки',reason:`${x.t.name}: взят до этого периода — текст ссылается на прошлое.`});
   // Refuted strike stories (Intelligence.result) go to the same editor pass.
   for(const f of iss.strikeFixes||[]){const same=contradictions.find(x=>x.id===f.id);
    if(same){same.claims=[...new Set([...same.claims,...f.claims])];same.why=same.why+' '+f.why;if(f.strike)same.strike=f.strike;if(f.pending)same.pending=f.pending;}else contradictions.push(f);}

@@ -24,7 +24,10 @@ const WarReport={
   if(said!=null&&rank[said]<=rank[facts]){r.ok=said;return false;}
   r.ok=facts;if(said==null||!r.text)return false;
   const full=/полност|вс[её]\s+(?:выполн|сделан|достигнут)|все\s+(?:цели|задачи|рубежи)|в\s+полном\s+объ[её]ме|успешно\s+(?:заверш|выполн)|(?:задач[аи]|приказ)\s+выполнен|цел[ьи]\s+достигнут/i;
-  const parts=String(r.text).split(/(?<=[.!?])\s+|\n+/),bad=x=>full.test(x)||TurnFlow.claim(x)&&!TurnFlow.targets(x).length&&/взят|взял|захвач|захват|заня[лт]|освобо|пал[аи]?\b|сомкн|окруж/i.test(x),keep=parts.filter(x=>!bad(x));
+  // 2.0 beta 9: «за неделю штурмом взят быть не мог», «задача выполнена не полностью» —
+  // a denial claims nothing (scenario run #1, stop-01: the denial was cut).
+  const denied=x=>/(?<![\p{L}])не\s+(?:полност|в\s+полном|вс[еёя](?![\p{L}]))|(?<![\p{L}])не\s+(?:\S+\s+){0,3}?(?:взят|взял|взять|захват|захвач|занят|заня|освобо|овлад|окруж|блокир|пал|сомкн|выполн|достигнут|достичь)|(?:взят|взять|захвачен|занят|окружен|окружён|выполнен|достигнут)\S*\s+(?:\S+\s+){0,2}?не\s+(?:мог|смог|удал|получ|был)|(?:невозможн|нереальн)\S*\s+(?:\S+\s+){0,3}?(?:взят|взять|захват|занять|окруж)/iu.test(x);
+  const parts=String(r.text).split(/(?<=[.!?])\s+|\n+/),bad=x=>!denied(x)&&(full.test(x)||TurnFlow.claim(x)&&!TurnFlow.targets(x).length&&/взят|взял|захвач|захват|заня[лт]|освобо|пал[аи]?\b|сомкн|окруж/i.test(x)),keep=parts.filter(x=>!bad(x));
   if(keep.length===parts.length)return false;
   r.reportedText=r.reportedText||r.text;
   r.text=TurnFlow.amend(keep.join(' '),(facts==='провал'?'приказ не выполнен.':'приказ выполнен частично.')+(factText?' '+factText:''));r.engineFix=true;
@@ -113,18 +116,28 @@ const WarReport={
    .replace(/Контроль над целью и полное окружение не подтверждены\./gi,'Намеченная цель пока остаётся у обороняющихся.')
    .replace(/Завершение не подтверждено боевой сеткой\./gi,'Операция продолжается.')
    .replace(/Полное окружение не подтверждено\./gi,'Сухопутная связь с тылом сохраняется.');
-  if(/боев.{0,12}сетк|боевым движком|ИИ сообщил|соответствующая операция|сообщение.*требует подтверждения/i.test(s))return 'Обороняющиеся сохранили свои позиции; намеченная цель пока не достигнута.';
+  // Old engine wording leaked into a story: only its sentences go (scenario run
+  // #1, news-01: a whole economic story became «обороняющиеся сохранили позиции»).
+  const leak=/боев.{0,12}сетк|боевым движком|ИИ сообщил|соответствующая операция не|сообщени[ея][^.!?]{0,80}требует подтверждения боев/i;
+  if(leak.test(s)){const rest=s.split(/(?<=[.!?])\s+|\n+/).filter(x=>x.trim()&&!leak.test(x)).join(' ').trim();
+   return rest||(/боев.{0,12}сетк|боевым движком|наступ|штурм|оборон|войск|гарнизон|город|фронт|окруж|захват|взят/i.test(s)?'Обороняющиеся сохранили свои позиции; намеченная цель пока не достигнута.':'Подробности уточняются.');}
   return s.trim();
  },
- scope(issue,order){
+ scope(issue,order,decision=null){
   if(/по всей линии|везде|на всех направлениях|на вс[её]м фронте|по всему фронту|вдоль всего фронта/i.test(order))return op=>!op.by||Front.side(G.player).has(op.by);
   const n=Front.norm(order),regions=Game.regions.filter(r=>!r.whole&&/област|направлен|участ/.test(String(order))&&n.includes(Front.norm(r.n.replace(/ область| край/g,'').replace(/(?:ская|цкая|ский|цкий)$/,''))));
   const targets=TurnFlow.targets(order),names=new Set(targets.map(t=>Front.norm(t.name))),ids=new Set(regions.map(r=>r.id));
+  // 2.0 beta 9: towns taken in the areas of the order's own ground decision are
+  // its progress on the way to the goal (scenario run #1, stop-01: Слатине taken
+  // on the push to Харьков, the verdict said «провал»).
+  const push=decision&&decision.kind==='ground'&&decision.mode==='execute'&&!decision.cancel&&!decision.pending&&!['defend','withdraw'].includes(decision.groundType),area=new Set(push?(decision.regions||[]).filter(id=>typeof id==='string'):[]);
+  const regionOf=name=>{const t=Front.find(name);return t?Front.F.regs[Front.reg[Combat.anchor(t)]]:null;};
   return op=>{
    if(op.by&&!Front.side(G.player).has(op.by))return false;
    const name=this.bare(op.n||op.place);
    if(ids.size){const t=Front.find(name);if(!t)return false;return ids.has(Front.F.regs[Front.reg[Combat.anchor(t)]]);}
-   return !names.size||names.has(Front.norm(name));
+   if(!names.size||names.has(Front.norm(name)))return true;
+   return area.size>0&&area.has(regionOf(name));
   };
  },
  // Several object lines share sentences («Ремонтные службы приступают к
@@ -140,8 +153,8 @@ const WarReport={
  bare(name){return String(name||'').replace(/^[^:]{1,40}:\s*/,'').trim();},
  plural(n,forms){const a=Math.abs(n)%100,b=a%10;return forms[a>10&&a<20?2:b===1?0:b>=2&&b<=4?1:2];},
  // Engine facts of a ground order in one short paragraph, for the details view.
- facts(issue,order){
-  const scope=this.scope(issue,order),ops=(issue.front||[]).filter(scope),failed=(issue.frontRejected||[]).filter(scope);
+ facts(issue,order,decision=null){
+  const scope=this.scope(issue,order,decision),ops=(issue.front||[]).filter(scope),failed=(issue.frontRejected||[]).filter(scope);
   // One line per town: «Продвижение: Авдеевка» and «Первый фланг: Купянск» are
   // the towns themselves; the furthest state of a town wins.
   const rank={captured:5,encircled:4,assault:3,landing:2,advancing:1},state=c=>this.capState(c),parts=[];
@@ -205,10 +218,13 @@ const WarReport={
    if(m){if(m.text)details.push(m.text);
     if(!r.text){r.text=m.text||'';if(m.ok)r.ok=m.ok;if(m.text)details.splice(details.indexOf(m.text),1);}else if(m.ok)this.overclaim(r,issue,m.ok,m.text,details);}
    else{
-    const f=this.facts(issue,order);if(f.text)details.push(f.text);
+    const f=this.facts(issue,order,decision);if(f.text)details.push(f.text);
     const explicit=/по всей линии|везде|на всех направлениях|област|направлен|участ/i.test(order)?[]:TurnFlow.targets(order),goal=/окруж/i.test(order)?['captured','encircled']:['captured'];
     const states=explicit.map(t=>TurnFlow.status(t,G.player).status),achieved=states.length?states.every(s=>goal.includes(s)):f.unique.size&&[...f.unique.values()].every(c=>goal.includes(this.capState(c)));
-    const facts=achieved&&!f.outstanding.length?'успех':f.captured.length||f.encircled.length||f.moving.length||states.some(s=>goal.includes(s))?'частично':'провал';
+    // A city assault leaves no capture row; the engine's city history of this
+    // period shows the fight for the goal (stop-01: Харьков, «contest»).
+    const fought=explicit.some(t=>(G.front?.cityHistory||[]).some(h=>Front.norm(h.name)===Front.norm(t.name)&&Front.side(G.player).has(h.by)&&h.date>issue.from&&h.date<=issue.to&&['assault','advancing','encircled','landing'].includes(h.status)));
+    const facts=achieved&&!f.outstanding.length?'успех':f.captured.length||f.encircled.length||f.moving.length||fought||states.some(s=>goal.includes(s))?'частично':'провал';
     this.overclaim(r,issue,facts,f.text,details);
     if(!r.text){r.text=f.text||'Намеченные рубежи за период не достигнуты.';const i=f.text?details.indexOf(f.text):-1;if(i>=0)details.splice(i,1);}
     // A target of the order taken this period that the story does not mention.
