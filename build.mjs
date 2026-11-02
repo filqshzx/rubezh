@@ -23,7 +23,9 @@ const portraits=JSON.parse(fs.readFileSync(path.join(root,'src','portraits','man
 for(const p of Object.values(portraits))p.data='data:image/jpeg;base64,'+fs.readFileSync(path.join(root,'src','portraits',p.file)).toString('base64');
 // Набор необычных приказов для проверки (Настройки → Проверка движка).
 const corpus=JSON.parse(fs.readFileSync(path.join(root,'test','corpus','orders.json'),'utf8'));
-const audioScript = '<script>const SOUND_ASSETS='+JSON.stringify(sounds)+';const PRESENTATION_ASSETS='+JSON.stringify({photos})+';const PORTRAIT_ASSETS='+JSON.stringify(portraits)+';const CORPUS_ORDERS='+JSON.stringify(corpus).replace(/<\//g,'<\\/')+';</script>';
+// 2.0 beta 8: многоходовые сценарии — несколько ходов подряд на одной копии партии.
+const scenarios=JSON.parse(fs.readFileSync(path.join(root,'test','corpus','scenarios.json'),'utf8'));
+const audioScript = '<script>const SOUND_ASSETS='+JSON.stringify(sounds)+';const PRESENTATION_ASSETS='+JSON.stringify({photos})+';const PORTRAIT_ASSETS='+JSON.stringify(portraits)+';const CORPUS_ORDERS='+JSON.stringify(corpus).replace(/<\//g,'<\\/')+';const CORPUS_SCENARIOS='+JSON.stringify(scenarios).replace(/<\//g,'<\\/')+';</script>';
 const html = read('index.html')
   .replace('/*CSS*/', () => read('style.css'))
   .replace('<script>/*JS*/</script>', () => audioScript+scripts.join('\n'));

@@ -43,8 +43,23 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   assert.equal(await page.evaluate(()=>JSON.stringify({d:G.date,n:G.issues.length,t:G.turn,j:(G.journal||[]).length})),before);
   assert.equal(await page.evaluate(()=>JSON.stringify(__dl)),'["md"]');
   assert.equal(await page.evaluate(()=>Store.paused),false);
+  // 2.0 beta 8: многоходовые сценарии из того же окна.
+  await page.evaluate(()=>UI.closeModal());await page.evaluate(()=>UI.settings());
+  assert.match(await page.locator('#sCorpus').innerText(),/сценариев: \d+/);await page.locator('#sCorpus').click();
+  await page.locator('[name="cpMode"][value="scenarios"]').check();
+  assert.equal(await page.locator('#cpOrders').isVisible(),false);
+  await page.locator('#cpSN').fill('1');
+  assert.match(await page.locator('#cpEst').innerText(),/Сценариев: 1, ходов: 3/);
+  const t1=Date.now();await page.locator('#cpGo').click();
+  await page.waitForFunction(()=>/Прогон завершён/.test(document.querySelector('#modal.on .mbox')?.innerText||''),null,{timeout:300000});
+  const done=await page.locator('#modal.on .mbox').innerText();assert.match(done,/Сценариев: 1\./);assert.match(done,/Ходов: 3, с ошибкой: 0/);
+  await page.screenshot({path:path.join(__dirname,'output/v2_scenarios.png')});
+  assert.equal(await page.evaluate(()=>JSON.stringify({d:G.date,n:G.issues.length,t:G.turn,j:(G.journal||[]).length})),before);
+  assert.equal(await page.evaluate(()=>JSON.stringify(__dl)),'["md","md"]');
+  assert.equal(await page.evaluate(()=>Corpus.last.kind+' '+Corpus.last.rows.length),'scenarios 3');
+  console.log('v2 browser: scenario of 3 turns in '+(Date.now()-t1)+' ms');
   assert.deepEqual(errors,[]);
   console.log('v2 browser: turn '+turnMs+' ms, calls: '+JSON.stringify(await page.evaluate(()=>__calls)));
-  console.log('v2 browser: single-call turn, engine corrections, journal and corpus runner passed');
+  console.log('v2 browser: single-call turn, engine corrections, journal, corpus and scenario runner passed');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

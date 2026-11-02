@@ -5,6 +5,8 @@ const TurnFlow={
  positional(s){return String(s||'').replace(/(?<![\p{L}])(?:занят|занима|заня[влт]|удержива)\S*\s+(?:[^\s.,;:!?]+\s+){0,2}?(?:рубеж|позици|лини[ия]|район|участк|плацдарм|оборон|высот|опорн)\S*/giu,' ')
   // 2.0 beta 7: «перешли к глухой обороне Авдеевки», «перешли в наступление»: a change
   // of posture, not a town changing hands (corpus #6, ground-13).
+  // 2.0 beta 8: «блокирован лишь частично», «полуокружение»: no ring is claimed (corpus #7, domestic-03).
+  .replace(/(?<![\p{L}])(?:частичн\p{L}*\s+(?:\p{L}+\s+)?(?:блокир|блокад|окруж)\p{L}*|(?:блокир|окруж)\p{L}*\s+(?:лишь\s+|только\s+|пока\s+)?частичн\p{L}*|(?:взя|зажа|зажим)\p{L}*\s+(?:[^\s.,;:!?]+\s+){0,2}?в\s+полу(?:кольц|окруж)\p{L}*|полуокруж\p{L}*|полукольц\p{L}*|полублокад\p{L}*)/giu,' ')
   .replace(/(?<![\p{L}])переш(?:[её]л|л[аио]?|едш\p{L}*)\s+(?:к|в|на)\s+(?:[^\s.,;:!?]+\s+){0,2}?(?:оборон|наступ|контрнаступ|контратак|контрудар|штурм|атак|позицион|отход|отступ|режим|действи|этап|фаз|стади|тактик|удержани|прикрыт|маневр|манёвр|операци)\p{L}*/giu,' ');},
  claim(s){s=this.positional(s);return /захват|захвач|взят|взял|взяли|взяв|заня[лтв]|освобо[дж]|овлад|падени|пал\b|капитул|переш(?:[её]л|л[аи])|перешед|отбит|отвоев|установ.*контрол|контролир|под\s+(?:полны[йм]|контрол|охран)|контроль\s+над|очистил|зачист|разгром.*гарниз|установлен.*(?:контрол|лини|рубеж)|отведен|отведены|отвел|отвели|осад|окруж(?!н|ающ)|блокир|блокад|кольцо.*сомк|отрезан.*снабж|вош(?:ли|[её]л|ла)\s+в\s/i.test(String(s||''));},
  military(s){return /фронт|во[йе]н|войск|вс\s*(?:рф|у)|гарнизон|наступ|контрудар|контратак|отступ|отвод|бо[йеё]|сво|оккуп|лнр|днр|оборон|штурм|снабжен|азовстал|захват|захвач|взят|освобожд|мариуп|аэс|осад|окруж|капитул|контроль\s+над/i.test(String(s||''));},
@@ -24,7 +26,11 @@ const TurnFlow={
   const words=text.match(/[\p{L}\p{N}]+/gu)||[],tokens=words.map(x=>Front.norm(x)),found=new Map(),known=new Set((G.front.objectives||[]).map(o=>Front.norm(o.name))),byPre=new Map();
   // 2.0 beta 6: prose with ordinary capitalisation names small towns with a capital
   // letter: «были сорваны» is not the village Біла (corpus #5, strike-02).
-  const prose=words.slice(1).some(w=>/^\p{Lu}\p{Ll}/u.test(w));
+  // 2.0 beta 8: an abbreviation («оборона ВСУ была очаговой») is ordinary capitalisation too (corpus #7, ground-09).
+  const prose=words.slice(1).some(w=>/^\p{Lu}/u.test(w));
+  // Ordinary words that read as small towns when written in lower case: «была»,
+  // «были» — Біла; «высокий» — Високий; «береговой» — Берегово; «лимана» — Лиман.
+  const ordinary=/^(?:бил|била|било|били|висок\p{L}*|берегов\p{L}*|лиман\p{L}*|авангард\p{L}*|броск\p{L}*|порог\p{L}*)$/u;
   // «Северное крыло», «Южное направление»: an adjective with its noun, not a town.
   const noun=/^(?:крил|направлен|фланг|группиров|командован|обединен|соединен|охват|клещ|фас|кольц|полукольц|участ|наступлен|оборон|побереж|сектор|раион|част|колонн|воиск|сил|бригад|дивизи|арми|округ|флот|отряд|звен|плеч|фронт|оси|ос$|рубеж|выступ|берег|склон|мор|окраин|пригород|предмест|ветр|ветк|полос|крил)/;
   tokens.forEach((w,i)=>{const k=w.slice(0,2);if(!byPre.has(k))byPre.set(k,[]);byPre.get(k).push(i);});
@@ -34,7 +40,7 @@ const TurnFlow={
    // capitalised word names it — «бункеры советской постройки» is no town.
    const common=/(?:ск|цк)(?:ий|ое|ая)$|(?:ый|ое|ье)$/i.test(q[0]);
    const match=al.some(({a,stem,ends,ua})=>{const cand=byPre.get(stem.slice(0,2));
-    const h=cand?cand.filter(i=>{const w=tokens[i];if(!w.startsWith(stem)||!ends.has(w.slice(stem.length)))return false;if(common&&!/^\p{Lu}/u.test(words[i]||''))return false;
+    const h=cand?cand.filter(i=>{const w=tokens[i];if(!w.startsWith(stem)||!ends.has(w.slice(stem.length)))return false;if(ordinary.test(w)&&/^\p{Ll}/u.test(words[i]||''))return false;if(common&&!/^\p{Lu}/u.test(words[i]||''))return false;
      if(ua&&!/[іїєґ]/i.test(words[i]||''))return false;if(prose&&q[3]<30000&&!/^\p{Lu}/u.test(words[i]||''))return false;if(common&&noun.test(tokens[i+1]||'')&&/^\p{Ll}/u.test(words[i+1]||''))return false;const before=tokens.slice(Math.max(0,i-3),i).join(' ');if(stem==='днепр'&&/рек|берег|форсир|переправ|через|за$/.test(before)&&!/город/.test(before))return false;return true;}):[];
     if(h.length){hits.push(...h);return true;}
     // Geographic adjectives count only with a local operational noun. A
@@ -354,15 +360,18 @@ const TurnFlow={
   for(const sentence of text.split(/(?<=[.!?])\s+|\n+/)){
    if(!this.claim(sentence)&&!denial(sentence))continue;if(!this.targets(sentence).length)continue;
    const lead=this.subjectAt(sentence),seen=new Set(),rows=this.clauses(sentence),lone=this.targets(sentence);let carry=null;
+   // 2.0 beta 8: a clause names only towns its sentence names — the sentence knows
+   // its capitalisation; a lower-case clause alone took «была» for Біла (corpus #7, ground-09).
+   const named0=r=>this.targets(r.text).filter(t=>lone.some(l=>l.name===t.name));
    // «Первый штурм Харькова не удался, но к 2 марта город был взят»: the sentence tells the outcome itself.
-   const told=rows.some(r=>(r.kind==='captured'||r.kind==='encircled')&&!this.targets(r.text).length);
+   const told=rows.some(r=>(r.kind==='captured'||r.kind==='encircled')&&!named0(r).length);
    for(const row of rows){
     const own=this.doers(row.text),by0=own.length===1?own[0]:own.length>1&&own.every(t=>Front.side(own[0]).has(t))?own[0]:null;if(by0)carry=by0;
     if(!['captured','encircled','deny','deny-encircled'].includes(row.kind))continue;
     const by=by0||carry||lead||fallback||G.player;if(!Game.enemies(by).length)continue;
     // «Вышли к окраинам Мариуполя и замкнули кольцо блокады»: a clause about «город»
     // or «кольцо» without a name speaks of the one town of its sentence.
-    const named=this.targets(row.text),list=named.length?named:(row.kind==='captured'||row.kind==='encircled')&&lone.length===1&&/(?<![\p{L}])(?:город|кольц|блокад|осад)/iu.test(row.text)&&/(?<![\p{L}])(?:взят[аоы]?|взял[аи]?|взяли|захвачен\S*|захватили|занят[аоы]?|заняли|освобожд[её]н\S*|освободили|окруж[её]н\S*|окружили|блокирован\S*|блокировали|замкнул\S*|сомкнул\S*|пал[аио]?|перешёл|перешел|перешл[аио])(?![\p{L}])/iu.test(row.text)?lone:[];
+    const named=named0(row),list=named.length?named:(row.kind==='captured'||row.kind==='encircled')&&lone.length===1&&/(?<![\p{L}])(?:город|кольц|блокад|осад)/iu.test(row.text)&&/(?<![\p{L}])(?:взят[аоы]?|взял[аи]?|взяли|захвачен\S*|захватили|занят[аоы]?|заняли|освобожд[её]н\S*|освободили|окруж[её]н\S*|окружили|блокирован\S*|блокировали|замкнул\S*|сомкнул\S*|пал[аио]?|перешёл|перешел|перешл[аио])(?![\p{L}])/iu.test(row.text)?lone:[];
     for(const t of list){
      const k=Front.norm(t.name);if(seen.has(k))continue;seen.add(k);
      const capturedNow=(iss?.front||[]).filter(c=>Front.norm(c.n)===k&&Front.side(by).has(c.by));
@@ -419,11 +428,35 @@ const TurnFlow={
  // «взятый ранее», «после взятия», «удерживаемый»: the sentence recalls an old capture.
  pastRef(s){return /(?<![\p{L}])(?:ранее|прежде|накануне|ещё\s+(?:в|до|на|с)|еще\s+(?:в|до|на|с)|уже\s+(?:был|наход|контрол|удерж)|после\s+(?:взяти|захват|освобожд|падени)|с\s+первых\s+(?:дней|часов))(?![\p{L}])|(?:взят|захвачен|освобожд[её]н|занят)н?(?:ом|ого|ый|ой|ую|ых)(?![\p{L}])|удерживаем|контролируем/iu.test(String(s||''));},
  // A group of claims with nothing to explain (old captures retold as new): cut the sentences, keep the rest as written.
+ // 2.0 beta 8: an old capture named in a list with a new one («заняли Волчанск и
+ // Казачью Лопань», Лопань held since the last turn) loses only its name, and the
+ // sentence with the new capture stays. Games of many turns retell old captures.
+ // The shortest windows of words that name the town: as many words as its name first.
+ spans(sentence,t){const k=Front.norm(t.name),words=[...String(sentence).matchAll(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu)],n=String(t.name).trim().split(/\s+/).length;
+  for(const len of [n,1,2,3].filter((l,i,a)=>l<=3&&a.indexOf(l)===i)){const out=[];
+   for(let i=0;i+len<=words.length;i++){const a=words[i].index,b=words[i+len-1].index+words[i+len-1][0].length;
+    if(this.targets(sentence.slice(a,b)).some(q=>Front.norm(q.name)===k)){out.push({a,b});i+=len-1;}}
+   if(out.length)return out;}
+  return [];},
+ // A town next to the cut: a capitalised word that names another town.
+ neighbour(text,t,side){const m=side==='left'?String(text).match(/((?:[\p{L}\p{N}-]+\s+){0,2}[\p{L}\p{N}-]+)$/u):String(text).match(/^((?:[\p{L}\p{N}-]+)(?:\s+[\p{L}\p{N}-]+){0,2})/u);if(!m)return false;
+  const edge=side==='left'?m[1].split(/\s+/).at(-1):m[1].split(/\s+/)[0];if(!/^\p{Lu}/u.test(edge))return false;
+  return this.targets(m[1]).some(q=>Front.norm(q.name)!==Front.norm(t.name));},
+ dropName(sentence,t){const sp=this.spans(sentence,t);if(sp.length!==1)return null;const {a,b}=sp[0],L=sentence.slice(0,a),R=sentence.slice(b);
+  const left=L.match(/(\s*,\s*|\s+и\s+)$/u),right=R.match(/^(\s*,\s*|\s+и\s+)/u);
+  if(left&&this.neighbour(L.slice(0,L.length-left[0].length),t,'left'))return L.slice(0,L.length-left[0].length)+R;
+  if(right&&this.neighbour(R.slice(right[0].length),t,'right'))return L+R.slice(right[0].length);
+  return null;},
+ unname(text,list){const by=new Map(),rest=[];let out=String(text||'');for(const x of list){if(!by.has(x.sentence))by.set(x.sentence,[]);by.get(x.sentence).push(x);}
+  for(const [sentence,items] of by){let s=items.every(x=>x.stale&&x.t)&&out.includes(sentence)?sentence:null;
+   for(const x of items){if(!s)break;s=this.dropName(s,x.t);}
+   if(s&&s!==sentence)out=out.replace(sentence,()=>s);else rest.push(...items);}
+  return {text:out,rest};},
  quietCut(iss,k,list){
-  if(k.startsWith('e:')){const e=iss.events?.[+k.slice(2)];if(!e)return false;const body=this.strip(e.text,list.filter(x=>x.where==='text'));if(!body)return false;
+  if(k.startsWith('e:')){const e=iss.events?.[+k.slice(2)];if(!e)return false;const own=this.unname(e.text,list.filter(x=>x.where==='text')),body=own.rest.length?this.strip(own.text,own.rest):own.text.trim();if(!body)return false;
    e.reportedTitle=e.reportedTitle||e.title;e.reportedText=e.reportedText||e.text;e.text=body;if(list.some(x=>x.where==='title'))e.title=this.headlineFrom(body)||e.title;return true;}
   if(k.startsWith('head:'))return false;
-  const n=+k.slice(7),r=(iss.results||[]).find(r=>r.n===n);if(!r)return false;let body=this.strip(r.text,list);
+  const n=+k.slice(7),r=(iss.results||[]).find(r=>r.n===n);if(!r)return false;const own=this.unname(r.text,list);let body=own.rest.length?this.strip(own.text,own.rest):own.text.trim();
   if(!body&&r.fallback){body=r.fallback;if(r.details&&r.details.includes(body)){r.details=r.details.replace(body,'').trim();if(!r.details)delete r.details;}}
   if(!body)return false;r.reportedText=r.reportedText||r.text;r.text=body;return true;
  },

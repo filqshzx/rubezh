@@ -44,7 +44,7 @@ node build.mjs --windows путь/к/Rubezh2022   # обновить Windows-п�
 - `electron/` — Windows-оболочка: окно, хранение данных, встроенный CLIProxyAPI.
 - `saves/` — диагностические партии, на которых ловились баги (используются тестами).
 - `design/` — прототипы интерфейса и карты.
-- `docs/ARCHITECTURE-2.0.md` — устройство хода 2.0; `tools/portraits/` — скрипты сборки портретов; `test/corpus/` — набор необычных приказов.
+- `docs/ARCHITECTURE-2.0.md` — устройство хода 2.0; `tools/portraits/` — скрипты сборки портретов; `test/corpus/` — набор необычных приказов (`orders.json`) и многоходовых сценариев (`scenarios.json`).
 - `CHANGELOG.md` — подробная история изменений; `WORLD_SIMULATION.md`, `INTENT_MIGRATION.md`, `TESTING.md` — заметки об устройстве систем.
 
 ## Версии

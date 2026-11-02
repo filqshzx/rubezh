@@ -251,7 +251,11 @@ ${Front.phaseText().includes('эффект внезапности')?`- ФАЗА 
     const orders=acts.filter(a=>a.k!=='ev'),baseline=Object.fromEntries(Object.entries(G.C).map(([tag,c])=>[tag,{...c.s}]));
     const operationOrders=typeof Strategy==='undefined'?[]:Strategy.prepare(orders,from);
     const strategyBefore=typeof Strategy==='undefined'?null:Front.own.slice();
-    const frontBefore=typeof Operations==='undefined'?[]:[...new Map([...(G.front?.objectives||[]),...TurnFlow.claims(d).map(c=>c.t)].map(t=>[Front.norm(t.name),{name:t.name,owner:Operations.owner(t)}])).values()];
+    // 2.0 beta 8: towns claimed in results and the headline get a start owner too:
+    // «заняв Циркуны и Дергачи» (Дергачи taken this period by the advance on Харьков)
+    // was read as «already held» and cut quietly with the whole sentence (corpus #7, conditional-10).
+    const told=[d.headline,...(Array.isArray(d.results)?d.results:[]).map(r=>r?.text)].filter(s=>typeof s==='string'&&TurnFlow.claim(s)).flatMap(s=>TurnFlow.targets(s));
+    const frontBefore=typeof Operations==='undefined'?[]:[...new Map([...(G.front?.objectives||[]),...TurnFlow.claims(d).map(c=>c.t),...told].map(t=>[Front.norm(t.name),{name:t.name,owner:Operations.owner(t)}])).values()];
     const orderErrors=typeof Operations==='undefined'?[]:Operations.orderErrors(orders);
     const policies=typeof Economy==='undefined'?[]:Economy.prepare(orders,from,d);
     const strikes=typeof Intelligence==='undefined'?[]:Intelligence.resolve(orders,from);

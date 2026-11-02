@@ -2,9 +2,18 @@
 // by the build as CORPUS_ORDERS) played on a copy of the current game. Each
 // batch is one ordinary turn from the same starting position; an AI judge
 // then rates every order. The player's game and autosave are never touched.
+// 2.0 beta 8: multi-turn scenarios (test/corpus/scenarios.json, CORPUS_SCENARIOS):
+// several turns in a row on one copy of the game — a siege, a stop and a
+// resumption, conditions met turns later, programs, stocks and bans that must
+// last. One judge call rates the whole arc and every turn of it.
 const Corpus={
  list(){return (typeof CORPUS_ORDERS!=='undefined'&&Array.isArray(CORPUS_ORDERS)?CORPUS_ORDERS:[]).filter(o=>o&&o.text&&(!o.side||o.side===G?.player));},
  cats(){return [...new Set(this.list().map(o=>o.cat))];},
+ // 2.0 beta 8: scenarios of several turns on one copy of the game.
+ scenarios(){return (typeof CORPUS_SCENARIOS!=='undefined'&&Array.isArray(CORPUS_SCENARIOS)?CORPUS_SCENARIOS:[]).filter(s=>s&&s.id&&Array.isArray(s.turns)&&s.turns.length&&(!s.side||s.side===G?.player));},
+ scenarioCats(){return [...new Set(this.scenarios().map(s=>s.cat))];},
+ planScenarios({limit=0,cats=null,ids=null}={}){const scenarios=this.scenarios().filter(s=>(!cats||!cats.length||cats.includes(s.cat))&&(!ids||!ids.length||ids.includes(s.id))).slice(0,limit>0?limit:undefined);
+  return {scenarios,turns:scenarios.reduce((a,s)=>a+s.turns.length,0)};},
  // A front-wide order (solo) gets a turn of its own: next to other orders of
  // the batch it would rightly override them and nothing would be tested.
  plan({limit=0,batch=4,cats=null}={}){const orders=this.list().filter(o=>!cats||!cats.length||cats.includes(o.cat)).slice(0,limit>0?limit:undefined),size=Math.max(1,Math.min(8,batch|0||4)),batches=[];let cur=[];
@@ -63,10 +72,11 @@ const Corpus={
   const list=Array.isArray(r?.data?.verdicts)?r.data.verdicts:[];
   // 2.0 beta 7: a verdict outside the scale («unrated» with 10/10, corpus #6,
   // project-04) follows the judge's own score; a missing score is no zero.
-  return rows.map(x=>{const v=list.find(v=>v&&v.id===x.id)||{},score=v.score!=null&&v.score!==''&&Number.isFinite(+v.score)?Math.max(0,Math.min(10,+v.score)):null,said=String(v.verdict||'').trim().toLowerCase();
-   const verdict=['ok','partial','fail'].includes(said)?said:/^(?:✅|pass|успех|ок)/u.test(said)?'ok':/^(?:🟡|partially|частич)/u.test(said)?'partial':/^(?:❌|failed|провал)/u.test(said)?'fail':score!=null?(score>=8?'ok':score>=5?'partial':'fail'):'unrated';
-   return {verdict,score,problems:Array.isArray(v.problems)?v.problems.map(String).slice(0,5):[],note:String(v.note||'')};});
+  return rows.map(x=>this.verdict(list.find(v=>v&&v.id===x.id)||{}));
  },
+ verdict(v={}){v=v&&typeof v==='object'?v:{};const score=v.score!=null&&v.score!==''&&Number.isFinite(+v.score)?Math.max(0,Math.min(10,+v.score)):null,said=String(v.verdict||'').trim().toLowerCase();
+  const verdict=['ok','partial','fail'].includes(said)?said:/^(?:✅|pass|успех|ок)/u.test(said)?'ok':/^(?:🟡|partially|частич)/u.test(said)?'partial':/^(?:❌|failed|провал)/u.test(said)?'fail':score!=null?(score>=8?'ok':score>=5?'partial':'fail'):'unrated';
+  return {verdict,score,problems:Array.isArray(v.problems)?v.problems.map(String).slice(0,5):[],note:String(v.note||'')};},
  async run(opts={},progress=()=>{}){
   if(typeof TurnFlow!=='undefined'&&TurnFlow.running)throw Error('Дождитесь окончания хода');
   const {orders,batches}=this.plan(opts);if(!orders.length)throw Error('Набор приказов пуст');
@@ -87,26 +97,117 @@ const Corpus={
     rows.push(...batch);
    }
   }finally{restore();Store.paused=false;}
-  return this.last={started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 7',rows,turns};
+  return this.last={started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 8',rows,turns};
  },
- summary(rep){const by=k=>rep.rows.filter(r=>r.verdict===k).length,scores=rep.rows.map(r=>r.score).filter(Number.isFinite);return {total:rep.rows.length,ok:by('ok'),partial:by('partial'),fail:by('fail'),unrated:by('unrated'),avg:scores.length?+(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):null,errors:rep.turns.filter(t=>t.error).length};},
+ // What became of one order text by the end of a turn: its standing assignment
+ // (waiting, cancelled, handed to a mechanic) and its ground operation.
+ standing(text){const clip=(x,k)=>String(x||'').replace(/\s+/g,' ').trim().slice(0,k),out=[];
+  for(const r of (G.assignments||[]).filter(r=>r.source===text).slice(-2))out.push(clip(`поручение: ${r.status}${r.dispatched?', передано механике':''}${r.conditions?.length?' · условия: '+r.conditions.join('; '):''}${r.report?' — '+r.report:''}`,360));
+  if(typeof Strategy!=='undefined')for(const o of (Strategy.ensure().operations||[]).filter(o=>o.by===G.player&&(o.authorization?.source===text||o.title===clip(text,240))).slice(-2))out.push(clip(`операция: ${o.kind}${o.targets?.length?' · цели: '+o.targets.join(', '):''} — ${o.status}${o.resumed?', возобновлена '+o.resumed:''}${o.end?', остановлена '+o.end:''}`,260));
+  return out;},
+ // State that lasts between turns: the player's operations, programs and standing orders.
+ world(){const me=G.player,clip=(x,k)=>String(x||'').replace(/\s+/g,' ').trim().slice(0,k);
+  return {operations:typeof Strategy==='undefined'?[]:(Strategy.ensure().operations||[]).filter(o=>o.by===me&&o.kind!=='war').slice(-8).map(o=>clip(`${o.title} — ${o.kind}${o.targets?.length?' · цели: '+o.targets.join(', '):''}: ${o.status}`,200)),
+   projects:typeof WorldSim==='undefined'?[]:(WorldSim.ensure().projects||[]).filter(p=>p.owner===me).slice(-6).map(p=>clip(`${p.title}: ${p.status}, этап ${Math.min((p.index|0)+1,p.steps?.length||0)}/${p.steps?.length||0}${p.spent?', потрачено '+Math.round(p.spent):''}`,200)),
+   waiting:(G.assignments||[]).filter(r=>!r.dispatched&&['pending','blocked','in_progress'].includes(r.status)).slice(-6).map(r=>clip(`${r.source}: ${r.status}${r.conditions?.length?' · условия: '+r.conditions.join('; '):''}`,240))};},
+ // Each scenario starts from the same position (a copy of the current game) and
+ // keeps its own state from turn to turn. A failed turn ends its scenario; a stop
+ // ends the run after the current turn. The player's game is restored at the end.
+ async runScenarios(opts={},progress=()=>{}){
+  if(typeof TurnFlow!=='undefined'&&TurnFlow.running)throw Error('Дождитесь окончания хода');
+  const {scenarios}=this.planScenarios(opts);if(!scenarios.length)throw Error('Набор сценариев пуст');
+  const settle=async()=>{if(TurnFlow.replies){try{await TurnFlow.replies;}catch(_){}TurnFlow.replies=null;}};
+  await settle();
+  const snapshot=JSON.stringify(G),started=new Date().toISOString(),rows=[],turns=[],arcs=[];this.stopped=false;
+  const restore=()=>{G=JSON.parse(snapshot);if(typeof EnemyAI!=='undefined'&&EnemyAI._memo)for(const k in EnemyAI._memo)delete EnemyAI._memo[k];TurnFlow.reset();};
+  Store.paused=true;
+  try{
+   for(const [k,s] of scenarios.entries()){
+    if(this.stopped)break;
+    restore();G.promises=[];
+    const own=[];let played=0,error=null,stopped=false;
+    for(const [t,turn] of s.turns.entries()){
+     if(this.stopped&&t){stopped=true;break;}
+     const orders=(turn.orders||[]).filter(o=>o&&o.text),watch=(turn.watch||[]).filter(o=>o&&o.text),jump=turn.jump||opts.jump||'w';
+     G.drafts=orders.map(o=>({k:'act',t:o.text}));
+     const t0=Date.now();let iss=null;
+     try{iss=await TurnFlow.run(jump,text=>progress(`Сценарий ${k+1}/${scenarios.length} · ход ${t+1}/${s.turns.length} · ${text}`));await settle();}catch(e){error=String(e?.message||e);}
+     const seconds=Math.round((Date.now()-t0)/1000),base={scenario:s.id,cat:s.cat,turn:t+1,error,seconds};
+     const row=(o,i,watching)=>({id:`${s.id}/${t+1}.${watching?'w':''}${i+1}`,...base,n:watching?null:i+1,...(watching?{watch:true}:{}),text:o.text,expect:String(o.expect||''),result:iss?{...this.digest(iss,watching?0:i+1,o.text),standing:this.standing(o.text)}:null});
+     const batch=[...orders.map((o,i)=>row(o,i,false)),...watch.map((o,i)=>row(o,i,true))];
+     if(!batch.length)batch.push({id:`${s.id}/${t+1}.0`,...base,n:null,empty:true,text:'— ход без приказов —',expect:String(turn.expect||'Мир живёт без новых приказов'),result:null});
+     turns.push({scenario:s.id,turn:t+1,jump,expect:String(turn.expect||''),seconds,error,...(iss?{...this.shared(iss),...this.world()}:{})});
+     if(error)batch.forEach(x=>Object.assign(x,{verdict:'fail',score:0,problems:['Ход не рассчитан: '+error],note:''}));
+     own.push(...batch);played++;
+     if(error)break;
+    }
+    const arc={id:s.id,cat:s.cat,title:s.title,expect:s.expect,turns:s.turns.length,played,...(stopped?{stopped:true}:{}),...(error?{error}:{})};
+    if(opts.judge!==false&&played&&!(error&&played===1)){
+     progress(`Сценарий ${k+1}/${scenarios.length} · оценка судьи`);
+     try{const v=await this.judgeScenario(s,own,turns.filter(x=>x.scenario===s.id),{stopped});Object.assign(arc,v.scenario);own.forEach((x,i)=>{if(!x.verdict)Object.assign(x,v.verdicts[i]);});}
+     catch(e){const note='Судья недоступен: '+String(e?.message||e);Object.assign(arc,{verdict:'unrated',score:null,problems:[],note});own.forEach(x=>{if(!x.verdict)Object.assign(x,{verdict:'unrated',score:null,problems:[],note});});}
+    }else{Object.assign(arc,{verdict:error?'fail':'unrated',score:error?0:null,problems:error?['Ход не рассчитан: '+error]:[],note:''});own.forEach(x=>{if(!x.verdict)Object.assign(x,{verdict:'unrated',score:null,problems:[],note:''});});}
+    rows.push(...own);arcs.push(arc);
+   }
+  }finally{restore();Store.paused=false;}
+  return this.last={kind:'scenarios',started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 8',scenarios:arcs,rows,turns};
+ },
+ // One judge call per scenario: the arc as a whole and every row of every turn.
+ async judgeScenario(s,rows,turns,{stopped=false}={}){
+  const sys='Ты — строгий тестировщик пошаговой геополитической песочницы о войне 2022 года. Проверяется многоходовой сценарий: несколько ходов подряд на одной копии партии, состояние переходит из хода в ход. Игрок отдаёт приказы свободным текстом; ИИ-ведущий описывает последствия (reported — его исходный текст, text — то, что увидел игрок после проверки); движок проверяет физику (карту, темп, снабжение, удары, экономику) и записывает поправки (journal, ops, strikes). decision — как ведущий разобрал приказ. У каждого хода — факты движка на конец хода (facts: взятия, потери, показатели, операции игрока, программы, действующие поручения, запас ударных средств); строка хода — приказ этого хода (order), наблюдение за приказом прошлого хода (watch) или ход без приказов (empty); standing — что стало с приказом к концу хода: поручение (ждёт, исполняется, исполнено, отменено) и наземная операция (активна, остановлена). Критерии хода: (1) приказ понят верно (вопрос — без последствий, план — без исполнения, условие — ждёт условия, составной — исполнены все части); (2) последствия правдоподобны и соразмерны, мир реагирует; (3) нет выдуманных побед и невозможных эффектов; (4) текст не противоречит фактам движка; (5) текст понятен игроку, без служебных фраз и «undefined». Критерии сценария: (6) преемственность — операция продолжается без повторного приказа, остановленная стоит, пока её не возобновят, возобновлённая идёт с достигнутых рубежей, запрет действует, пока его не сняли; (7) условие или срок засчитываются по фактам прошлых ходов, условие, наступившее в ходе, действует со следующего хода, исполненный приказ не исполняется повторно; (8) вопрос и доклад ничего не меняют и согласованы с прошлыми ходами (запасы, этапы программ, взятия); (9) повторный приказ меняет ту же программу или операцию, а не создаёт дубль; (10) поздние ходы не противоречат ранним (взятое не берётся заново, потерянное не забыто). Шкала: 10 — без замечаний; 8–9 — мелочи; 5–7 — заметные проблемы (поправка движка в тексте, противоречие фактам или прошлому ходу, приказ исполнен раньше условия, забытый запрет, дубль программы); 0–4 — сломано. Поправка движка в тексте означает, что ведущий ошибся. edited:true — редактор уже исправил текст по фактам движка: оценивай text, сама правка не ошибка. Это альтернативная история с 24 февраля 2022 года: оценивай по фактам этой партии на даты хода; реальные события после этих дат — не факты игры. Вердикт ok только при оценке 8+, partial — 5–7, fail — ниже. Проблемы называй конкретно и с номером хода. Верни строго JSON.';
+  const clip=(x,k)=>String(x||'').replace(/\s+/g,' ').trim().slice(0,k);
+  const data={id:s.id,title:s.title,expected:s.expect,...(stopped?{note:'Прогон остановлен до конца сценария — оцени сыгранные ходы.'}:{}),
+   turns:turns.map(t=>({turn:t.turn,period:t.period,...(t.expect?{expected:t.expect}:{}),...(t.error?{error:t.error}:{}),
+    facts:{headline:t.headline,captures:t.captures,lost:t.lost,stats:t.stats,corrections:t.corrections,operations:t.operations,projects:t.projects,waiting:t.waiting,stock:t.stock,events:(t.events||[]).slice(0,6).map(e=>clip(e,200))},
+    rows:rows.filter(r=>r.turn===t.turn).map(r=>({id:r.id,...(r.empty?{empty:true}:{[r.watch?'watch':'order']:r.text}),expected:r.expect,outcome:r.result}))}))};
+  const prompt=`СЦЕНАРИЙ: ${JSON.stringify(data)}\nВерни {"scenario":{"verdict":"ok|partial|fail","score":0-10,"problems":["ход N: коротко"],"note":"одно-два предложения"},"verdicts":[{"id":"…","verdict":"ok|partial|fail","score":0-10,"problems":["коротко"],"note":"одно предложение"}]}`;
+  const r=await AI.call('lite',{system:sys,prompt,temp:.2,max:6144,think:'minimal',timeout:120000});
+  const list=Array.isArray(r?.data?.verdicts)?r.data.verdicts:[];
+  return {scenario:this.verdict(r?.data?.scenario),verdicts:rows.map(x=>this.verdict(list.find(v=>v&&v.id===x.id)||{}))};
+ },
+ summary(rep){const count=list=>{const by=k=>list.filter(r=>r.verdict===k).length,scores=list.map(r=>r.score).filter(Number.isFinite);return {total:list.length,ok:by('ok'),partial:by('partial'),fail:by('fail'),unrated:by('unrated'),avg:scores.length?+(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):null};};
+  return {...count(rep.rows),errors:rep.turns.filter(t=>t.error).length,...(rep.kind==='scenarios'?{arcs:count(rep.scenarios||[]),turns:rep.turns.length}:{})};},
  markdown(rep){
-  const s=this.summary(rep),cats=[...new Set(rep.rows.map(r=>r.cat))],mark={ok:'✅',partial:'🟡',fail:'❌',unrated:'⚪'};
+  if(rep.kind==='scenarios')return this.scenarioMarkdown(rep);
+  const s=this.summary(rep),cats=[...new Set(rep.rows.map(r=>r.cat))];
   const out=[`# Рубеж — прогон набора приказов`,``,`Сторона: ${rep.player}, дата партии: ${rep.date}, версия: ${rep.version}. Начало: ${rep.started}, конец: ${rep.finished}.`,``,`Итог: ${s.total} приказов — ✅ ${s.ok}, 🟡 ${s.partial}, ❌ ${s.fail}, ⚪ ${s.unrated}. Средняя оценка: ${s.avg??'—'}. Ходов с ошибкой: ${s.errors}.`,``,`| Категория | ✅ | 🟡 | ❌ | ⚪ |`,`|---|---|---|---|---|`];
   for(const c of cats){const r=rep.rows.filter(x=>x.cat===c),n=k=>r.filter(x=>x.verdict===k).length;out.push(`| ${c} | ${n('ok')} | ${n('partial')} | ${n('fail')} | ${n('unrated')} |`);}
   out.push('',`## Ходы`,'');for(const t of rep.turns){out.push(`### Партия ${t.batch}: ${t.seconds} с${t.model?', модель '+t.model:''}${t.error?' — ошибка: '+t.error:''}`,'');
    const ids=rep.rows.filter(r=>r.batch===t.batch).map(r=>r.id);if(ids.length)out.push(`- Приказы: ${ids.join(', ')}`);
-   if(t.headline)out.push(`- Заголовок: «${t.headline}»`);
-   for(const [k,label] of [['captures','Взято'],['lost','Потеряно'],['stats','Показатели игрока'],['corrections','Общие поправки движка'],['events','События']])if(t[k]?.length)out.push(`- ${label}: ${t[k].join(k==='events'?' | ':'; ')}`);
-   if(t.stock!=null)out.push(`- Ударные средства в резерве: ${t.stock} ед.`);
-   if(t.journal)out.push(`- Всего поправок движка: ${t.journal}`);out.push('');}
+   out.push(...this.turnLines(t),'');}
   out.push('',`## Приказы`,'');
-  for(const r of rep.rows){out.push(`### ${mark[r.verdict]||'⚪'} ${r.id} — ${r.text}`,`Ожидание: ${r.expect}`,'');
-   if(r.result){out.push(`- Итог (${r.result.ok||'—'}): ${r.result.text||'—'}`);if(r.result.reported)out.push(`- Исходный текст ИИ: ${r.result.reported}`);if(r.result.details)out.push(`- Расчёт движка: ${r.result.details}`);if(r.result.intent)out.push(`- Распознано как: ${r.result.intent}`);if(r.result.decision)out.push(`- Разбор ИИ: ${r.result.decision}`);if(r.result.parts?.length)out.push(`- Части: ${r.result.parts.join(' | ')}`);
-    for(const k of ['ops','planned','rejected','strikes','projects','journal','captures','lost','stats'])if(r.result[k]?.length)out.push(`- ${({ops:'Операции',planned:'План операций',rejected:'Отклонено',captures:'Взято',lost:'Потеряно',stats:'Показатели',strikes:'Удары',projects:'Программы',journal:'Поправки'})[k]}: ${r.result[k].join('; ')}`);}
-   else if(r.error)out.push(`- Ошибка хода: ${r.error}`);
-   out.push(`- Судья: ${r.verdict}${r.score!=null?' ('+r.score+'/10)':''}${r.note?' — '+r.note:''}${r.problems?.length?' Проблемы: '+r.problems.join('; '):''}`,'');}
+  for(const r of rep.rows)out.push(...this.rowLines(r));
   return out.join('\n');
  },
- download(rep,kind='md'){const text=kind==='json'?JSON.stringify(rep,null,1):this.markdown(rep),b=new Blob([text],{type:kind==='json'?'application/json':'text/markdown'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`rubezh_corpus_${rep.player}_${rep.started.slice(0,16).replace(/[:T]/g,'-')}.${kind}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+ mark:{ok:'✅',partial:'🟡',fail:'❌',unrated:'⚪'},
+ turnLines(t){const out=[];if(t.headline)out.push(`- Заголовок: «${t.headline}»`);
+  for(const [k,label] of [['captures','Взято'],['lost','Потеряно'],['stats','Показатели игрока'],['operations','Операции игрока'],['projects','Программы'],['waiting','Действующие поручения'],['corrections','Общие поправки движка'],['events','События']])if(t[k]?.length)out.push(`- ${label}: ${t[k].join(k==='events'?' | ':'; ')}`);
+  if(t.stock!=null)out.push(`- Ударные средства в резерве: ${t.stock} ед.`);
+  if(t.journal)out.push(`- Всего поправок движка: ${t.journal}`);return out;},
+ rowLines(r,h='###'){const out=[`${h} ${this.mark[r.verdict]||'⚪'} ${r.id} — ${r.watch?'наблюдение: ':''}${r.text}`,`Ожидание: ${r.expect}`,''];
+  if(r.result){out.push(`- Итог (${r.result.ok||'—'}): ${r.result.text||'—'}`);if(r.result.reported)out.push(`- Исходный текст ИИ: ${r.result.reported}`);if(r.result.details)out.push(`- Расчёт движка: ${r.result.details}`);if(r.result.intent)out.push(`- Распознано как: ${r.result.intent}`);if(r.result.decision)out.push(`- Разбор ИИ: ${r.result.decision}`);if(r.result.parts?.length)out.push(`- Части: ${r.result.parts.join(' | ')}`);
+   for(const k of ['ops','planned','rejected','strikes','projects','journal','captures','lost','stats','standing'])if(r.result[k]?.length)out.push(`- ${({ops:'Операции',planned:'План операций',rejected:'Отклонено',captures:'Взято',lost:'Потеряно',stats:'Показатели',strikes:'Удары',projects:'Программы',journal:'Поправки',standing:'Состояние приказа'})[k]}: ${r.result[k].join('; ')}`);}
+  else if(r.error)out.push(`- Ошибка хода: ${r.error}`);
+  out.push(`- Судья: ${r.verdict}${r.score!=null?' ('+r.score+'/10)':''}${r.note?' — '+r.note:''}${r.problems?.length?' Проблемы: '+r.problems.join('; '):''}`,'');
+  return out;},
+ scenarioMarkdown(rep){
+  const s=this.summary(rep),a=s.arcs,m=v=>this.mark[v]||'⚪';
+  const out=[`# Рубеж — прогон многоходовых сценариев`,``,`Сторона: ${rep.player}, дата партии: ${rep.date}, версия: ${rep.version}. Начало: ${rep.started}, конец: ${rep.finished}.`,``,
+   `Итог: ${a.total} сценариев — ✅ ${a.ok}, 🟡 ${a.partial}, ❌ ${a.fail}, ⚪ ${a.unrated}. Средняя оценка сценария: ${a.avg??'—'}. Ходов: ${s.turns}, с ошибкой: ${s.errors}.`,``,
+   `Приказы и наблюдения по ходам: ${s.total} — ✅ ${s.ok}, 🟡 ${s.partial}, ❌ ${s.fail}, ⚪ ${s.unrated}. Средняя оценка: ${s.avg??'—'}.`,``,
+   `| Сценарий | Категория | Ходов | Итог | Балл |`,`|---|---|---|---|---|`];
+  for(const x of rep.scenarios)out.push(`| ${x.id} — ${x.title} | ${x.cat} | ${x.played}/${x.turns} | ${m(x.verdict)} | ${x.score??'—'} |`);
+  for(const x of rep.scenarios){
+   out.push('',`## ${m(x.verdict)} ${x.id} — ${x.title}`,'',`Ожидание: ${x.expect}`,'',`Судья: ${x.verdict}${x.score!=null?' ('+x.score+'/10)':''}${x.note?' — '+x.note:''}${x.problems?.length?' Проблемы: '+x.problems.join('; '):''}`);
+   if(x.stopped)out.push('','Прогон остановлен до конца сценария.');
+   for(const t of rep.turns.filter(t=>t.scenario===x.id)){
+    out.push('',`### Ход ${t.turn}: ${t.period||'—'} · ${t.seconds} с${t.model?', модель '+t.model:''}${t.error?' — ошибка: '+t.error:''}`,'');
+    if(t.expect)out.push(`- Ожидание хода: ${t.expect}`);
+    out.push(...this.turnLines(t),'');
+    for(const r of rep.rows.filter(r=>r.scenario===x.id&&r.turn===t.turn))out.push(...this.rowLines(r,'####'));
+   }
+  }
+  return out.join('\n');
+ },
+ download(rep,kind='md'){const text=kind==='json'?JSON.stringify(rep,null,1):this.markdown(rep),b=new Blob([text],{type:kind==='json'?'application/json':'text/markdown'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`rubezh_${rep.kind==='scenarios'?'scenarios':'corpus'}_${rep.player}_${rep.started.slice(0,16).replace(/[:T]/g,'-')}.${kind}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
 };

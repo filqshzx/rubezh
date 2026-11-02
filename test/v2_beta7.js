@@ -21,15 +21,18 @@ await test('«Перешли к обороне», «перешли в насту
  for(const s of ['Харьков перешёл под контроль российских войск','Изюм перешёл к ВСУ'])assert.equal(q('TurnFlow.claim',s),true,s);
  assert.notEqual(q('TurnFlow.clauseKind','войска перешли к глухой обороне Авдеевки и Горловки'),'captured');
 });
-await test('Ground-13: стоп под Донецком, юг продолжает — без ложного «штурма Авдеевки», старое взятие вырезано тихо, остальное предложение цело',async()=>{
+await test('Ground-13: стоп под Донецком, юг продолжает — без ложного «штурма Авдеевки», взятая за период Чаплинка остаётся в тексте',async()=>{
  const text='Наступление на донецком фронте полностью заморожено — войска перешли к глухой обороне Авдеевки и Горловки; высвобожденные резервы южной группировки стремительно заняли Чаплинку и вышли к Херсону.';
  const {iss}=await turn(['Остановить все наступления под Донецком, но продолжать на юге'],{decisions:[{n:1,mode:'execute',kind:'ground',goal:'Стоп под Донецком, наступать на юге',conditions:[],regions:['UA-14','UA-65','UA-23'],groundType:'offensive',restrictions:[{action:'ban',targets:[],regions:['UA-14','UA-14D']}]}],results:[{n:1,ok:'успех',text}],events:[]});
  const r=iss.results[0];
- assert.equal(r.text,'Наступление на донецком фронте полностью заморожено — войска перешли к глухой обороне Авдеевки и Горловки.');
+ // 2.0 beta 8: Чаплинка взята в этом же периоде (на начало хода — UKR, теперь у городов
+ // из взятий итога есть владелец на начало хода): утверждение верное, текст цел. Тихая
+ // вырезка старого взятия проверяется в test/v2_beta8.js (Волчанск, взятый ходом раньше).
+ assert.equal(r.text,text);
  assert.doesNotMatch(r.text,/Поправка движка/);
- const j=(iss.journal||[]).filter(x=>x.kind==='claim');
- assert.deepEqual(j.map(x=>x.what),['Чаплинка']);assert.equal(j[0].applied,'уже был под контролем');
- assert(!(iss.contradictions||[]).some(x=>x.id==='r1'),'тихая вырезка не идёт к редактору');
+ assert.deepEqual((iss.frontBefore||[]).filter(x=>x.name==='Чаплинка').map(x=>x.owner),['UKR']);
+ assert(!(iss.journal||[]).some(x=>x.kind==='claim'),JSON.stringify(iss.journal));
+ assert(!(iss.contradictions||[]).some(x=>x.id==='r1'),'верное взятие не идёт к редактору');
  // Юг продолжает наступать.
  assert((iss.front||[]).some(f=>f.by==='RUS'&&/Херсон|Запорож/.test(f.n)),JSON.stringify(iss.front));
 });
