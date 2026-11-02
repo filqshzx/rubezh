@@ -191,7 +191,7 @@ ${Front.phaseText().includes('эффект внезапности')?`- ФАЗА 
     const acts=G.drafts.filter(a=>a.k!=='ev'), evs=G.drafts.filter(a=>a.k==='ev');
     let p=`ТЕКУЩАЯ ДАТА: ${G.date}.\n`;
     p+= jumpK==='e'?`ПЕРИОД: моделируй вперёд до первого значимого события, требующего реакции игрока (ультиматум, приглашение на переговоры/конференцию, крупный прорыв фронта, кризис, обращение лидера в чат), но не дальше ${to}. В "to" верни дату этого события.\n`:`ПЕРИОД: с ${G.date} до ${to} (${j.n.toLowerCase()}). "to" = ${to}.\n`;
-    p+=`\nХРОНИКА ИГРЫ (сжатая):\n${G.memory}\n\nСОСТОЯНИЕ МИРА:\n${this.worldBrief()}\n\nРЕГИОНЫ В ЗОНЕ КОНФЛИКТОВ (id=название(владелец)):\n${this.warRegions()}\n\nФРОНТ (контроль и участки продвижения):\n${Front.brief()}\n${Front.phaseText()}\n${typeof FrontlineRealism!=='undefined'?FrontlineRealism.generateAIGuidance(G.date,Front.ready()):''}\nГАРНИЗОНЫ: у крупных городов есть гарнизон и укрепления. Продвижение к городу занимает окраины, а центр переходит под контроль только после завершения штурма. Пока город в осаде, не объявляй его взятым и не пиши «установлен контроль»; допустимо «бои на подступах», «штурм продолжается». Окружение и перерезанное снабжение ускоряют падение гарнизона.${typeof Front.siegeText==='function'?' '+Front.siegeText():''}\n\nСОБЫТИЯ ПРОШЛОГО ВЫПУСКА:\n${this.recentEvents(1).slice(-18000)}\n`;
+    p+=`\nХРОНИКА ИГРЫ (сжатая):\n${G.memory}\n\nСОСТОЯНИЕ МИРА:\n${this.worldBrief()}\n\nРЕГИОНЫ В ЗОНЕ КОНФЛИКТОВ (id=название(владелец)):\n${this.warRegions()}\n\nФРОНТ (контроль и участки продвижения):\n${Front.brief()}\n${Front.phaseText()}\n${typeof FrontlineRealism!=='undefined'?FrontlineRealism.generateAIGuidance(G.date,Front.ready()):''}\nГАРНИЗОНЫ: у крупных городов есть гарнизон и укрепления. Продвижение к городу занимает окраины, а центр переходит под контроль только после завершения штурма. Пока город в осаде, не объявляй его взятым и не пиши «установлен контроль»; допустимо «бои на подступах», «штурм продолжается». Окружение и перерезанное снабжение ускоряют падение гарнизона.${typeof Front.siegeText==='function'?' '+Front.siegeText():''}${typeof Frontage!=='undefined'&&Frontage.beltText?' '+Frontage.beltText():''}\n\nСОБЫТИЯ ПРОШЛОГО ВЫПУСКА:\n${this.recentEvents(1).slice(-18000)}\n`;
     p+=`\nРАЗВИТИЕ АРМИЙ НА ТЕКУЩУЮ ДАТУ:\n${Military.brief()}\n`;
     if(typeof Operations!=='undefined')p+=`\n${Operations.brief(44)}\n`;
     if(typeof Tempo!=='undefined'){const t=Tempo.brief(Math.max(1,D.diff(G.date,to)));if(t)p+=`\n${t}\n`;}
@@ -310,6 +310,11 @@ ${Front.phaseText().includes('эффект внезапности')?`- ФАЗА 
       }
       if(typeof Operations!=='undefined')for(let i=0;i<orders.length;i++)if(Operations.offensive(orders[i].t)){
        const names=TurnFlow.targets(orders[i].t).map(t=>Front.norm(t.name)),failure=iss.frontRejected.find(f=>names.includes(Front.norm(f.place))&&f.error==='Нет снабжения из исходной точки');
+       // 2.0 beta 10: one op without a supplied start is not the fate of the
+       // order when the target itself reached the state the order sought or
+       // other ops moved on it (siege-01: the ring around Мариуполь closed,
+       // the journal said «не исполнено» and the result «ошибка»).
+       if(failure){const t=Front.find(failure.place),st=t?TurnFlow.status(t,G.player).status:null,side=Front.side(G.player);if(st==='captured'||st==='encircled'||(iss.front||[]).some(f=>Front.norm(WarReport.bare(f.n))===Front.norm(failure.place)&&side.has(f.by)))continue;}
        if(failure&&!orderErrors.some(e=>e.n===i+1))orderErrors.push({n:i+1,place:failure.place,error:failure.error});
       }
       fr.terr.forEach(t=>{ iss.terr=iss.terr||[]; if(!iss.terr.some(x=>x.id===t.id)) iss.terr.push({id:t.id,from:t.from,to:t.to,why:'по итогам боёв: под контролем большая часть территории'}); }); }catch(e){ throw new Error('Ошибка применения боевых операций: '+e.message); }

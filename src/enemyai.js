@@ -107,6 +107,14 @@ const EnemyAI={
     return 'hold';
   });},
   band(tag,km){const b=Math.max(5,Math.round(km/5)*5);return this.memo('b'+tag,b,()=>Combat.contactBand(tag,b));},
+  // 2.0 beta 10: the same band, but a cell of the prepared 2014 belt
+  // (Frontage.belt) counts at the positional pace. A staff does not plan a
+  // week's push through Авдеевка to Украинск; it looks for the weak sector.
+  slow(tag,km,span=7){const b=Math.max(5,Math.round(km/5)*5);return this.memo('sb'+tag,b,()=>{
+    if(typeof Frontage==='undefined'||!Frontage.fortified)return this.band(tag,km);
+    const days=Math.max(1,span),pace=Front.advanceKm(tag,days)/days;
+    return Combat.contactBand(tag,b,j=>Frontage.slowdown(j,G.front.tags[Front.own[j]],pace));
+  });},
   // Junior co-belligerents (ДНР, ЛНР…) fight on their own sector: a target must
   // lie within 80 km of territory the side itself holds. Without this the
   // shared contact band of the coalition sent ДНР to Бурынь in Сумская область.
@@ -129,7 +137,9 @@ const EnemyAI={
       const halted=typeof Strategy!=='undefined'&&typeof Strategy.halted==='function'?t=>Strategy.halted(t,by)||Strategy.excluded(t,by):()=>false;
       if(halted({name:'',lon:NaN,lat:NaN}))continue;
       const budget=Math.min(60,Math.max(12,Front.advanceKm(by,span)));
-      const band=this.band(by,budget),enemyTags=new Set(enemies),candidates=[],sector=this.sector(by,date);
+      // The cap keeps targets near the line; the belt-aware band (slow) holds
+      // the real cost of the way at this period's pace (Front.advanceKm).
+      const reach=Math.max(budget,Front.advanceKm(by,span)),band=this.band(by,budget),slow=this.slow(by,reach,span),enemyTags=new Set(enemies),candidates=[],sector=this.sector(by,date);
       for(const t of Operations.towns()){
         if(t.pop<8000)continue;
         if(!enemyTags.has(Operations.owner(t)))continue;
@@ -137,11 +147,16 @@ const EnemyAI={
         if(halted(t))continue;
         const c=Combat.anchor(t);
         if(c<0)continue;
-        const d=band.dist[c];
-        if(!(d>4&&d<=budget))continue;
+        const plain=band.dist[c];
+        if(!(plain>4&&plain<=budget))continue;
+        const d=Math.max(plain,slow.dist[c]);
+        if(!(d<=reach))continue;
         // Easier, closer objectives first; retaking ground that relieves a
         // besieged key city is worth much more than a random village.
-        const score=-d-Math.log10(t.pop+10)*6+this.relief(t,by)*40;
+        // 2.0 beta 10: the band already counts the belt on the way; a town of
+        // the belt itself also has a standing garrison (Combat.siegeNeed).
+        const belt=typeof Frontage==='undefined'||!Frontage.fortified?0:Frontage.fortified(c,Operations.owner(t));
+        const score=-d-Math.log10(t.pop+10)*6+this.relief(t,by)*40-belt*30;
         candidates.push({t,c,d,score});
       }
       candidates.sort((a,b)=>b.score-a.score);
@@ -149,7 +164,7 @@ const EnemyAI={
       for(const cand of candidates){
         if(out.filter(o=>o.by===by).length>=limit)break;
         if(out.some(o=>o.by===by&&Front.norm(o.place)===Front.norm(cand.t.name)))continue;
-        const source=Maneuvers.source(cand.c,by,band);
+        const source=Maneuvers.source(cand.c,by,slow);
         if(!source)continue;
         const label=(intent==='attack'?'Продвижение: ':'Контратака: ')+cand.t.name;
         out.push(Maneuvers.point(cand.c,source,by,date,label,{plannedBy:'enemy_staff',operation:intent==='attack'?'routine':'counteroffensive',width_km:intent==='attack'?46:32}));

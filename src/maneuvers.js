@@ -145,7 +145,7 @@ const Maneuvers={
    const budget=Math.min(55,Math.max(10,Front.advanceKm(by,span)*.85)),band=Combat.contactBand(by,budget),en=new Set(Game.enemies(by)),guarded=Front.cityMask();let candidates=[];
    for(const id of regions){if(by===G.player&&typeof Strategy!=='undefined'&&Strategy.excludedRegion(id,by))continue;const cells=Front.regCells[Front.ridx[id]]||[];let best=null;
     for(const i of cells){if(!Front.pass(i)||!en.has(G.front.tags[Front.own[i]])||Front.T[i]===3||guarded[i]||band.dist[i]<5||band.dist[i]>budget||blocked.some(t=>Front.km(Front.cellLL(i),[t.lon,t.lat])<=65))continue;
-     const score=Math.abs(band.dist[i]-budget*.7);if(!best||score<best.score)best={i,score,id};
+     const score=Math.abs(band.dist[i]-budget*.7)+(typeof Frontage==='undefined'||!Frontage.fortified?0:Frontage.fortified(i,G.front.tags[Front.own[i]])*40);if(!best||score<best.score)best={i,score,id};
     }if(best)candidates.push(best);
    }
    // With the period's concept (Tempo.focus) the effort stays on its main

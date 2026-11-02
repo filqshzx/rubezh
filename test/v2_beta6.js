@@ -111,6 +111,9 @@ await test('Расстояние до города сверяется с кар�
  assert.match(r2.text,/Одесса: до города около \d+ км — за 7 дн\. не взять, войска к нему ещё не вышли\./);assert(!r2.engineEdited,'«подступы к Одессе» отклонены');
 });
 await test('Кольцо объясняется как кольцо; кольцо при взятых подступах регистрируется',async()=>{
+ // 2.0 beta 10: без пояса 2014 года — здесь проверяется подпись взятия союзника,
+ // а ДНР за два дня у Сартаны на поясе ведёт лишь штурм.
+ run('Frontage._saved={DEPTH:Frontage.DEPTH,ZONE:Frontage.ZONE};Frontage.DEPTH=0;Frontage.ZONE=0;Frontage._belt=null');
  const why=(name,status)=>run(`TurnFlow.explain({t:Front.find(${JSON.stringify(name)}),by:'RUS',need:'encircled',status:${JSON.stringify(status)}},{from:'2022-02-24',to:'2022-03-03',frontRejected:[],front:[]})`);
  assert.match(why('Одесса','inactive'),/^Одесса: кольцо вокруг города за период не замкнуто — до города около \d+ км, войска к нему ещё не вышли\.$/);
  assert.equal(why('Харьков','advancing'),'Харьков: кольцо вокруг города за период не замкнуто — бои на подступах.');
@@ -121,6 +124,7 @@ await test('Кольцо объясняется как кольцо; кольц�
  assert.match(iss.results[0].details||'',/В окружении: Мариуполь/);assert.doesNotMatch(iss.results[0].text,/Поправка движка/);
  const p=run('Game.turnPrompt("w").p');assert.match(p,/ВЗЯТЫЕ ВАШЕЙ СТОРОНОЙ \(по карте\): [^\n]*Сартана \(2022-02-26, ДНР\)[^\n]*взятие союзника не приписывай своим войскам и командирам/);
  assert.match(p,/Мангуш \(2022-02-27, ваши войска\)/);
+ run('Object.assign(Frontage,Frontage._saved);Frontage._belt=null');
 });
 await test('Названия: «Северное крыло», «были сорваны», «Кривой Рог»; отрицания ущерба',async()=>{
  const tg=s=>q('TurnFlow.targets',s).map(t=>t.name);

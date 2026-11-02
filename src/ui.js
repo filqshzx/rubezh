@@ -346,7 +346,7 @@ const UI={
     return `<article class="ev mine"><div class="d">${esc(D.ru(is.to))} · Ваше решение</div><h4>${esc(this.orderLabel(a)||('Поручение '+(r.n||'')))}</h4><p><span class="mark ${c}">${l}.</span> ${esc(Experience.excerpt(text,220))}</p>${text.length>220?`<details class="result-details"><summary>Полный результат</summary><p>${esc(text)}</p></details>`:''}${r.details?`<details class="result-details"><summary>Расчёт движка</summary><p>${esc(r.details)}</p></details>`:''}</article>`;
   },
   // Override journal: where the engine trimmed the model and why.
-  journalHtml(is){ const rows=is.journal||[]; if(!rows.length) return ''; const kind={claim:'Территория',front:'Фронт',strike:'Удар',stat:'Показатель',order:'Приказ',project:'Программа'};
+  journalHtml(is){ const rows=is.journal||[]; if(!rows.length) return ''; const kind={claim:'Территория',front:'Фронт',strike:'Удар',stat:'Показатель',order:'Приказ',project:'Программа',stock:'Боезапас'};
     return `<details class="paper-fold"><summary>Поправки движка (${rows.length})</summary><div class="paper-data"><p class="l">Где расчёт мира не совпал с текстом ИИ и что применено. ИИ видит эти поправки на следующем ходу.</p>${rows.map(j=>`<div class="mini"><b>${esc(kind[j.kind]||'Поправка')}</b> · ${esc(j.what||'')}${j.asked!==''&&j.asked!=null?` — заявлено: ${esc(String(j.asked))}`:''}${j.applied!==''&&j.applied!=null?`; применено: ${esc(String(j.applied))}`:''}${j.reason?`<br><span class="why">${esc(j.reason)}</span>`:''}</div>`).join('')}</div></details>`; },
   paper(i){
     if(i<0) return; this.paperIdx=i; const is={...G.issues[i]}; const me=G.player;
@@ -535,7 +535,7 @@ const UI={
     $('#sSave').onclick=()=>{ AI.set(read()); this.closeModal(); this.keyWarn(); if(G&&this.screen==='game') this.renderTop(); this.toast(null,'Настройки ИИ сохранены'); };
   },
   // All engine overrides of the game, newest first (G.journal, up to 300).
-  journal(){ const kind={claim:'Территория',front:'Фронт',strike:'Удар',stat:'Показатель',order:'Приказ',project:'Программа'},rows=(G.journal||[]).slice().reverse();
+  journal(){ const kind={claim:'Территория',front:'Фронт',strike:'Удар',stat:'Показатель',order:'Приказ',project:'Программа',stock:'Боезапас'},rows=(G.journal||[]).slice().reverse();
     this.modal(`<div class="chip"><i></i>Проверка движка</div><h2>Поправки движка</h2><p class="l">Где расчёт мира (карта, темп, снабжение, экономика) не совпал с текстом ИИ и что применено. ИИ видит последние поправки на следующем ходу.</p><div class="paper-data" style="max-height:60vh;overflow:auto">${rows.map(j=>`<div class="mini"><b>${esc(D.ruS(j.date||G.date))} · ${esc(kind[j.kind]||'Поправка')}</b> · ${esc(j.what||'')}${j.asked?` — заявлено: ${esc(j.asked)}`:''}${j.applied?`; применено: ${esc(j.applied)}`:''}${j.reason?`<br><span class="why">${esc(j.reason)}</span>`:''}</div>`).join('')||'<p class="l">Поправок пока не было.</p>'}</div><div class="mf"><button class="btn ghost" data-a="mclose">Закрыть</button></div>`); },
   // Corpus runner: unusual orders on copies of the current game + AI judge.
   // 2.0 beta 8: or multi-turn scenarios — several turns in a row on one copy.

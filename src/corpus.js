@@ -97,7 +97,7 @@ const Corpus={
     rows.push(...batch);
    }
   }finally{restore();Store.paused=false;}
-  return this.last={started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 9',rows,turns};
+  return this.last={started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 10',rows,turns};
  },
  // What became of one order text by the end of a turn: its standing assignment
  // (waiting, cancelled, handed to a mechanic) and its ground operation.
@@ -150,7 +150,7 @@ const Corpus={
     rows.push(...own);arcs.push(arc);
    }
   }finally{restore();Store.paused=false;}
-  return this.last={kind:'scenarios',started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 9',scenarios:arcs,rows,turns};
+  return this.last={kind:'scenarios',started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 10',scenarios:arcs,rows,turns};
  },
  // One judge call per scenario: the arc as a whole and every row of every turn.
  async judgeScenario(s,rows,turns,{stopped=false}={}){

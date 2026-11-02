@@ -14,8 +14,8 @@ await test('Мировые события между приказами не с�
  assert.equal(issue.acts.length,2);assert.equal(issue.acts[1],aid);{const r2=issue.results.find(r=>r.n===2);assert.equal(r2.kind,'civilian');assert(r2.text.includes('Помощь'));assert(/Оценка за/.test(r2.details));}assert.equal(run('G.acts.length'),4);
 });
 await test('Повторное взятие города возвращает точную структурированную ошибку',()=>{
- run('Front.capture(Front.find("Попасная"),"RUS",null,{});Front.save()');
- const issue=run('Game.apply({front:[{place:"Попасная",by:"RUS"}],results:[{n:1,ok:"успех",text:"Взята"}]},"w","2022-03-03",[{t:"Захватить Попасную",k:"act"}])');
+ run('Front.capture(Front.find("Счастье"),"RUS",null,{});Front.save()');
+ const issue=run('Game.apply({front:[{place:"Счастье",by:"RUS"}],results:[{n:1,ok:"успех",text:"Взята"}]},"w","2022-03-03",[{t:"Захватить Счастье",k:"act"}])');
  assert.equal(issue.results[0].error,'Город уже под контролем');assert.equal(issue.frontRejected[0].error,'Город уже под контролем');assert(issue.casualties.every(c=>c.personnel===0));
 });
 await test('Неснабжаемая исходная точка отклоняется без перекраски и потерь',()=>{
@@ -78,7 +78,7 @@ await test('ИИ не может обнулить потери другой ст
  const battle=run('Operations.losses({casualties:[{tag:"RUS",personnel:-1},{tag:"UKR",personnel:999999999}]},[{name:"Попасная",pop:20000,by:"RUS",defender:"UKR",date:G.date,days:7,type:"capture"}],G.date,"2022-03-03")');assert(battle.casualties.filter(x=>['RUS','UKR'].includes(x.tag)).every(x=>x.personnel>0&&x.personnel<1000));
 });
 await test('Потери суммируются за новые ходы, импорт не начисляет их повторно',()=>{
- run('Game.apply({front:[{place:"Попасная",by:"RUS"}]},"w","2022-03-03",[{t:"Наступать на Попасную",k:"act"}])');const before=run('JSON.stringify(G.losses)');assert(run('G.losses.totals.RUS.personnel>0'));run('Store.importText(JSON.stringify(G))');assert.equal(run('JSON.stringify(G.losses)'),before);
+ run('Game.apply({front:[{place:"Счастье",by:"RUS"}]},"w","2022-03-03",[{t:"Наступать на Счастье",k:"act"}])');const before=run('JSON.stringify(G.losses)');assert(run('G.losses.totals.RUS.personnel>0'));run('Store.importText(JSON.stringify(G))');assert.equal(run('JSON.stringify(G.losses)'),before);
 });
 await test('Чтение разведдонесения не даёт бонус; несуществующие места не принимаются',()=>{
  const rows=run('Intelligence.ingest({intelligence:[{place:"Неизвестный город",text:"Бригада"}]},G.date,"2022-03-03")');assert(!rows.some(x=>x.place==='Неизвестный город'));assert.equal(run('Intelligence.modifier("RUS",Front.find("Попасная"),G.date)'),1);

@@ -101,6 +101,9 @@ await test('«После удара — штурмовать Харьков» в
  assert(!(r2.iss.frontPlan||[]).some(o=>o.retypedFrom),'без приказа тип не меняется');
 });
 await test('Недоговорённое взятие: «вышли на подступы к Северодонецку», а город взят — движок называет итог; «окружная дорога» — не окружение',async()=>{
+ // 2.0 beta 10: без пояса 2014 года — здесь проверяется разбор текста, а
+ // Северодонецк в глубине обороны за неделю не берётся.
+ run('Frontage._saved={DEPTH:Frontage.DEPTH,ZONE:Frontage.ZONE};Frontage.DEPTH=0;Frontage.ZONE=0;Frontage._belt=null');
  const t='Пока идёт штурм Северодонецка, отвлекающими ударами сковать силы у Харькова';
  const {iss}=await sim([t],{decisions:[g(1,t,{targets:['Северодонецк','Харьков'],from:'Луганск',groundType:'offensive'})],
   results:[{n:1,ok:'частично',text:'Войска прорвали передовые позиции у Счастья и вышли на подступы к агломерации Северодонецка. Под Харьковом отвлекающие бои связали резервы гарнизона на окружной дороге, взятие города не планировалось.'}],events:[],front:[{place:'Северодонецк',by:'RUS',type:'capture'},{place:'Харьков',by:'RUS',type:'capture'}]});
@@ -111,6 +114,7 @@ await test('Недоговорённое взятие: «вышли на под�
  assert.equal(run(`TurnFlow.clauseKind('отвлекающие бои связали резервы гарнизона на окружной дороге у Харькова')`)==='encircled',false);
  assert.equal(run(`WarReport.approachOnly('Вышли на подступы к Изюму.',Front.find('Изюм'))`),true);
  assert.equal(run(`WarReport.approachOnly('Войска взяли Изюм.',Front.find('Изюм'))`),false);
+ run('Object.assign(Frontage,Frontage._saved);Frontage._belt=null');
 });
 await test('Объяснение движка: «штурм продолжается» только при настоящем штурме; «советской постройки» — не город',()=>{
  const why=run(`TurnFlow.explain({t:Front.find('Изюм'),by:'RUS',status:'inactive'},{from:G.date,to:D.add(G.date,7),frontRejected:[],front:[]})`);

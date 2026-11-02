@@ -29,10 +29,10 @@ test('Штурм продолжается и город падает после 
 });
 
 test('Малый город берётся одним импульсом',()=>{
- order('Наступать на Попасную');
- const issue=assault('Попасная','Луганск',7);
- assert.equal(run('Operations.owner(Front.find("Попасная"))'),'RUS');
- assert(issue.caps.some(f=>f.n==='Попасная'&&f.state==='captured'));
+ order('Наступать на Счастье');
+ const issue=assault('Счастье','Луганск',7);
+ assert.equal(run('Operations.owner(Front.find("Счастье"))'),'RUS');
+ assert(issue.caps.some(f=>f.n==='Счастье'&&f.state==='captured'));
 });
 
 test('Требование гарнизона растёт с населением',()=>{

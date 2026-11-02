@@ -264,7 +264,11 @@ const Front={
        // него начинается с выхода к городу по приказу игрока, а не с отказа.
        if(!r&&f.type==='contest'&&by===G.player&&/вне полосы соприкосновения/.test(this.lastReject||'')&&typeof Strategy!=='undefined'&&Strategy.active(by).some(o=>o.kind!=='maneuver'&&o.targets.some(n=>Front.norm(n)===Front.norm(t.name)))){Object.assign(f,{type:'broad',width_km:f.width_km||40,retypedFrom:'contest'});this.lastReject=null;this.lastDiagnostics=null;r=this.capture(t,by,f.size,f);}
       }finally{G.date=restore;this._stepDays=restoreDays;}
-      if(!r){if(this.lastReject)rejected.push({place:f.place,by,reason:this.lastReject,error:typeof Operations==='undefined'?this.lastReject:Operations.error(this.lastReject),internal:point,diagnostics:this.lastDiagnostics});return;}
+      if(!r){if(this.lastReject)rejected.push({place:f.place,by,reason:this.lastReject,error:typeof Operations==='undefined'?this.lastReject:Operations.error(this.lastReject),internal:point,diagnostics:this.lastDiagnostics});
+       // 2.0 beta 10: a week of pressure on the prepared belt is fighting too —
+       // the line did not move, but both sides lost men (Operations.losses).
+       if(this.lastDiagnostics?.fortified&&defender&&Game.enemies(by).includes(defender))engagements.push({name:t.name,pop:t.pop,by,defender,date,days:combatDays,type:'positional'});
+       return;}
       if(point)r.state={...(r.state||{}),status:'advancing'};
       if(defender&&Game.enemies(by).includes(defender))engagements.push({name:t.name,pop:t.pop,by,defender,date,days:combatDays,type:r.type});
       r.changed.forEach(i=>rec.add(i));records.push({name:t.name,by,date,type:r.type,status:r.state?r.state.status:r.type==='contest'?'assault':'captured'});

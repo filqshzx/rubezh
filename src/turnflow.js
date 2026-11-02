@@ -7,7 +7,13 @@ const TurnFlow={
   // of posture, not a town changing hands (corpus #6, ground-13).
   // 2.0 beta 8: «блокирован лишь частично», «полуокружение»: no ring is claimed (corpus #7, domestic-03).
   .replace(/(?<![\p{L}])(?:частичн\p{L}*\s+(?:\p{L}+\s+)?(?:блокир|блокад|окруж)\p{L}*|(?:блокир|окруж)\p{L}*\s+(?:лишь\s+|только\s+|пока\s+)?частичн\p{L}*|(?:взя|зажа|зажим)\p{L}*\s+(?:[^\s.,;:!?]+\s+){0,2}?в\s+полу(?:кольц|окруж)\p{L}*|полуокруж\p{L}*|полукольц\p{L}*|полублокад\p{L}*)/giu,' ')
-  .replace(/(?<![\p{L}])переш(?:[её]л|л[аио]?|едш\p{L}*)\s+(?:к|в|на)\s+(?:[^\s.,;:!?]+\s+){0,2}?(?:оборон|наступ|контрнаступ|контратак|контрудар|штурм|атак|позицион|отход|отступ|режим|действи|этап|фаз|стади|тактик|удержани|прикрыт|маневр|манёвр|операци)\p{L}*/giu,' ');},
+  .replace(/(?<![\p{L}])переш(?:[её]л|л[аио]?|едш\p{L}*)\s+(?:к|в|на)\s+(?:[^\s.,;:!?]+\s+){0,2}?(?:оборон|наступ|контрнаступ|контратак|контрудар|штурм|атак|позицион|отход|отступ|режим|действи|этап|фаз|стади|тактик|удержани|прикрыт|маневр|манёвр|операци)\p{L}*/giu,' ')
+  // 2.0 beta 10: «перешли границу со стороны Суджи и начали наступление на Сумы»:
+  // crossing a border, a river or a line is movement, not a town taken (scenario run #2, date-01).
+  .replace(/(?<![\p{L}])(?:переш(?:[её]л|л[аио]?|едш\p{L}*)|пересекл\p{L}*|пересёк|пересек)\s+(?:через\s+)?(?:[^\s.,;:!?]+\s+){0,2}?(?:границ|рубеж|рек[уиа]|мост|переправ|лини|черт[уы]|кордон|водн|Днепр|Донец|Северский|Ингулец|Оскол|Десн)\p{L}*/giu,' ')
+  // «Делегация взяла проект меморандума на изучение для доклада в Киев», «взяли паузу»,
+  // «взяли в плен»: the verb takes something else, not the town (scenario run #2, diplomacy-01).
+  .replace(/(?<![\p{L}])(?:взял[аио]?|взяли|взято|взят[аы]?|взяв)\s+(?:[^\s.,;:!?]+\s+){0,4}?(?:на\s+(?:изучени|рассмотрени|себя|заметк|вооружени|баланс|уч[её]т|контроль\s+исполнени|проработк|экспертиз)|паузу|тайм-?аут|слово|обязательств|ответственност|курс\s+на|пример|кредит|в\s+долг|в\s+аренду|в\s+плен|в\s+заложник)\p{L}*/giu,' ');},
  claim(s){s=this.positional(s);return /захват|захвач|взят|взял|взяли|взяв|заня[лтв]|освобо[дж]|овлад|падени|пал\b|капитул|переш(?:[её]л|л[аи])|перешед|отбит|отвоев|установ.*контрол|контролир|под\s+(?:полны[йм]|контрол|охран)|контроль\s+над|очистил|зачист|разгром.*гарниз|установлен.*(?:контрол|лини|рубеж)|отведен|отведены|отвел|отвели|осад|окруж(?!н|ающ)|блокир|блокад|кольцо.*сомк|отрезан.*снабж|вош(?:ли|[её]л|ла)\s+в\s/i.test(String(s||''));},
  military(s){return /фронт|во[йе]н|войск|вс\s*(?:рф|у)|гарнизон|наступ|контрудар|контратак|отступ|отвод|бо[йеё]|сво|оккуп|лнр|днр|оборон|штурм|снабжен|азовстал|захват|захвач|взят|освобожд|мариуп|аэс|осад|окруж|капитул|контроль\s+над/i.test(String(s||''));},
  // Alias table of all towns, built once: normalized stems and ending sets.
@@ -435,6 +441,9 @@ const TurnFlow={
  // Remove sentences the map refutes; nothing else in the story changes.
  // The model's words, a full stop, then the engine's reason.
  // «взятый ранее», «после взятия», «удерживаемый»: the sentence recalls an old capture.
+ // «Награждение состоится после взятия Мелитополя», «приказ вступит в силу после
+ // того как город перейдёт…»: the capture is still ahead in this sentence.
+ futureRef(s){return /(?<![\p{L}])(?:будет|будут|станет|станут|состоится|состоятся|вступит|вступят|предстоит|планиру\p{L}*|ожида\p{L}*|жд[её]т|ждут|отлож\p{L}*|отсроч\p{L}*|после\s+того\s+как|как\s+только|когда|если|при\s+условии|в\s+случае|пока\s+не|перейд[её]т|перейдут|возьм\p{L}*|подпиш\p{L}*|наградят|представят|до\s+(?:полн\p{L}*\s+)?(?:взяти|захват|освобожд|падени|овладени|зачистк|заверш|установлени))(?![\p{L}])/iu.test(String(s||''));},
  pastRef(s){return /(?<![\p{L}])(?:ранее|прежде|накануне|ещё\s+(?:в|до|на|с)|еще\s+(?:в|до|на|с)|уже\s+(?:был|наход|контрол|удерж)|с\s+первых\s+(?:дней|часов))(?![\p{L}])|(?:взят|захвачен|освобожд[её]н|занят)н?(?:ом|ого|ый|ой|ую|ых)(?![\p{L}])|удерживаем|контролируем|(?<![\p{L}])после\s+(?:взяти|захват|освобожд|падени|овладени)|(?<![\p{L}])(?:взявш|захвативш|освободивш|овладевш|занявш)\p{L}*|(?<![\p{L}])(?:за|при|в\s+честь|по\s+случаю|в\s+ходе|во\s+время)\s+(?:\p{L}+\s+)?(?:взяти|захват|освобожд|овладени)|(?<![\p{L}])(?:обеспечивш|отличивш|руководивш|командовавш|участвовавш)\p{L}*\s+(?:\p{L}+\s+){0,3}?(?:взяти|захват|освобожд|овладени|штурм)/iu.test(String(s||''));},
  // A group of claims with nothing to explain (old captures retold as new): cut the sentences, keep the rest as written.
  // 2.0 beta 8: an old capture named in a list with a new one («заняли Волчанск и
@@ -476,7 +485,7 @@ const TurnFlow={
  // задействовал меры валютного контроля» under «если курс упадёт ниже 120» while
  // the rate is 90 (corpus #5, conditional-08) is cut and explained.
  enacted(s){s=String(s||'');
-  return /(?<![\p{L}])(?:введ[её]н\p{L}*|ввели|вв[её]л[аио]?|вводит(?:ся)?|вводятся|вступил\p{L}*|вступа(?:ет|ют)|задействовал\p{L}*|задействован\p{L}*|примен(?:ил|или|ила|ило|ено|ены|ена|ён|ен|яется|яются)|запущен\p{L}*|запустил\p{L}*|объявил\p{L}*|объявлен\p{L}*|утвердил\p{L}*|утвержд[её]н\p{L}*|подписал\p{L}*|подписан\p{L}*|начал(?:ось|ась|ись|ся|а|и)?|начат[аоы]?|установил\p{L}*|установлен[аоы]?|принял[аио]?|приняли|принят[аоы]?|реализовал\p{L}*|реализован[аоы]?|выполнил\p{L}*|выполнен[аоы]?|исполнен[аоы]?|осуществил\p{L}*|осуществл[её]н[аоы]?|пров[её]л|провел[аио]|проведен[аоы]?|проведён|запретил\p{L}*|запрещ[её]н[аоы]?|ограничил\p{L}*|ограничен[аоы]?|обязал\p{L}*|заработал\p{L}*|действу(?:ет|ют)|включил\p{L}*|включен[аоы]?|закрыл\p{L}*|закрыт[аоы]?|взял[аи]?|взят[аоы]?|заняли|занял[аио]?|захватили|захвачен[аоы]?|освободили|освобожд[её]н[аоы]?|окружили|окруж[её]н[аоы]?|нанесли|нанес[её]н)(?![\p{L}])/iu.test(s)
+  return /(?<![\p{L}])(?:введ[её]н\p{L}*|ввели|вв[её]л[аио]?|вводит(?:ся)?|вводятся|вступил\p{L}*|вступа(?:ет|ют)|задействовал\p{L}*|задействован\p{L}*|примен(?:ил|или|ила|ило|ено|ены|ена|ён|ен|яется|яются)|запущен\p{L}*|запустил\p{L}*|объявил\p{L}*|объявлен\p{L}*|утвердил\p{L}*|утвержд[её]н\p{L}*|подписал\p{L}*|подписан\p{L}*|начал(?:ось|ась|ись|ся|а|и)?|начат[аоы]?|установил\p{L}*|установлен[аоы]?|принял[аио]?|приняли|принят[аоы]?|реализовал\p{L}*|реализован[аоы]?|выполнил\p{L}*|выполнен[аоы]?|исполнен[аоы]?|осуществил\p{L}*|осуществл[её]н[аоы]?|пров[её]л|провел[аио]|проведен[аоы]?|проведён|запретил\p{L}*|запрещ[её]н[аоы]?|ограничил\p{L}*|ограничен[аоы]?|обязал\p{L}*|заработал\p{L}*|действу(?:ет|ют)|включил\p{L}*|включен[аоы]?|закрыл\p{L}*|закрыт[аоы]?|взял[аи]?|взят[аоы]?|заняли|занял[аио]?|захватили|захвачен[аоы]?|освободили|освобожд[её]н[аоы]?|окружили|окруж[её]н[аоы]?|нанесли|нанес[её]н|представлен[аоы]?(?=\s+к\s)|представил\p{L}*(?=\s+(?:\p{L}+\s+){0,3}?к\s)|награжд[её]н[аоы]?|наградил\p{L}*|удостоен[аоы]?|присвоен[аоы]?|присвоил\p{L}*|вручен[аоы]?|вручил\p{L}*)(?![\p{L}])/iu.test(s)
    // «Поручение принято», «утвердили порядок на случай…»: the order itself or its preparation.
    &&!/(?:поручени|приказ|распоряжени|указани)\p{L}*\s+(?:\p{L}+\s+){0,8}?(?:принят|принял|получ|сохран|зарегистр|поставлен)|(?:принят|принял|получ)\p{L}*\s+(?:\p{L}+\s+){0,2}?(?:поручени|приказ|распоряжени|указани|к\s+исполнению|к\s+сведению)/iu.test(s)
    &&!/(?<![\p{L}])(?:будет|будут|станет|станут|бы|готов\p{L}*|подготов\p{L}*|разработ\p{L}*|проект\p{L}*|планир\p{L}*|запланир\p{L}*|план(?:а|у|ом|е|ы|ов|ам|ами|ах)?(?![\p{L}])|сценари\p{L}*|механизм\p{L}*|порядок|порядка|намерен\p{L}*|ожида\p{L}*|жд[её]т|ждут|если|в\s+случае|на\s+случай|при\s+условии|как\s+только|пока\s+не|отлож\p{L}*|резерв\p{L}*|может|могут|сможет|смогут|не\s+(?:введ|вв[её]л|вступ|задейств|примен|запущ|запуст|объяв|утвержд|утверд|подпис|начат|начал|установ|принят|принял|реализов|выполн|исполн|осуществ|провед|пров[её]л|запрещ|запрет|огранич|действу|включ|взят|взял|занят|занял|захва|освобо|окруж|нанес))/iu.test(s);},
@@ -493,7 +502,7 @@ const TurnFlow={
  // 2.0 beta 7: words of one action class share a stem: «перевести флот» — «начат
  // вывод кораблей» (corpus #6, conditional-06).
  stemClass(w){w=String(w||'').toLowerCase().replace(/ё/g,'е');
-  return /^(?:перевод|перевест|перевед|перевел|вывод|вывест|вывед|вывел|перебаз|передисл|перебро|отвод|отвест|отвед|отвел|перемещ|перемест|передвиж|передвин|выдвиж|выдвин|эвакуир|эвакуац)/.test(w)?'move':/^(?:флот|корабл|судн|эскадр|крейсер|фрегат|корвет|катер|подлодк|подводн)/.test(w)?'navy':/^(?:войск|подразделен|бригад|дивизи|группиров|полк|батальон|соединени|контингент)/.test(w)?'troops':null;},
+  return /^(?:перевод|перевест|перевед|перевел|вывод|вывест|вывед|вывел|перебаз|передисл|перебро|отвод|отвест|отвед|отвел|перемещ|перемест|передвиж|передвин|выдвиж|выдвин|эвакуир|эвакуац)/.test(w)?'move':/^(?:флот|корабл|судн|эскадр|крейсер|фрегат|корвет|катер|подлодк|подводн)/.test(w)?'navy':/^(?:войск|подразделен|бригад|дивизи|группиров|полк|батальон|соединени|контингент)/.test(w)?'troops':/^(?:наград|награжд|присво|удостои|удостоен|вруч|звани|орден|медал|представ(?!ител))/.test(w)?'award':null;},
  enactedFor(s,stems){if(!stems?.length)return false;const need=Math.min(2,stems.length);
   const shared=q=>{const words=String(q||'').toLowerCase().replace(/ё/g,'е').match(/\p{L}{4,}/gu)||[];
    return stems.filter(st=>{const c=this.stemClass(st);return words.some(w=>this.sameStem(st,w)||!!c&&this.stemClass(w)===c);}).length+(/(?<![\p{L}])(?:мер[аыу]?|режим\p{L}*|указ\p{L}*|постановлени\p{L}*|закон\p{L}*|решени\p{L}*|приказ\p{L}*|поручени\p{L}*)(?![\p{L}])/iu.test(q)?1:0);};
@@ -511,6 +520,8 @@ const TurnFlow={
  pendingClaims(iss){
   for(const r of iss.results||[]){
    const d=(iss.orderDecisions||[])[r.n-1];if(!d||d.mode!=='execute'||!d.pending||!r.text||r.error)continue;
+   // 2.0 beta 10: an order waiting for its condition did nothing this period — not «успех» (scenario run #2, reward-01).
+   if(r.ok==='успех')r.ok='частично';
    const order=String(iss.acts?.[r.n-1]||''),stems=this.actionStems(order,d.conditions);if(!stems.length)continue;
    const own=String(r.text),bad=[];
    for(const s of own.split(/(?<=[.!?])\s+|\n+/)){if(!s.trim()||!this.enactedFor(s,stems))continue;
@@ -522,6 +533,36 @@ const TurnFlow={
    r.text=this.amend(this.strip(own,bad),why);r.engineFix=true;
    if(Array.isArray(iss.strikeFixes))iss.strikeFixes.push({id:'r'+r.n,original,why,claims,pending:{stems}});
    this.note(iss,{kind:'order',n:r.n,what:order.slice(0,160),asked:claims.join(' ').slice(0,300),applied:'ждёт условия',reason:why});
+  }
+ },
+ // 2.0 beta 10: «Херсон пока не взят» in a row that waits for «Херсон взят»,
+ // while the map shows Херсон taken this period (scenario run #2, control-01):
+ // the denial goes, the engine says the condition came true.
+ pendingDenials(iss){
+  for(const r of iss.results||[]){
+   const d=(iss.orderDecisions||[])[r.n-1];if(!d||d.mode!=='execute'||!d.pending||!r.text||r.error)continue;
+   const xs=this.claimsIn(r.text,G.player,iss).filter(x=>x.denied&&!x.ok);if(!xs.length)continue;
+   const cond=String(d.conditions?.[0]||'').replace(/[.\s]+$/,''),inCond=new Set(this.targets(cond).map(t=>Front.norm(t.name))),names=[...new Set(xs.map(x=>x.t.name))];
+   const met=names.some(n=>inCond.has(Front.norm(n)));
+   const why=names.map(n=>`${n}: город взят к концу периода.`).join(' ')+(met?` Условие «${cond}» выполнено: приказ вступит в силу со следующего хода, в этом периоде он не исполнялся.`:'');
+   const original=r.reportedText||r.text;r.reportedText=original;
+   r.text=this.amend(this.strip(r.text,xs.map(x=>({sentence:x.sentence,...(x.parts?.length?{parts:x.parts}:{})}))),why);r.engineFix=true;
+   this.note(iss,{kind:'claim',n:r.n,what:names.join(', '),asked:xs.map(x=>this.refuted(x)).join(' ').slice(0,300),applied:'взят',reason:why});
+  }
+ },
+ // 2.0 beta 10: «израсходовано свыше 300 ракет» while the engine counts 56 units
+ // spent since the war began (scenario run #2, strikes-01): the figure goes, the
+ // engine's own numbers are given.
+ stockClaims(iss){
+  if(typeof Strategy==='undefined'||!G.player)return;const side=Strategy.ensure().sides[G.player];if(!side)return;
+  const spent=Math.round(side.spent||0),left=Math.round(side.stock||0),re=/израсходован\p{L}*\s+(?:уже\s+)?(?:свыше|более|больше|около|порядка|почти|до|не\s+менее|примерно|приблизительно)?\s*(\d[\d\s\u00a0]{0,6}\d|\d)\s*(?:ед\.?|единиц\p{L}*|ракет\p{L}*|крылат\p{L}*|боеприпас\p{L}*|снаряд\p{L}*)/iu;
+  for(const r of iss.results||[]){if(!r.text||r.error)continue;const own=String(r.text).split(/\s*Поправка движка: /)[0],bad=[];
+   for(const sentence of own.split(/(?<=[.!?])\s+|\n+/)){const m=sentence.match(re);if(!m)continue;const n=+m[1].replace(/\D/g,'');if(!(n>Math.max(spent*1.5,spent+20)))continue;bad.push({sentence,n});}
+   if(!bad.length)continue;
+   const why=`с начала войны израсходовано ${spent} ед. ударного боезапаса, в резерве — ${left} ед.`;const original=r.reportedText||r.text;r.reportedText=original;
+   let text=String(r.text);for(const x of bad){const cut=x.sentence.replace(/\s*\((?:[^()]*?)израсходован[^()]*\)/iu,'');text=text.replace(x.sentence,cut!==x.sentence&&cut.trim().length>20?cut:'').replace(/\s{2,}/g,' ').trim();}
+   r.text=this.amend(text,why.charAt(0).toUpperCase()+why.slice(1));r.engineFix=true;
+   this.note(iss,{kind:'stock',n:r.n,what:'боезапас',asked:bad.map(x=>x.sentence).join(' ').slice(0,240),applied:`израсходовано ${spent} ед.`,reason:why});
   }
  },
  // 2.0 beta 6: «до Львова осталось 150 км» checked against the map at the end
@@ -547,7 +588,10 @@ const TurnFlow={
    if(/подступ|подош(?:л|[её]л)|подход(?:ят|или|ит)|вы(?:шли|шел|шёл|шла|ходят|ходили)\s+(?:\p{L}+\s+){0,2}?(?:к|на)\s|окраин|пригород|штурм|ворвал|(?:бо(?:и|ёв|ях)|сражени\p{L}*)\s+(?:\p{L}+\s+)?(?:за|в|у|под)\s/iu.test(s))return true;
    // «бои под Мелитополем», «у Мелитополя»: a preposition of place before the far town.
    return own&&/(?<![\p{L}])(?:[Пп]од|[Уу]|[Вв]озле|[Оо]коло|[Бб]лиз|[Вв]близи)\s+\p{Lu}/u.test(s)&&!/под\s+контрол/iu.test(s);});},
- amend(body,why){body=String(body||'').trim();if(body&&!/[.!?…]["»”)]?$/.test(body))body+='.';return (body?body+' ':'')+'Поправка движка: '+why;},
+ amend(body,why){body=String(body||'').trim();if(body&&!/[.!?…]["»”)]?$/.test(body))body+='.';
+  // 2.0 beta 10: one engine note per text — a second reason joins the first.
+  if(/Поправка движка: /.test(body))return body.includes(why)?body:body+' '+why;
+  return (body?body+' ':'')+'Поправка движка: '+why;},
  // 2.0 beta 7: a sentence of independent parts («…обороне Горловки; резервы заняли
  // Чаплинку и вышли к Херсону») loses only the refuted part, not the whole story
  // (corpus #6, ground-13 and conditional-06).
@@ -585,9 +629,15 @@ const TurnFlow={
   });
   iss.strikeFixes=[];
   for(const r of iss.results||[])WarReport.result(r,iss);
-  this.pendingClaims(iss);
+  this.pendingClaims(iss);this.pendingDenials(iss);this.stockClaims(iss);
   scan('head',0,iss.head,G.player);
   for(const r of iss.results||[])if(r.text&&!r.error&&!this.answerOnly(iss,r.n))scan('result',r.n,r.text,G.player);
+  // 2.0 beta 10: a row waiting for «Мелитополь взят» says «после завершения зачистки
+  // Мелитополя…» while the town holds (scenario run #2, reward-01): the towns of the
+  // condition are checked in a waiting row too; its other words stay an answer.
+  for(const r of iss.results||[]){const d=(iss.orderDecisions||[])[r.n-1];if(!r.text||r.error||!d||d.mode!=='execute'||!d.pending)continue;
+   const inCond=new Set((d.conditions||[]).flatMap(c=>this.targets(c).map(t=>Front.norm(t.name))));if(!inCond.size)continue;
+   for(const x of this.claimsIn(String(r.text).split(/\s*Поправка движка: /)[0],G.player,iss))if(!x.ok&&!x.stale&&!x.denied&&inCond.has(Front.norm(x.t.name))&&!this.futureRef(x.sentence))found.push({where:'result',ref:r.n,...x});}
   // A distance the map refutes («до Львова осталось 150 км» with ~75 km left).
   for(const r of iss.results||[]){const d=(iss.orderDecisions||[])[r.n-1];if(!r.text||r.error||r.kind==='strike'||!d||d.mode!=='execute'||d.pending||d.kind!=='ground')continue;
    for(const c of this.distanceClaims(r.text,G.player))if(!c.ok&&!found.some(x=>x.where==='result'&&x.ref===r.n&&x.sentence===c.sentence))found.push({where:'result',ref:r.n,sentence:c.sentence,t:c.t,by:c.by,need:'captured',status:'distance',distance:{claimed:c.claimed,actual:c.actual},ok:false});}

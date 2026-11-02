@@ -5,6 +5,11 @@ const Tempo={
  // Movement budget of a side in km per day on its current front (phase,
  // readiness, fuel and rail; quality against the defender comes per target).
  rate(by){if(!Front.ensure())return 0;const key=by+'|'+G.date+'|'+(G.front.turn||0);if(this._rate?.key===key)return this._rate.v;const v=Math.max(.3,Front.advanceKm(by,7,{})/7);this._rate={key,v};return v;},
+ // 2.0 beta 10: the approach through the fortified 2014 belt (Frontage.belt)
+ // is a positional grind, not the period's ordinary pace: «Авдеевка — 4 км,
+ // взятие возможно за 2 дн.» in the prompt invited a capture in the paper.
+ slow(by){if(typeof Frontage==='undefined'||!Frontage.fortified)return null;const key=by+'|'+G.date+'|'+(G.front.turn||0)+'|'+Combat.revision,memo=this._slow||(this._slow={});if(memo[by]?.key===key)return memo[by].band;
+  const pace=this.rate(by),band=Combat.contactBand(by,2500,j=>Frontage.slowdown(j,G.front.tags[Front.own[j]],pace));memo[by]={key,band};return band;},
  // Distance by land through hostile cells from the nearest supplied friendly
  // cell, siege time and total days for one town.
  estimate(t,by,band){
@@ -17,7 +22,8 @@ const Tempo={
   if(!Number.isFinite(km)){const key=by+'|'+G.date+'|'+(G.front.turn||0)+'|'+(G.front.caps||[]).length+'|'+Front.own.length;if(this._wide?.key!==key)this._wide={key,band:Combat.contactBand(by,2500)};km=this._wide.band.dist[c];}
   if(!Number.isFinite(km))return {name:t.name,pop:t.pop||0,km:null,days:Infinity,approach:Infinity,siege:0,unreachable:true};
   let balance=1;try{balance=Military.combatBalance(by,owner,t).multiplier||1;}catch(_){}
-  const speed=Math.max(.3,this.rate(by)*Math.max(.35,Math.min(1.8,balance))),approach=km/speed;
+  const slow=this.slow(by),effective=slow&&Number.isFinite(slow.dist[c])?Math.max(km,slow.dist[c]):km;
+  const speed=Math.max(.3,this.rate(by)*Math.max(.35,Math.min(1.8,balance))),approach=effective/speed;
   let siege=0;if((t.pop||0)>=8000){const rec=(G.front.siege||{})[Front.norm(t.name)],need=rec&&rec.by===by?Math.max(0,rec.need-rec.progress):Combat.siegeNeed(t,by);siege=need/Math.max(.15,Combat.siegePower(by,t,{type:'capture'}));}
   return {name:t.name,pop:t.pop||0,owner,km:Math.round(km),approach:Math.max(0,Math.round(approach)),siege:Math.round(siege),days:Math.max(1,Math.round(approach+siege))};
  },

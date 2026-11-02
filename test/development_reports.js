@@ -93,7 +93,7 @@ await test('Невозможная операция описывается бе�
  assert(!/сетк|движ|проверка сообщения|подтвержд|сильн.{0,20}(обор|сопрот)/i.test(visible.replace(/Поправка движка/g,'')),visible);assert(!/Мариуполь взят|Город взят|Падение Мариуполя/.test(visible),visible);assert.equal(issue.results[0].error,'Нет снабжения из исходной точки');
 });
 await test('Одна занятая цель не выдаётся за выполнение всего приказа',()=>{
- const issue=run('Game.apply({front:[{place:"Попасная",by:"RUS"}],results:[{n:1,ok:"успех",text:"Операция полностью выполнена"}]},"w","2022-03-03",[{t:"Захватить Попасную и Ужгород",k:"act"}])');
+ const issue=run('Game.apply({front:[{place:"Счастье",by:"RUS"}],results:[{n:1,ok:"успех",text:"Операция полностью выполнена"}]},"w","2022-03-03",[{t:"Захватить Счастье и Ужгород",k:"act"}])');
  assert.equal(issue.results[0].ok,'частично');assert(issue.results[0].text.includes('Ужгород'));
 });
 await test('Общий приказ не получает успех из текста ИИ и не печатает список отклонённых городов',()=>{
@@ -104,8 +104,8 @@ await test('Общий приказ не получает успех из тек
  assert(/участка не продвинулись/.test(r.text));
 });
 await test('Повторный приказ захватить удерживаемую цель возвращает явную ошибку',()=>{
- run('Front.capture(Front.find("Попасная"),"RUS",null,{});Front.save()');
- const issue=run('Game.apply({front:[{place:"Попасная",by:"RUS"}],results:[{n:1,ok:"успех",text:"Цель достигнута"}]},"w","2022-03-03",[{t:"Захватить Попасную",k:"act"}])');
+ run('Front.capture(Front.find("Счастье"),"RUS",null,{});Front.save()');
+ const issue=run('Game.apply({front:[{place:"Счастье",by:"RUS"}],results:[{n:1,ok:"успех",text:"Цель достигнута"}]},"w","2022-03-03",[{t:"Захватить Счастье",k:"act"}])');
  assert.equal(issue.results[0].error,'Город уже под контролем');assert.equal(issue.results[0].ok,'ошибка');
 });
 await test('Старые сводки очищаются по записанным исходам, без переписывания истории',()=>{

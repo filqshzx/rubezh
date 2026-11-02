@@ -114,7 +114,9 @@ const Operations={
    const seed=[e.name,e.date,e.by].join('|').split('').reduce((n,ch)=>(n*31+ch.charCodeAt(0))>>>0,0),variation=.8+(seed%41)/100;
    const balance=Military.balance(e.by,e.defender,e.date).multiplier;
    const base=35*urban*intensity*Math.sqrt(Math.min(30,Math.max(1,e.days||days)))*variation;
-   for(const [row,factor] of [[attacker,e.type==='strike'?.12:1/Math.sqrt(balance)],[defender,Math.sqrt(balance)]]){
+   // Positional fighting on the prepared belt: the attacker pays more.
+   const pos=e.type==='positional'?[1.5,.6]:[1,1];
+   for(const [row,factor] of [[attacker,(e.type==='strike'?.12:1/Math.sqrt(balance))*pos[0]],[defender,Math.sqrt(balance)*pos[1]]]){
     const personnel=Math.round(base*factor);row.personnel+=personnel;row.tanks+=Math.round(personnel/130);row.armored+=Math.round(personnel/75);row.artillery+=Math.round(personnel/230);row.drones+=Math.round(personnel/60);
    }
   }
