@@ -37,5 +37,68 @@ const Narrator={
  // а здесь остаётся только детерминированная чистка. Экономит один запрос за ход.
  async write(iss){
   return {fixed:this.sanitize(iss),rewritten:0};
+ },
+ // 2.0 beta 11: итоги рассчитанного хода для второго шага — выпуска. Строится
+ // на копии партии сразу после расчёта (G — состояние на конец периода).
+ reading(d){if(!d)return '';const kinds={ground:'наземный',strike:'удар',technology:'технологии',adaptation:'боевой опыт',training:'подготовка',logistics:'снабжение',military_production:'военное производство',industry:'промышленность',recovery:'восстановление',welfare:'социальная мера',tax:'налоги',initiative:'инициатива',diplomacy:'дипломатия',media:'информация'},ground={offensive:'наступление',encircle:'окружение',defend:'оборона',withdraw:'отвод'};
+  return [kinds[d.kind]||d.kind||'',d.groundType?ground[d.groundType]||d.groundType:'',d.targets?.length?'цели: '+d.targets.join(', '):'',d.from?'из: '+d.from:'',d.regions?.length?'области: '+d.regions.map(id=>Game.regById[id]?.n||id).join(', '):'',d.wide?'весь фронт':'',d.maneuver?'манёвр: '+(d.anchors||[]).join(', '):'',d.restrictions?.length?'запреты: '+d.restrictions.map(r=>[...(r.targets||[]),...(r.regions||[]).map(id=>Game.regById[id]?.n||id)].join(', ')||'везде').join('; '):'',d.cancel?'отмена':''].filter(Boolean).join(', ');},
+ sheet(iss){
+  const me=G.player,side=Front.side(me),clip=(s,k=420)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>k?s.slice(0,k-1)+'…':s;},rows=[],short=s=>s?s.slice(8,10)+'.'+s.slice(5,7):'';
+  const who=t=>t===me?'ваши войска':({RUS:'ВС РФ',UKR:'ВСУ',DPR:'ДНР',LPR:'ЛНР'})[t]||Game.cn(t);
+  rows.push(`ИТОГИ ПЕРИОДА ${iss.from} — ${iss.to} (расчёт игры; это истина — тексты выпуска обязаны с ней совпадать):`);
+  // Orders: how each was read, the verdict and the facts of the engine.
+  const acts=iss.acts||[];
+  rows.push('ПО ПРИКАЗАМ (номер — для results):');
+  if(!acts.length)rows.push('новых приказов нет — действующий курс продолжается.');
+  acts.forEach((t,i)=>{const n=i+1,r=(iss.results||[]).find(x=>x.n===n)||{},d=(iss.orderDecisions||[])[i],part=(iss.orderParts||[])[i];
+   const head=`${n}. «${clip(t,220)}»`+(part?` (часть ${part.part} из ${part.total} приказа «${clip(part.order,160)}»)`:'');
+   const how=this.reading(d);let verdict,facts='';
+   if(d&&d.mode&&d.mode!=='execute')verdict=/question|ask/.test(d.mode)?'вопрос — дай ответ по существу, это не исполнение':'план или предложение — дай ответ, исполнения нет';
+   else if(d?.pending){verdict='ждёт условия — в этом периоде не исполнялся';facts=TurnFlow.pendingWhy(d);
+    const towns=(d.conditions||[]).flatMap(c=>TurnFlow.targets(c)),done=towns.filter(q=>['captured','encircled'].includes(TurnFlow.status(q,me).status));
+    if(done.length)facts+=` Сейчас: ${done.map(q=>q.name+' — '+(TurnFlow.status(q,me).status==='captured'?'взят':'окружён')).join(', ')}.`;}
+   else{verdict=r.error?'ошибка — '+clip(r.error,200):r.ok||'без заметного итога';
+    facts=[r.text&&!/^Принято к исполнению; заметных итогов/.test(r.text)&&r.text!==r.error?clip(r.text,520):'',r.details?clip(r.details,420):''].filter(Boolean).join(' ');}
+   const notes=[...new Set((iss.journal||[]).filter(j=>j.n===n&&j.reason).map(j=>clip(j.reason,200)))].slice(0,3);
+   rows.push(`${head}${how?' — '+how:''}. Итог: ${verdict}.${facts?' Факты: '+facts:''}${notes.length?' Отказы и поправки: '+notes.join('; '):''}`);
+  });
+  // Front: every town that changed hands or is fought for, by side.
+  const caps=iss.front||[],state=c=>typeof WarReport!=='undefined'?WarReport.capState(c):c.state,bare=c=>typeof WarReport!=='undefined'?WarReport.bare(c.n):c.n;
+  const list=(a,k=24)=>{const u=[...new Map(a.map(c=>[Front.norm(bare(c)),c])).values()];return u.slice(0,k).map(c=>bare(c)+(c.date&&c.date<iss.to?' ('+short(c.date)+')':'')+(c.by!==me&&side.has(c.by)?' — '+who(c.by):'')).join(', ')+(u.length>k?` и ещё ${u.length-k}`:'');};
+  const group=(arr,label)=>{const by=s=>arr.filter(c=>state(c)===s),out=[];
+   if(by('captured').length)out.push('заняты: '+list(by('captured')));if(by('encircled').length)out.push('окружены: '+list(by('encircled')));
+   if(by('assault').length)out.push('штурм идёт, город держится: '+list(by('assault')));if(by('landing').length)out.push('высадка: '+list(by('landing')));
+   // «Продвижение: Сартана» and «Сартана» taken in the same period: the town is taken.
+   const done=new Set(['captured','encircled','assault','landing'].flatMap(by).map(c=>Front.norm(bare(c)))),near=by('advancing').filter(c=>!done.has(Front.norm(bare(c))));
+   if(near.length)out.push('продвижение на подступах, пункт не взят: '+list(near));
+   return label+': '+(out.length?out.join('; '):'территориальных изменений нет')+'.';};
+  rows.push('ФРОНТ ЗА ПЕРИОД:');rows.push(group(caps.filter(c=>side.has(c.by)),'Ваша сторона'));rows.push(group(caps.filter(c=>!side.has(c.by)),'Противник'));
+  for(const m of iss.maneuvers||[])if(m.anchor)rows.push(`Манёвр у ${m.anchor}: ${m.complete?'завершён':'продолжается'}${m.isolatedKm2?`, отрезано около ${m.isolatedKm2} км²`:''}.`);
+  for(const t of iss.terr||[])rows.push(`Регион ${Game.regById[t.id]?.n||t.id} перешёл под контроль: ${Game.cn(t.to)}.`);
+  // Strikes and the strike stock.
+  const strikes=(iss.strikes||[]).filter(s=>s&&!s.error);
+  if(strikes.length){rows.push('УДАРЫ ЗА ПЕРИОД:');for(const s of strikes.slice(0,14)){const name=String(s.targetName||s.name||'цель'),place=s.place||'';rows.push(`- ${Game.cn(s.by)} → ${name}${place&&!name.includes(place)?' ('+place+')':''}: ${s.success?'цель поражена':'поражение не подтверждено (ПВО, РЭБ, промахи)'}${s.date?' · '+short(s.date):''}.`);}}
+  const res=(iss.resourceChanges||[]).find(x=>x.tag===me);
+  if(res&&(res.spent||strikes.some(s=>s.by===me))){const all=typeof Strategy!=='undefined'?Strategy.ensure().sides?.[me]:null;rows.push(`Ударный боезапас: за период израсходовано ${Math.round(res.spent||0)} ед., в резерве ${Math.round(res.stock||0)} ед.${all?.spent?`, всего с начала войны — ${Math.round(all.spent)} ед.`:''}`);}
+  // Losses of the period.
+  const loss=(iss.casualties||[]).filter(c=>c&&c.personnel>0),gear=iss.equipmentLoss||iss.equipment_loss||iss.equipment||[];
+  const pl=(n,f)=>{n=Math.abs(Math.round(n));const a=n%10,b=n%100;return `${n} `+f[a===1&&b!==11?0:a>=2&&a<=4&&(b<12||b>14)?1:2];};
+  if(loss.length)rows.push('ПОТЕРИ ЗА ПЕРИОД (оценка): '+loss.map(c=>{const e=Array.isArray(gear)?gear.find(x=>x&&x.tag===c.tag):null,k=e?[['tanks',['танк','танка','танков']],['armored',['бронемашина','бронемашины','бронемашин']],['artillery',['орудие','орудия','орудий']],['aircraft',['единица авиации','единицы авиации','единиц авиации']],['drones',['дрон','дрона','дронов']]].filter(([f])=>e[f]>=.5).map(([f,w])=>pl(e[f],w)):[];return `${Game.cn(c.tag)} — ${pl(c.personnel,['человек','человека','человек'])}`+(k.length?' ('+k.join(', ')+')':'');}).join('; ')+'. О противнике — только словами.');
+  // Indicators after the engine.
+  const stats=(iss.stats||[]).filter(s=>s&&s.from!=null&&FIELDS[s.f]);
+  if(stats.length){const fmt=v=>String(+(+v).toFixed(2)).replace('.',',');rows.push('ПОКАЗАТЕЛИ (на конец периода): '+[...new Set(stats.map(s=>s.tag))].map(tag=>Game.cn(tag)+': '+stats.filter(s=>s.tag===tag).map(s=>`${FIELDS[s.f][0].toLowerCase()} ${fmt(s.from)} → ${fmt(s.to)}${FIELDS[s.f][1]?' '+FIELDS[s.f][1]:''}`).join(', ')).join('; ')+'.');}
+  // Politics decided in step 1.
+  for(const l of iss.lead||[])rows.push(`Смена руководства: ${Game.cn(l.tag)} — ${l.from} → ${l.to}${l.why?' ('+clip(l.why,120)+')':''}.`);
+  for(const w of (G.wars||[]).filter(w=>w.start>iss.from&&w.start<=iss.to))rows.push(`Новая война: ${w.name}.`);
+  for(const p of (G.pacts||[]).filter(p=>p.date===iss.to))rows.push(`Договор: ${p.parties.map(t=>Game.cn(t)).join(' — ')}: ${clip(p.text,160)}.`);
+  for(const p of iss.procDone||[])rows.push(`Процесс «${clip(p.title,120)}»: ${({done:'завершён',failed:'провален',cancelled:'отменён'})[p.status]||p.status}${p.note?' — '+clip(p.note,160):''}.`);
+  const progs=(G.procs||[]).filter(p=>p.owner===me).slice(0,8);
+  if(progs.length)rows.push('ДОЛГИЕ ДЕЛА ИГРОКА: '+progs.map(p=>`«${clip(p.title,90)}» — ${Math.round(p.progress||0)}%${p.eta?', срок '+p.eta:''}`).join('; ')+'.');
+  for(const m of (iss.military||[]).filter(x=>x.tag===me).slice(0,6))rows.push(`Развитие армии: ${String(Military.labels?.[m.kind]||m.kind).toLowerCase()} — ${m.from} → ${m.to} из 100.`);
+  // What the game publishes itself: not to be told twice.
+  const own=(iss.events||[]).filter(e=>!e.world&&!e.frontVerified&&!e.frontSummary&&!e.strikeVerified),sanctions=own.filter(e=>/санкц/i.test(e.title)&&!e.projectId&&!e.assignmentId),rest=own.filter(e=>!sanctions.includes(e));
+  if(rest.length)rows.push('ИГРА САМА ОПУБЛИКУЕТ (не дублируй, можешь сослаться): '+rest.slice(0,10).map(e=>`«${clip(e.title,120)}»`).join('; ')+'.');
+  if(sanctions.length)rows.push('САНКЦИИ: '+sanctions.map(e=>clip(e.title+'. '+e.text,220)).join(' ')+' Если напишешь о них сам (с именами и суммами), игра свою заметку не добавит.');
+  return rows.join('\n');
  }
 };

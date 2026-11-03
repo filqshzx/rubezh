@@ -97,7 +97,7 @@ const Corpus={
     rows.push(...batch);
    }
   }finally{restore();Store.paused=false;}
-  return this.last={started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 10',rows,turns};
+  return this.last={started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 11',twoStep:typeof TurnFlow!=='undefined'&&TurnFlow.twoStep!==false,rows,turns};
  },
  // What became of one order text by the end of a turn: its standing assignment
  // (waiting, cancelled, handed to a mechanic) and its ground operation.
@@ -136,7 +136,7 @@ const Corpus={
      const row=(o,i,watching)=>({id:`${s.id}/${t+1}.${watching?'w':''}${i+1}`,...base,n:watching?null:i+1,...(watching?{watch:true}:{}),text:o.text,expect:String(o.expect||''),result:iss?{...this.digest(iss,watching?0:i+1,o.text),standing:this.standing(o.text)}:null});
      const batch=[...orders.map((o,i)=>row(o,i,false)),...watch.map((o,i)=>row(o,i,true))];
      if(!batch.length)batch.push({id:`${s.id}/${t+1}.0`,...base,n:null,empty:true,text:'— ход без приказов —',expect:String(turn.expect||'Мир живёт без новых приказов'),result:null});
-     turns.push({scenario:s.id,turn:t+1,jump,expect:String(turn.expect||''),seconds,error,...(iss?{...this.shared(iss),...this.world()}:{})});
+     turns.push({scenario:s.id,turn:t+1,jump,expect:String(turn.expect||''),seconds,error,...(iss?.twoStep?{twoStep:iss.twoStep}:{}),...(iss?{...this.shared(iss),...this.world()}:{})});
      if(error)batch.forEach(x=>Object.assign(x,{verdict:'fail',score:0,problems:['Ход не рассчитан: '+error],note:''}));
      own.push(...batch);played++;
      if(error)break;
@@ -150,7 +150,7 @@ const Corpus={
     rows.push(...own);arcs.push(arc);
    }
   }finally{restore();Store.paused=false;}
-  return this.last={kind:'scenarios',started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 10',scenarios:arcs,rows,turns};
+  return this.last={kind:'scenarios',started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 11',twoStep:typeof TurnFlow!=='undefined'&&TurnFlow.twoStep!==false,scenarios:arcs,rows,turns};
  },
  // One judge call per scenario: the arc as a whole and every row of every turn.
  async judgeScenario(s,rows,turns,{stopped=false}={}){
@@ -170,7 +170,7 @@ const Corpus={
  markdown(rep){
   if(rep.kind==='scenarios')return this.scenarioMarkdown(rep);
   const s=this.summary(rep),cats=[...new Set(rep.rows.map(r=>r.cat))];
-  const out=[`# Рубеж — прогон набора приказов`,``,`Сторона: ${rep.player}, дата партии: ${rep.date}, версия: ${rep.version}. Начало: ${rep.started}, конец: ${rep.finished}.`,``,`Итог: ${s.total} приказов — ✅ ${s.ok}, 🟡 ${s.partial}, ❌ ${s.fail}, ⚪ ${s.unrated}. Средняя оценка: ${s.avg??'—'}. Ходов с ошибкой: ${s.errors}.`,``,`| Категория | ✅ | 🟡 | ❌ | ⚪ |`,`|---|---|---|---|---|`];
+  const out=[`# Рубеж — прогон набора приказов`,``,`Сторона: ${rep.player}, дата партии: ${rep.date}, версия: ${rep.version}${rep.twoStep?' (ход в два шага)':rep.twoStep===false?' (ход в один вызов)':''}. Начало: ${rep.started}, конец: ${rep.finished}.`,``,`Итог: ${s.total} приказов — ✅ ${s.ok}, 🟡 ${s.partial}, ❌ ${s.fail}, ⚪ ${s.unrated}. Средняя оценка: ${s.avg??'—'}. Ходов с ошибкой: ${s.errors}.`,``,`| Категория | ✅ | 🟡 | ❌ | ⚪ |`,`|---|---|---|---|---|`];
   for(const c of cats){const r=rep.rows.filter(x=>x.cat===c),n=k=>r.filter(x=>x.verdict===k).length;out.push(`| ${c} | ${n('ok')} | ${n('partial')} | ${n('fail')} | ${n('unrated')} |`);}
   out.push('',`## Ходы`,'');for(const t of rep.turns){out.push(`### Партия ${t.batch}: ${t.seconds} с${t.model?', модель '+t.model:''}${t.error?' — ошибка: '+t.error:''}`,'');
    const ids=rep.rows.filter(r=>r.batch===t.batch).map(r=>r.id);if(ids.length)out.push(`- Приказы: ${ids.join(', ')}`);
@@ -192,7 +192,7 @@ const Corpus={
   return out;},
  scenarioMarkdown(rep){
   const s=this.summary(rep),a=s.arcs,m=v=>this.mark[v]||'⚪';
-  const out=[`# Рубеж — прогон многоходовых сценариев`,``,`Сторона: ${rep.player}, дата партии: ${rep.date}, версия: ${rep.version}. Начало: ${rep.started}, конец: ${rep.finished}.`,``,
+  const out=[`# Рубеж — прогон многоходовых сценариев`,``,`Сторона: ${rep.player}, дата партии: ${rep.date}, версия: ${rep.version}${rep.twoStep?' (ход в два шага)':rep.twoStep===false?' (ход в один вызов)':''}. Начало: ${rep.started}, конец: ${rep.finished}.`,``,
    `Итог: ${a.total} сценариев — ✅ ${a.ok}, 🟡 ${a.partial}, ❌ ${a.fail}, ⚪ ${a.unrated}. Средняя оценка сценария: ${a.avg??'—'}. Ходов: ${s.turns}, с ошибкой: ${s.errors}.`,``,
    `Приказы и наблюдения по ходам: ${s.total} — ✅ ${s.ok}, 🟡 ${s.partial}, ❌ ${s.fail}, ⚪ ${s.unrated}. Средняя оценка: ${s.avg??'—'}.`,``,
    `| Сценарий | Категория | Ходов | Итог | Балл |`,`|---|---|---|---|---|`];

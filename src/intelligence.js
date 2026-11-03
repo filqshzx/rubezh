@@ -71,7 +71,7 @@ const Intelligence={
   // 2.0: the model may name any object; the engine checks only that the place is enemy-held.
   for(const raw of (Array.isArray(data.strike_targets)?data.strike_targets:[]))if(+raw?.n===n&&raw.place)add(Front.find(raw.place),this.targetLabels[raw.type]?raw.type:'logistics',typeof raw.object==='string'&&raw.object.trim()?raw.object.trim().slice(0,80):null);
   if(!country)return rows;
-  const suggestions=(data.results||[]).filter(r=>+r.n===n).flatMap(r=>TurnFlow.targets(r.text));
+  const suggestions=(Array.isArray(data.strikeHints)?data.strikeHints:data.results||[]).filter(r=>+r.n===n).flatMap(r=>TurnFlow.targets(r.text));
   for(const t of suggestions){const role=roles.includes('port')&&/Одесс|Очаков|Николаев/i.test(t.name)?'port':roles[rows.length%roles.length];add(t,role);}
   const seeds=country==='UKR'?{port:['Одесса','Очаков','Николаев'],airbase:['Киев','Миргород','Полтава'],air_defense:['Харьков','Киев'],logistics:['Днепр','Запорожье'],command:['Киев','Харьков']}:{port:['Севастополь','Ростов-на-Дону'],airbase:['Воронеж','Курск'],air_defense:['Белгород','Воронеж'],logistics:['Белгород','Курск'],command:['Ростов-на-Дону','Воронеж']};
   for(const type of roles)for(const name of seeds[type]||[]){const before=rows.length;add(Front.find(name),type);if(rows.length>before)break;}

@@ -233,8 +233,14 @@ const WarReport={
      // «Вышли на подступы к Северодонецку», а город взят за период: текст
      // недоговаривает итог — движок его называет.
      const short=explicit.filter(t=>told.has(Front.norm(t.name))&&taken(t)&&this.approachOnly(r.text,t)),asked=short.map(t=>this.mentions(r.text,t).join(' ').slice(0,240));
-     if(silent.length){r.text=String(r.text).trim().replace(/([^.!?…])$/,'$1.')+' '+silent.map(t=>t.name).join(', ')+' — под контролем.';}
-     if(short.length){r.text=String(r.text).trim().replace(/([^.!?…])$/,'$1.')+' К концу периода под контролем: '+short.map(t=>t.name).join(', ')+'.';
+     // 2.0 beta 11: a story written from the computed period is not padded by
+     // the engine (the facts stay in the details); a text that still stops at
+     // the approaches goes to the editor.
+     const informed=typeof TurnFlow!=='undefined'&&TurnFlow.informed;
+     if(silent.length&&!informed){r.text=String(r.text).trim().replace(/([^.!?…])$/,'$1.')+' '+silent.map(t=>t.name).join(', ')+' — под контролем.';}
+     if(short.length){const line='К концу периода под контролем: '+short.map(t=>t.name).join(', ')+'.';
+      if(informed){r.reportedText=r.reportedText||r.text;r.text=TurnFlow.amend(r.text,line);r.engineFix=true;}
+      else r.text=String(r.text).trim().replace(/([^.!?…])$/,'$1.')+' '+line;
       short.forEach((t,i)=>TurnFlow.note(issue,{kind:'claim',n:r.n,what:t.name,asked:asked[i],applied:'взят',reason:`${t.name}: город взят к концу периода.`}));}}
    }
   }

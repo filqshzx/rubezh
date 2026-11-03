@@ -14,7 +14,7 @@ const TurnFlow={
   // «Делегация взяла проект меморандума на изучение для доклада в Киев», «взяли паузу»,
   // «взяли в плен»: the verb takes something else, not the town (scenario run #2, diplomacy-01).
   .replace(/(?<![\p{L}])(?:взял[аио]?|взяли|взято|взят[аы]?|взяв)\s+(?:[^\s.,;:!?]+\s+){0,4}?(?:на\s+(?:изучени|рассмотрени|себя|заметк|вооружени|баланс|уч[её]т|контроль\s+исполнени|проработк|экспертиз)|паузу|тайм-?аут|слово|обязательств|ответственност|курс\s+на|пример|кредит|в\s+долг|в\s+аренду|в\s+плен|в\s+заложник)\p{L}*/giu,' ');},
- claim(s){s=this.positional(s);return /захват|захвач|взят|взял|взяли|взяв|заня[лтв]|освобо[дж]|овлад|падени|пал\b|капитул|переш(?:[её]л|л[аи])|перешед|отбит|отвоев|установ.*контрол|контролир|под\s+(?:полны[йм]|контрол|охран)|контроль\s+над|очистил|зачист|разгром.*гарниз|установлен.*(?:контрол|лини|рубеж)|отведен|отведены|отвел|отвели|осад|окруж(?!н|ающ)|блокир|блокад|кольцо.*сомк|отрезан.*снабж|вош(?:ли|[её]л|ла)\s+в\s/i.test(String(s||''));},
+ claim(s){s=this.positional(s);return /захват|захвач|взят|взял|взяли|взяв|заня[лтв]|освобо[дж]|овлад|падени|(?<![а-яё])па(?:л|ла|ло)(?![а-яё])(?!\s+(?:смерт|в\s+бо|дух|жертв|генерал|командир|полковник|подполковник|майор|капитан|лейтенант|сержант|рядов|солдат|бо[еи]ц|доброволец|герой))|капитул|переш(?:[её]л|л[аи])|перешед|отбит|отвоев|установ.*контрол|контролир|под\s+(?:полны[йм]|контрол|охран)|контроль\s+над|очистил|зачист|разгром.*гарниз|установлен.*(?:контрол|лини|рубеж)|отведен|отведены|отвел|отвели|осад|окруж(?!н|ающ)|блокир|блокад|кольцо.*сомк|отрезан.*снабж|вош(?:ли|[её]л|ла)\s+в\s/i.test(String(s||''));},
  military(s){return /фронт|во[йе]н|войск|вс\s*(?:рф|у)|гарнизон|наступ|контрудар|контратак|отступ|отвод|бо[йеё]|сво|оккуп|лнр|днр|оборон|штурм|снабжен|азовстал|захват|захвач|взят|освобожд|мариуп|аэс|осад|окруж|капитул|контроль\s+над/i.test(String(s||''));},
  // Alias table of all towns, built once: normalized stems and ending sets.
  _aliases(){const towns=Front.F.towns;if(this._at?.n===towns.length)return this._at.list;
@@ -29,7 +29,7 @@ const TurnFlow={
   if(this._memo?.g!==G||this._memo.sig!==sig)this._memo={g:G,sig,map:new Map()};
   const hit=this._memo.map.get(text);if(hit)return hit.map(t=>({...t}));
   const raw=text;for(const c of Object.values(G.C||{}))if(c.L&&c.L.includes(' '))text=text.replaceAll(c.L,'');
-  const words=text.match(/[\p{L}\p{N}]+/gu)||[],tokens=words.map(x=>Front.norm(x)),found=new Map(),known=new Set((G.front.objectives||[]).map(o=>Front.norm(o.name))),byPre=new Map();
+  const spans=[...text.matchAll(/[\p{L}\p{N}]+/gu)],words=spans.map(m=>m[0]),tokens=words.map(x=>Front.norm(x)),found=new Map(),known=new Set((G.front.objectives||[]).map(o=>Front.norm(o.name))),byPre=new Map();
   // 2.0 beta 6: prose with ordinary capitalisation names small towns with a capital
   // letter: «были сорваны» is not the village Біла (corpus #5, strike-02).
   // 2.0 beta 8: an abbreviation («оборона ВСУ была очаговой») is ordinary capitalisation too (corpus #7, ground-09).
@@ -56,11 +56,22 @@ const TurnFlow={
     for(let i=0;i<tokens.length;i++){if(!stem.startsWith(tokens[i])&&!tokens[i].startsWith(stem))continue;for(let count=2;count<=4&&i+count<=tokens.length;count++){const w=tokens.slice(i,i+count).join('');if(w.startsWith(stem)&&ends.has(w.slice(stem.length))){for(let j=i;j<i+count;j++)hits.push(j);return true;}}}
     return false;
    });
-   if(!match)continue;const old=found.get(key);if(!old||q[3]>old.pop)found.set(key,{name:q[0],lon:q[1],lat:q[2],pop:q[3],hits});
+   if(!match)continue;const old=found.get(key);if(!old||q[3]>old.pop)found.set(key,{name:q[0],lon:q[1],lat:q[2],pop:q[3],hits,al});
   }
+  // 2.0 beta 11 (control-01, run #3): «рубеж Посад-Покровское» is that village,
+  // not the town Покровское 103 km away. A word glued by a hyphen to a word that
+  // names no town of its own is part of a compound name; «Харьков-Белгород» and
+  // «Северодонецк-Лисичанск» name two towns, «Харьков-то» is still Харьков.
+  const glued=(a,b)=>a>=0&&b<spans.length&&/^[-‐‑–—]$/.test(text.slice(spans[a].index+spans[a][0].length,spans[b].index));
+  const particle=/^(?:то|ка|де|таки|тка|с)$/i,towns=[...found.values()];
+  for(const [k,t] of [...found.entries()]){if(!t.hits.length)continue;
+   const alias=j=>(t.al||[]).some(({stem,ends})=>tokens[j].startsWith(stem)&&ends.has(tokens[j].slice(stem.length)));
+   const keep=t.hits.filter(i=>[[i-1,i],[i,i+1]].every(([a,b])=>{if(!glued(a,b))return true;const j=a===i?b:a;
+    return t.hits.includes(j)||alias(j)||j===b&&particle.test(words[j])||towns.some(u=>u!==t&&u.hits.includes(j)&&!u.hits.includes(i));}));
+   if(!keep.length)found.delete(k);else t.hits=keep;}
   // One word names one town: «Донецк» is the city, not also the village Донецкий.
   const all=[...found.entries()];for(const [k,t] of all)if(t.hits.length&&all.some(([k2,u])=>k2!==k&&u.pop>t.pop&&u.hits.length&&t.hits.every(i=>u.hits.includes(i))))found.delete(k);
-  for(const t of found.values())delete t.hits;
+  for(const t of found.values()){delete t.hits;delete t.al;}
   if(/заэс|запорожск.*(?:аэс|атомн)/i.test(text)){const t=Front.find('ЗАЭС');if(t)found.set('заэс',t);}
   const out=[...found.values()].slice(0,10);if(this._memo.map.size>800)this._memo.map.clear();this._memo.map.set(raw,out);return out.map(t=>({...t}));
  },
@@ -130,6 +141,69 @@ const TurnFlow={
   const r=await AI.call('smart',{system:sys,prompt:p,temp:.75,max:32768,think:'low',timeout:150000});
   if(!r||!r.data||typeof r.data!=='object'||Array.isArray(r.data))throw Error('ИИ не вернул объект хода');
   return {data:r.data,model:r.model,repair:null};
+ },
+ // ---- 2.0 beta 11: ход в два шага ----
+ // Шаг 1 — решения штаба и мира (приказы, замысел, операции, удары, показатели).
+ // Движок рассчитывает их на копии партии. Шаг 2 — выпуск: заголовок, события,
+ // ответы по приказам и сообщения пишет ИИ, уже зная итоги. Затем движок
+ // применяет те же решения к настоящей партии: результат тот же, что в расчёте.
+ // The player can switch it off in the settings (one AI call less, a faster turn).
+ get twoStep(){if(this._two==null){try{this._two=typeof KV!=='undefined'?JSON.parse(KV.getItem('rubezh_turn')||'{}').twoStep!==false:true;}catch(_){this._two=true;}}return this._two;},
+ set twoStep(v){this._two=!!v;},
+ setTwoStep(v){this._two=!!v;try{KV.setItem('rubezh_turn',JSON.stringify({twoStep:this._two}));}catch(_){}},
+ // True while the engine applies a turn whose story was written after the dry run.
+ informed:false,
+ STORY:['headline','photo','results','events','messages','conferences','markers','remove_markers','memory','assignment_reports','intelligence'],
+ // The story fields of a decision answer: taken out before the engine runs.
+ split(d){const out={};for(const k of this.STORY)if(d&&k in d){if(d[k]!=null)out[k]=d[k];delete d[k];}return out;},
+ // Module caches are keyed by date, turn or save identity. The dry run and the
+ // real run both start cold, so the engine gives the same result twice.
+ flush(){Front._g=null;Combat.invalidate();
+  if(typeof EnemyAI!=='undefined')EnemyAI._memo={};
+  if(typeof Tempo!=='undefined'){Tempo._rate=null;Tempo._slow=null;Tempo._wide=null;}
+  if(typeof Formations!=='undefined'){Formations._cache=null;Formations._marks=null;}
+  if(typeof Zone!=='undefined')Zone._cache=null;
+  this._memo=null;Front.ensure();},
+ capKey(iss){return (iss?.front||[]).map(c=>[c.n,c.by,c.state||'',c.type||''].join('|')).sort().join(';')+'#'+(iss?.strikes||[]).map(s=>[s.n,s.place||s.name||'',s.success?1:0,s.error?1:0].join('|')).sort().join(';');},
+ // The engine runs the decisions on a copy of the save: the facts of the
+ // period for the story, then the save is back as it was.
+ dryRun(d,jumpK,stop){
+  const live=G,wasPreview=Front._preview,pending=this._pending,t0=Date.now();
+  try{G=JSON.parse(JSON.stringify(live));Front._preview=true;this._pending=[];this.flush();
+   const iss=Game.apply(JSON.parse(JSON.stringify(d)),jumpK,stop,G.drafts.slice());this.flushNotes(iss);
+   const sheet=typeof Narrator!=='undefined'&&Narrator.sheet?Narrator.sheet(iss):'';
+   const infra=typeof Infra!=='undefined'?(()=>{try{const foe=Game.enemies(G.player)[0];return Infra.brief(G.player)+(foe?'\nПротивник — '+Infra.brief(foe):'');}catch(_){return '';}})():'';
+   return {from:iss.from,to:iss.to,sheet,infra,plan:iss.plan||[],caps:this.capKey(iss),ms:Date.now()-t0};
+  }finally{G=live;Front._preview=wasPreview;this._pending=pending;this.flush();}
+ },
+ // Step 2: the story of the computed period. A failed call keeps the turn
+ // only when the decision answer carried a story of its own.
+ async story(jumpK,d,dry,fallback){
+  const {sys,p}=Game.storyPrompt(jumpK,d,dry);
+  try{const r=await AI.call('smart',{system:sys,prompt:p,temp:.75,max:32768,think:'low',timeout:150000});
+   if(r&&r.data&&typeof r.data==='object'&&!Array.isArray(r.data)){const data={};for(const k of this.STORY)if(r.data[k]!=null)data[k]=r.data[k];
+    // An empty story keeps the story of the decision answer, if it had one.
+    if(!data.headline&&!data.results?.length&&!data.events?.length&&fallback&&Object.keys(fallback).length)return {data:fallback,model:null,fallback:true};
+    return {data,model:r.model};}
+   throw Error('ИИ не вернул выпуск хода');}
+  catch(e){if(fallback&&Object.keys(fallback).length){console.warn('story',e);return {data:fallback,model:null,fallback:true};}throw e;}
+ },
+ // 2.0 beta 11: every text the engine had to correct goes to the editor, and
+ // whatever the editor could not fix loses the label: the player reads no
+ // «Поправка движка», the reason stays in the journal.
+ sentences(s){return String(s||'').split(/(?<=[.!?…])\s+|\n+/).filter(x=>x.trim());},
+ toEditor(iss){
+  const list=iss.contradictions||(iss.contradictions=[]),label=/\s*Поправка движка:\s*/;
+  for(const r of iss.results||[]){const text=String(r.text||'');if(!label.test(text)||list.some(x=>x.id==='r'+r.n))continue;
+   const [body,...why]=text.split(label),original=String(r.reportedText||body).trim(),cut=this.sentences(original).filter(s=>!body.includes(s.trim()));
+   list.push({id:'r'+r.n,original:{text:original},why:why.join(' ').trim(),claims:cut.slice(0,6)});}
+  return list.length;
+ },
+ unlabel(iss){
+  const fix=s=>{const parts=String(s||'').split(/\s*Поправка движка:\s*/);if(parts.length<2)return s;
+   const body=parts[0].trim(),why=parts.slice(1).join(' ').replace(/\s+/g,' ').trim();return [body,why?why.charAt(0).toUpperCase()+why.slice(1):''].filter(Boolean).join(' ');};
+  for(const r of iss.results||[])if(r.text&&/Поправка движка:/.test(r.text))r.text=fix(r.text);
+  for(const e of iss.events||[])if(e.text&&/Поправка движка:/.test(e.text))e.text=fix(e.text);
  },
  // ---- Журнал поправок движка: где физика урезала или поправила ИИ ----
  note(iss,e){
@@ -687,6 +761,9 @@ const TurnFlow={
    const prior=this.statusAt(Front.find(c.n)||{name:c.n},c.by,iss.from);
    if(prior.status===status)continue;
    const t=Front.find(c.n)||{name:c.n};
+   // 2.0 beta 11: a story written from the computed period names the main
+   // points itself; the engine adds no note for the villages it left out.
+   if(this.informed&&status==='captured'&&(t.pop||0)<15000)continue;
    notes.push({date,title:WarReport.title(c.n,status),text:WarReport.describe(t,c.by,status),tags:[c.by],imp:2,frontVerified:true,pop:t.pop||0,name:c.n});covered.add(k);
   }
   if(notes.length<3)iss.events.push(...notes.map(({pop,name,...e})=>e));
@@ -789,7 +866,8 @@ const TurnFlow={
   // Replies to promises from the previous turn finish before the next one starts.
   if(this.replies){try{await this.replies;}catch(_){}this.replies=null;}
   this.running=true;const base=JSON.parse(JSON.stringify(G)),end=jump.f(G.date);this._pending=[];
-  const step=(n,text)=>{if(progress)progress(`${n}/4 · ${text}`);};
+  const two=this.twoStep!==false,steps=two?5:4;
+  const step=(n,text)=>{if(progress)progress(`${n}/${steps} · ${text}`);};
   try{
    this.reconcile();
    if(typeof Maneuvers!=='undefined')G.front.campaignSimulation=true;
@@ -804,10 +882,11 @@ const TurnFlow={
    delete G.strikePins;
    if(typeof Intelligence!=='undefined'&&Intelligence.forecast){try{const rows=Intelligence.forecast(G.drafts,G.date);if(rows.length)G.strikePins={date:G.date,turn:G.turn,rows};}catch(e){console.warn('Intelligence.forecast',e);}}
    // One main call: decisions, week plan, conditions, front, events, results.
-   step(2,'ИИ ведёт мир: толкует приказы, пишет замысел и события…');
-   const p=await this.proposal(jumpK,end,progress,{review:req.requests.length?req:null,candidates});
-   const d=p.data;
-   step(3,'Движок проверяет карту, сроки, деньги и силы…');
+   // 2.0 beta 11: in two steps this call only decides; the story comes later.
+   step(2,two?'ИИ-штаб принимает решения: приказы, замысел, операции…':'ИИ ведёт мир: толкует приказы, пишет замысел и события…');
+   const p=await this.proposal(jumpK,end,progress,{review:req.requests.length?req:null,candidates,...(two?{stage:'plan'}:{})});
+   const d=p.data,told=two?this.split(d):null;
+   step(3,two?'Движок считает ход: карта, сроки, деньги и силы…':'Движок проверяет карту, сроки, деньги и силы…');
    const listed=G.drafts.filter(a=>a.k!=='ev');
    this.realign(d,listed,numbering);
    const missing=Intent.adopt(listed,Array.isArray(d.decisions)?d.decisions:d.orders);
@@ -822,9 +901,24 @@ const TurnFlow={
    this.fixSources(d);
    this.claimsToOps(d);
    const stop=jumpK==='e'&&Military.validDate(d.to)&&d.to>G.date&&d.to<end?d.to:end;
-   const part=Game.apply(d,jumpK,stop,G.drafts.slice());
-   part.model=p.model;this.flushNotes(part);
-   if(part.contradictions?.length){step(4,'Сверяю тексты с картой…');try{await this.fixTexts(part,progress);}catch(e){console.warn('fixTexts',e);}}
+   // 2.0 beta 11: the engine computes the decisions on a copy of the save; the
+   // story is written from those facts, then the same decisions are applied.
+   let dry=null,story=null;
+   if(two){
+    dry=this.dryRun(d,jumpK,stop);
+    step(4,'ИИ пишет выпуск по итогам хода…');
+    story=await this.story(jumpK,d,dry,told);
+    Object.assign(d,story.data);
+    // Strike suggestions come from the decisions alone, as in the dry run.
+    d.strikeHints=[];
+   }
+   let part;this.informed=two&&!!story&&!story.fallback;
+   try{part=Game.apply(d,jumpK,stop,G.drafts.slice());}finally{this.informed=false;}
+   part.model=p.model;if(story?.model)part.storyModel=story.model;this.flushNotes(part);
+   if(dry){part.twoStep={ms:dry.ms,...(story.fallback?{fallback:true}:{})};if(this.capKey(part)!==dry.caps){part.twoStep.mismatch=true;console.warn('TurnFlow: итоги хода разошлись с расчётом');}}
+   if(two)this.toEditor(part);
+   if(part.contradictions?.length){step(two?5:4,'Сверяю тексты с картой…');try{await this.fixTexts(part,progress);}catch(e){console.warn('fixTexts',e);}}
+   if(two)this.unlabel(part);
    const iss=this.merge([part],base);
    if(typeof WorldSim!=='undefined')WorldSim.dedupe(iss);
    if(typeof Narrator!=='undefined'){try{iss.narration=await Narrator.write(iss,progress);}catch(e){console.warn('Narrator',e);}}

@@ -12,6 +12,8 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   await page.evaluate(()=>{Game.newGame('RUS','normal');G.planFirst=false;UI.enterGame();});
   await page.evaluate(()=>{window.__calls=[];AI.hasKey=()=>true;AI.call=async(k,p)=>{__calls.push(k+': '+String(p.system).slice(0,60));
    if(/тестировщик/.test(p.system)){const ids=[...p.prompt.matchAll(/"id":"([^"]+)"/g)].map(m=>m[1]);return {data:{verdicts:ids.map(id=>({id,verdict:'ok',score:8,problems:[],note:'ок'}))}};}
+   // 2.0 beta 11: ход в два шага — выпуск пишется вторым запросом по итогам расчёта.
+   if(/автор выпуска/.test(p.system))return {model:'mock',data:{headline:'Бои за Харьков',events:[{date:G.date,title:'Взятие Харькова',text:'Российские войска взяли Харьков.',tags:['RUS'],imp:3}],results:[{n:1,ok:'успех',text:'Харьков взят.'}]}};
    if(/РАЗБОР ПРИКАЗОВ/.test(p.system+p.prompt))return {model:'mock',data:{decisions:[{n:1,mode:'execute',kind:'ground',goal:'Взять Харьков',targets:['Харьков'],conditions:[],operation:'start',groundType:'offensive'}],plan:[{by:'RUS',axis:'Харьковское',target:'Харьков'}],headline:'Бои за Харьков',front:[],events:[{date:G.date,title:'Взятие Харькова',text:'Российские войска взяли Харьков.',tags:['RUS'],imp:3}],results:[{n:1,ok:'успех',text:'Харьков взят.'}]}};
    return {model:'mock',data:{}};};});
   await page.locator('#actIn').fill('Взять Харьков');
@@ -20,7 +22,9 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   const turnMs=Date.now()-t0;
   const iss=await page.evaluate(()=>{const is=G.issues.at(-1);return {journal:(is.journal||[]).map(j=>j.what+': '+j.reason),res:is.results.map(r=>r.text),events:is.events.map(e=>e.title+' | '+e.text),plan:G.front.weekPlan};});
   assert(iss.journal.some(j=>/Харьков/.test(j)),JSON.stringify(iss.journal));
-  assert(iss.res[0].includes('Поправка движка'),iss.res[0]);assert(!iss.events.some(e=>/Взятие Харькова \|/.test(e)),JSON.stringify(iss.events));
+  // Без пометки «Поправка движка»: расхождение — в журнале, текст поправлен.
+  assert(!iss.res[0].includes('Поправка движка')&&!/Харьков взят/.test(iss.res[0]),iss.res[0]);
+  const calls=await page.evaluate(()=>__calls);assert(calls.findIndex(x=>/автор выпуска/.test(x))>0,JSON.stringify(calls));assert(!iss.events.some(e=>/Взятие Харькова \|/.test(e)),JSON.stringify(iss.events));
   assert.equal(iss.plan?.rows?.[0]?.target,'Харьков');
   await page.evaluate(()=>{UI.chronHide();UI.paper(G.issues.length-1);});
   await page.waitForSelector('#modal.on .paper');
@@ -60,6 +64,6 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   console.log('v2 browser: scenario of 3 turns in '+(Date.now()-t1)+' ms');
   assert.deepEqual(errors,[]);
   console.log('v2 browser: turn '+turnMs+' ms, calls: '+JSON.stringify(await page.evaluate(()=>__calls)));
-  console.log('v2 browser: single-call turn, engine corrections, journal, corpus and scenario runner passed');
+  console.log('v2 browser: two-step turn, engine corrections, journal, corpus and scenario runner passed');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

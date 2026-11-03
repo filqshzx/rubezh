@@ -80,7 +80,7 @@ const UI={
     $('#jumps').innerHTML=`<div class="cj-main"><button data-k="e" class="${G.jump==='e'?'on':''}">Следующее крупное событие</button><div class="cj-or">ИЛИ</div><div class="cj-line">${JUMPS.filter(j=>j.k!=='e').map(j=>`<button data-k="${j.k}" class="${G.jump===j.k?'on':''}"><b>${D.ruS(j.f(G.date))}</b><span>${j.n}</span></button>`).join('')}</div></div>`;
     $('#jumps').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; G.jump=b.dataset.k; this.renderComposer(); };
     $('#toDate').textContent='→ '+D.ru(jf.f(G.date));
-    $('#goBtn').title='Один вызов ИИ на весь выбранный период; ранняя остановка — только в режиме «Следующее крупное событие».';$('#goBtn').onclick=()=>this.go();
+    $('#goBtn').title='Один ход на весь выбранный период: ИИ-штаб принимает решения, игра считает итоги, ИИ пишет выпуск. Ранняя остановка — только в режиме «Следующее крупное событие».';$('#goBtn').onclick=()=>this.go();
   },
   // «Понял так»: штаб показывает, как прочитал приказ, до перехода хода.
   understood(a){ if(a.k==='ev'||typeof Orders==='undefined') return ''; const p=Orders.of(a); if(!['offensive','encircle','defend','withdraw'].includes(p.kind)) return ''; return `<small class="understood${p.notes.length?' warn':''}">${p.source==='ai'?'Штаб понял так':'Понял так'}: ${esc(p.summary)}${p.notes.length?' '+esc(p.notes.join(' ')):''}${this._interpreting?' <em>уточняется…</em>':''}</small>`; },
@@ -498,6 +498,7 @@ const UI={
     ${body}
     <div class="sec-t" style="margin-top:20px;font-family:inherit">${th?'Использовано сегодня':'Осталось сегодня'}</div><div class="usage">${useRows}</div>
     <div class="note">Потрачено токенов сегодня: ${s.tok.toLocaleString('ru')}</div>
+    <div class="sec-t" style="margin-top:18px;font-family:inherit">Ход</div><label class="note" style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;margin-top:4px"><input type="checkbox" id="sTwoStep" ${TurnFlow.twoStep!==false?'checked':''} style="margin-top:3px"><span>Ход в два шага: ИИ-штаб сначала принимает решения, игра считает итоги, затем ИИ пишет выпуск по готовым итогам. Тексты точнее, ход — на один запрос дольше.</span></label>
     ${G&&this.screen==='game'?`<div class="sec-t" style="margin-top:18px;font-family:inherit">Проверка движка</div><div class="mf" style="justify-content:flex-start;margin-top:4px"><button class="btn ghost sm" id="sJournal">Поправки движка (${(G.journal||[]).length})</button>${typeof Corpus!=='undefined'&&Corpus.list().length?`<button class="btn ghost sm" id="sCorpus">Прогнать набор приказов (${Corpus.list().length}${Corpus.scenarios().length?' · сценариев: '+Corpus.scenarios().length:''})</button>`:''}</div>`:''}
     <div class="sec-t" style="margin-top:18px;font-family:inherit">Журнал запросов</div><div class="logt">${AI.log().slice().reverse().map(l=>`<div class="${l.ok?'':'e'}">${esc(l.t)} · ${esc(AI.pretty(l.m))} · ${l.s} с · ${l.ok?'ок':'ошибка'}${l.fr&&!/^stop$/i.test(l.fr)?' · '+esc(l.fr):''}${l.inT?' · вход '+l.inT:''}${l.outT?' · ответ '+l.outT:''}${l.thT?' · мысли '+l.thT:''}${l.err?' · '+esc(l.err):''}</div>`).join('')||'пусто'}</div>
     <div class="mf"><button class="btn ghost sm" id="sReset">Сбросить счётчики</button><button class="btn ghost" data-a="mclose">Отмена</button><button class="btn pri" id="sSave">Сохранить</button></div>`);
@@ -522,6 +523,7 @@ const UI={
         else { const names=await AI.listModels(k); const ch=AI.autoChains(names); if(ch.smart.length) $('#sSmart').value=ch.smart.join(', '); if(ch.lite.length) $('#sLite').value=ch.lite.join(', '); $('#sRes').innerHTML='<span style="color:#b8e0be">Ключ работает.</span> Найдено моделей: '+names.length+'. Цепочки обновлены — нажмите «Сохранить».'; }
       }catch(e){ $('#sRes').innerHTML='<span style="color:#f0a59e">'+esc(e.name==='TypeError'?(th?'Нет связи с сервером.':'Нет связи с Google. Включите VPN.'):e.message)+'</span>'; } };
     $('#sReset').onclick=()=>{ AI.resetToday(); this.settings(pv); };
+    if($('#sTwoStep')) $('#sTwoStep').onchange=e=>TurnFlow.setTwoStep(e.target.checked);
     if($('#sJournal')) $('#sJournal').onclick=()=>this.journal();
     if($('#sCorpus')) $('#sCorpus').onclick=()=>this.corpus();
     if(cpa&&NT){ const st=$('#pxSt'); const ref=async()=>{ const x=await NT.px.status(); if(!$('#pxSt')) return;

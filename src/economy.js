@@ -134,7 +134,7 @@ const Economy={
   for(const a of accepted){
    let r=issue.results.find(x=>x.n===a.n);if(!r){r={n:a.n};issue.results.push(r);}
    const own=String(r.text||'').trim();
-   if(a.error){Object.assign(r,{ok:'ошибка',kind:'civilian',text:own?(typeof TurnFlow!=='undefined'?TurnFlow.amend(own,a.error):own+' Поправка движка: '+a.error):a.error,error:a.error});if(own&&typeof TurnFlow!=='undefined')TurnFlow.note(issue,{kind:'order',n:a.n,what:'приказ '+a.n,asked:own.slice(0,200),applied:'не исполнен',reason:a.error});continue;}
+   if(a.error){Object.assign(r,{ok:'ошибка',kind:'civilian',text:own?(typeof TurnFlow!=='undefined'?(TurnFlow.informed?own:TurnFlow.amend(own,a.error)):own+' Поправка движка: '+a.error):a.error,error:a.error});if(own&&typeof TurnFlow!=='undefined')TurnFlow.note(issue,{kind:'order',n:a.n,what:'приказ '+a.n,asked:own.slice(0,200),applied:'не исполнен',reason:a.error});continue;}
    const row=rows.find(x=>x.tag===G.player)?.contributions.find(x=>a.id?x.id===a.id:x.kind===a.kind),completed=(issue.economicDone||[]).some(p=>p.tag===G.player&&(a.id?p.id===a.id:p.kind===a.kind));r.ok=own&&r.ok?r.ok:a.cancelled||completed?'успех':'частично';r.kind='civilian';r.reportedText=r.reportedText||r.text;
    const sg=x=>{const v=+(+x||0).toFixed(2);return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2);};
    r.details=`Оценка за ${days} дн.: `+(row?`ВВП ${sg(row.delta.gdp)} млрд $, инфляция ${sg(row.delta.inf)} п.п., стабильность ${sg(row.delta.st)}; бюджет ${sg(row.fiscal_balance_delta)} млрд $. `:'')+a.assumption+'.';

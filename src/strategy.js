@@ -201,7 +201,7 @@ const Strategy={
     // Orders.of — его разбор и используем, чтобы приказ исполнялся по тексту.
     const p=contract.plan||plan0||{};
     for(const rule of p.restrictions||[]){
-     const rows=[...(rule.targets||[]).map(name=>({kind:'target',name:Front.find(name).name,key:Front.norm(Front.find(name).name)})),...(rule.regions||[]).map(id=>({kind:'region',id,key:id})),...(rule.wide?[{kind:'all',key:'all'}]:[])];
+     const rows=[...(rule.targets||[]).map(name=>Front.find(name)).filter(Boolean).map(t=>({kind:'target',name:t.name,key:Front.norm(t.name)})),...(rule.regions||[]).map(id=>({kind:'region',id,key:id})),...(rule.wide?[{kind:'all',key:'all'}]:[])];
      state.exclusions=state.exclusions||[];
      // «Окружить Мариуполь, в город не входить»: a ban on the order's own
      // encirclement target forbids the assault, not the ring. A wide ban next
@@ -220,6 +220,11 @@ const Strategy={
     // p.kind undefined (контракт без плана): падаем в текстовую ветку ниже —
     // её план0 достроит географию из текста приказа.
     if(p.kind&&!['offensive','encircle'].includes(p.kind))continue;
+    // 2.0 beta 11 (siege-01, run #3): «Окружить Мариуполь, в город не входить»,
+    // next turn «Начать штурм Мариуполя» — a later order on the town lifts the
+    // earlier ban on it; a ban of this same turn still stands.
+    if(p.targets?.length){const key=n=>{const t=Front.find(n);return t?Front.norm(t.name):null;},named=new Set(p.targets.map(key).filter(Boolean)),banned=new Set((p.restrictions||[]).filter(r=>r.action==='ban').flatMap(r=>r.targets||[]).map(key).filter(Boolean));
+     state.exclusions=(state.exclusions||[]).filter(e=>!(e.kind==='target'&&named.has(e.key)&&!banned.has(e.key)&&e.text!==contract.source&&!(e.date>=from)));}
     const rs=p.wide?this.contactRegions(G.player):(p.regions||[]).slice(),ts=(p.targets||[]).filter(n=>!this.excluded(Front.find(n),G.player,p.kind==='encircle'?'encircle':null,true));
     if(!ts.length&&!rs.length)continue;
     // A region is the axis of the push only when the order is about it («по
@@ -344,7 +349,10 @@ const Strategy={
   // Repair crews and the fuel pool advance once per turn, after the damage of
   // this turn has already been read into GDP and supply.
   if(typeof Infra!=='undefined')for(const tag of new Set([G.player,...Game.enemies(G.player),...Object.keys(state.sides)]))Infra.turn(tag,days);
-  for(const control of issue.operationOrders||[]){let r=issue.results.find(r=>r.n===control.n);if(!r){r={n:control.n};issue.results.push(r);}r.kind='operation';r.ok='успех';r.text=`${control.status==='paused'?'Операция приостановлена':control.status==='cancelled'?'Операция отменена':'Параметры операции обновлены'}: ${control.title}. Приоритет: ${control.priority===2?'высокий':control.priority===.5?'низкий':'обычный'}.`;}
+  for(const control of issue.operationOrders||[]){let r=issue.results.find(r=>r.n===control.n);if(!r){r={n:control.n};issue.results.push(r);}r.kind='operation';r.ok='успех';
+   // 2.0 beta 11: the story author knew the change from the computed period.
+   if(typeof TurnFlow!=='undefined'&&TurnFlow.informed&&String(r.text||'').trim())continue;
+   r.text=`${control.status==='paused'?'Операция приостановлена':control.status==='cancelled'?'Операция отменена':'Параметры операции обновлены'}: ${control.title}. Приоритет: ${control.priority===2?'высокий':control.priority===.5?'низкий':'обычный'}.`;}
   issue.operations=JSON.parse(JSON.stringify(state.operations.filter(o=>o.by===G.player&&o.kind!=='war')));
   issue.programs=this.programs(G.player,issue.to);
   const questions=[];if(issue.resourceChanges.some(r=>r.tag===G.player&&r.stock<36))questions.push({key:'resources',text:'Боезапас ниже стоимости трёх районов массового удара. Решить, копить резерв или продолжать расход.',tab:'resources'});
