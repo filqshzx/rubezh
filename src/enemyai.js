@@ -140,13 +140,18 @@ const EnemyAI={
       // The cap keeps targets near the line; the belt-aware band (slow) holds
       // the real cost of the way at this period's pace (Front.advanceKm).
       const reach=Math.max(budget,Front.advanceKm(by,span)),band=this.band(by,budget),slow=this.slow(by,reach,span),enemyTags=new Set(enemies),candidates=[],sector=this.sector(by,date);
+      // 2.0 beta 13: a defending side stays on its own ground (Frontage.homeOnly).
+      const home=typeof Frontage==='undefined'||!Frontage.homeTest?null:Frontage.homeTest(by);
       for(const t of Operations.towns()){
         if(t.pop<8000)continue;
         if(!enemyTags.has(Operations.owner(t)))continue;
         if(sector&&!sector.some(p=>Front.km(p,[t.lon,t.lat])<=80))continue;
         if(halted(t))continue;
         const c=Combat.anchor(t);
-        if(c<0)continue;
+        if(c<0||home&&!home(c))continue;
+        // 2.0 beta 13: a town the player's side took less than three weeks ago
+        // is held by the grouping that took it (Frontage.fresh): no ping-pong.
+        if(typeof Frontage!=='undefined'&&Frontage.freshAt&&Frontage.freshAt(c,Operations.owner(t))>.25)continue;
         const plain=band.dist[c];
         if(!(plain>4&&plain<=budget))continue;
         const d=Math.max(plain,slow.dist[c]);

@@ -214,6 +214,8 @@ const Front={
   stopAnim(){ if(G&&G.front&&G.front._anim){G.front._anim.active=false;G.front._anim.idx=(G.front._anim.frames||[]).length-1;G.front._anim.t=1;} if(this._animTimer){ cancelAnimationFrame(this._animTimer); this._animTimer=null; } this._animState=null;Combat.invalidate();if(typeof MapV!=='undefined')MapV.dirty=true; },
   applyTurn(d,end,terrIds,acts=G.drafts||[]){ if(!this.ensure()) return {caps:[],terr:[]}; const rec=new Set(); this.terr();
     const from=G.date,days=Math.max(1,D.diff(from,end)),caps=[],arrows=[],rejected=[],records=[],engagements=[];
+    // 2.0 beta 13: captures of this period count as fresh at once (Frontage.fresh).
+    this._periodCaps=caps;
     if(typeof Military!=='undefined')Military.prepare(d,from,end,acts);
     Military.finalizeProjects(from);
     (terrIds||[]).forEach(([id,o])=>this.wholeRegion(id,o).forEach(i=>rec.add(i)));
@@ -295,7 +297,7 @@ const Front={
       }
       this.smooth(rec); this.pockets(rec); this.cleanGray(); sweep(stepEnd);
       snapCap();
-    } } finally { G.date=from; delete this._stepDays; delete this._movement; }
+    } } finally { G.date=from; delete this._stepDays; delete this._movement; delete this._periodCaps; }
     sweep(end);settle();
     G.front.rec=[...rec].filter(i=>this.own[i]!==255); G.front.arrows=arrows.slice(-40); G.front.caps=[...caps,...(G.front.caps||[])].slice(0,120); G.front.rejected=rejected; G.front.cityHistory=[...(G.front.cityHistory||[]),...records].slice(-240); G.front.rules=5;
     this.save();

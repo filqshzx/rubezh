@@ -13,6 +13,10 @@ const AI=(()=>{
   const fresh=()=>{ if(use.day!==dayPT()) use={day:dayPT(),n:{},dead:{},tok:0}; };
   const saveUse=()=>KV.setItem('pax_use',JSON.stringify(use));
   const stamps={};
+  // 2.0 beta 13: quiet repeats after «User location is not supported» are counted
+  // (scenario run #5: 45 s per turn against 32 s in run #4, the repeats were
+  // not seen anywhere); the run of the scenario set shows them per turn.
+  let regionRetries=0;
   const PR={th:{name:'TokenHarbor',url:()=>TH,key:()=>cfg.thKey,sm:'thSmart',li:'thLite'},cpa:{name:'Antigravity (CLIProxyAPI)',url:()=>window.NATIVE?window.NATIVE.px.info().url:(cfg.cpaUrl||'http://127.0.0.1:8317/v1').replace(/\/+$/,''),key:()=>window.NATIVE?window.NATIVE.px.info().key:cfg.cpaKey,sm:'cpaSmart',li:'cpaLite'}};
   const isTH=()=>!!PR[cfg.prov]; const P=()=>PR[cfg.prov]||PR.th; const PN=()=>P().name;
   const uk=m=>(cfg.prov==='cpa'?'cpa:':'')+m;
@@ -147,7 +151,7 @@ const AI=(()=>{
             // 2.0 beta 12: the refusal comes and goes with the VPN route (scenario
             // run #4: 6 turns of 37, the next turn went through): two quiet
             // retries of the same model before the turn fails.
-            if(region<2){ region++; const w=(window.AI_REGION_PAUSE||[3000,10000])[region-1]||0; onStatus('Сервис ИИ отклонил регион подключения — повтор через '+Math.round(w/1000)+' с…',m); await sleep(w); tr--; continue; }
+            if(region<2){ region++; regionRetries++; const w=(window.AI_REGION_PAUSE||[3000,10000])[region-1]||0; onStatus('Сервис ИИ отклонил регион подключения — повтор через '+Math.round(w/1000)+' с…',m); await sleep(w); tr--; continue; }
             const regionError=new Error('Сервис ИИ отклонил регион подключения (User location is not supported). Это не ошибка лимита. Проверьте VPN/прокси, через который подключается CLIProxyAPI, затем повторите ход.');
             regionError.status=e.status;throw regionError;
           }
@@ -168,5 +172,5 @@ const AI=(()=>{
     throw last||new Error(isTH()?(cfg.prov==='cpa'?'Все модели через CLIProxyAPI недоступны (квота или ошибка). Проверьте окно прокси или нажмите «Сбросить счётчики».':'Все модели TokenHarbor недоступны. Проверьте, что бесплатные модели включены в кабинете, или нажмите «Сбросить счётчики» в настройках.'):'Все модели исчерпали дневной лимит. Лимиты обновятся в полночь по тихоокеанскому времени (≈10:00 МСК).');
   }
   function stats(){ fresh(); const s=S().reduce((a,m)=>a+left(m),0), l=Lc().reduce((a,m)=>a+left(m),0); return {th:isTH(),prov:cfg.prov,pname:isTH()?PN():'Gemini',smart:s,lite:l,tok:use.tok||0,per:[...new Set([...S(),...Lc()])].map(m=>({m,name:pretty(m),used:use.n[uk(m)]||0,lim:rpd(m),left:left(m),dead:blocked(m),kind:kindOf(m)}))}; }
-  return {cfg:()=>cfg,set(o){Object.assign(cfg,o);save();},listModels,listTH,chains:()=>({smart:S(),lite:Lc()}),autoChains,call,stats,pretty,parseJSON,resetToday(){use={day:dayPT(),n:{},dead:{},tok:0};saveUse();},onStatus(f){onStatus=f;},log:()=>log,hasKey:()=>!!(cfg.prov==='cpa'?true:isTH()?cfg.thKey:cfg.key)||!!window.AI_MOCK};
+  return {cfg:()=>cfg,set(o){Object.assign(cfg,o);save();},listModels,listTH,chains:()=>({smart:S(),lite:Lc()}),autoChains,call,stats,pretty,parseJSON,resetToday(){use={day:dayPT(),n:{},dead:{},tok:0};saveUse();},onStatus(f){onStatus=f;},log:()=>log,retries:()=>regionRetries,hasKey:()=>!!(cfg.prov==='cpa'?true:isTH()?cfg.thKey:cfg.key)||!!window.AI_MOCK};
 })();

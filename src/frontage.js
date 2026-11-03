@@ -29,8 +29,46 @@ const Frontage={
  fortified(i,holder){if(!(i>=0))return 0;const B=this.belt(),v=B.s[i];return v&&B.g[i]===this.group(holder)?v:0;},
  // Cost multiplier of hostile cell i for an attacker whose ordinary pace is
  // `pace` km/day: the belt (ratio^s) or the depth of the defence (pace/CAP).
- slowdown(i,holder,pace){if(!(i>=0))return 1;const B=this.belt();if(!B.s[i]&&!B.z[i]||B.g[i]!==this.group(holder))return 1;
+ // 2.0 beta 13: for the staff's band and the route, a town of the player's side
+ // taken less than FRESH days ago (Frontage.fresh) costs ratio^w as well.
+ slowdown(i,holder,pace){const w=this.freshAt(i,holder);return Math.max(this.beltSlow(i,holder,pace),w>0?Math.pow(Math.max(1,pace/this.P0),w):1);},
+ beltSlow(i,holder,pace){if(!(i>=0))return 1;const B=this.belt();if(!B.s[i]&&!B.z[i]||B.g[i]!==this.group(holder))return 1;
   return Math.max(B.s[i]?Math.pow(Math.max(1,pace/this.P0),B.s[i]):1,B.z[i]?Math.max(1,pace/this.CAP):1);},
+ // 2.0 beta 13 (scenario run #5): the grouping that has just taken a town holds
+ // it. In nearly every scenario Волноваха, Донское, Счастье, Славяносербск,
+ // taken by ДНР and ЛНР in the first week, went back to ВСУ a week later and
+ // were taken again after that; Херсон was lost a fortnight after its capture
+ // (control-01), Курахово was taken and lost the same week (siege-01). The
+ // counter-attack of the AI staff and the model's own front plans went for the
+ // freshest losses (EnemyAI.momentum). A town of the player's side captured less
+ // than FRESH days ago gives its cells (the urban core and 4 km round it; 5 km
+ // for a village) a weight w = 1 − age/FRESH. Such a cell costs an attacker 2w
+ // of the period's budget (apply): none is retaken in the first two weeks, one
+ // or two in the third; there is no wearing down as on the belt. The staff does
+ // not plan a counter-attack on such a town (EnemyAI.plans), and a siege of it
+ // goes slower (Combat.siegePower). The player's own attacks are not affected.
+ FRESH:28,
+ NONE:Object.freeze([]),
+ fresh(){const F=Front,n=F.own.length,caps=G.front?.caps||this.NONE,pc=F._periodCaps||null,me=G.player,m=this._fresh;
+  if(m&&m.g===G&&m.date===G.date&&m.caps===caps&&m.nc===caps.length&&m.pc===pc&&m.npc===(pc?pc.length:0)&&m.n===n&&m.wars===G.wars&&m.nw===(G.wars||[]).length&&m.me===me)return m;
+  const side=F.side(me),w=new Float32Array(n),last=new Map();
+  if(!this._townMap||this._townMap.src!==F.F){this._townMap={src:F.F,map:new Map()};if(typeof Operations!=='undefined')for(const t of Operations.towns())this._townMap.map.set(F.norm(t.name),t);}
+  for(const c of [...caps,...(pc||[])]){if(!c||(c.state||'captured')!=='captured'||!c.date||!Number.isFinite(+c.lon)||!Number.isFinite(+c.lat))continue;const age=D.diff(c.date,G.date);if(!(age>=0))continue;
+   const k=F.norm(c.n||''),r=last.get(k);if(!r||age<r.age||age===r.age&&side.has(c.by))last.set(k,{c,age});}
+  if(n)for(const [k,{c,age}] of last){if(!side.has(c.by)||age>=this.FRESH)continue;const a=Combat.anchor({lon:+c.lon,lat:+c.lat});if(a<0||!side.has(G.front.tags[F.own[a]]))continue;
+   const t=this._townMap.map.get(k),pop=t?t.pop||0:0,v=1-age/this.FRESH;for(const i of Combat.disk(a,pop>=8000?Combat.coreRadius({pop})+4:5))if(v>w[i])w[i]=v;}
+  return this._fresh={g:G,date:G.date,caps,nc:caps.length,pc,npc:pc?pc.length:0,n,wars:G.wars,nw:(G.wars||[]).length,me,side,w};},
+ // Weight 0..1 of a fresh capture in cell i for the side holding it.
+ freshAt(i,holder){if(!(i>=0)||!G.front)return 0;const f=this.fresh();return f.side.has(holder)&&f.w[i]||0;},
+ // 2.0 beta 13 (stop-01, run #5): a defending side of the AI fights on its own
+ // ground. After a pause the counter-attack of ВСУ took Шебекино and Новая
+ // Таволжанка in Белгородская область. A side of the AI that defends against
+ // the player's coalition does not cross the state border: its targets and the
+ // cells it takes lie in the regions of its own state (Game.regById[id].c).
+ homeOnly(by){if(!by||by===G.player||!G.wars)return false;const me=Front.side(G.player);if(me.has(by))return false;return G.wars.some(w=>w.b.includes(by)&&w.a.some(t=>me.has(t)));},
+ homeTest(by){if(!this.homeOnly(by))return null;const F=Front,side=F.side(by);if(!this._home||this._home.regs!==F.F.regs)this._home={regs:F.F.regs,c:F.F.regs.map(id=>Game.regById[id]?.c)};const c=this._home.c;return i=>i>=0&&F.reg[i]>=0&&side.has(c[F.reg[i]]);},
+ HOME:'обороняющаяся сторона не переходит государственную границу',
+ HELD:'занятые недавно позиции удерживает наступавшая группировка: за период линия не сдвинулась',
  // Accumulated effort of an attacking group against belt cells (fraction of
  // a cell's cost already paid in earlier periods).
  wear(ag){const B=G.front.breach||{},turn=G.front.turn||0,m=new Map();for(const k in B){const r=B[k];if(r&&r[0]===ag)m.set(+k,r[3]===turn?r[2]:r[1]);}return m;},
@@ -50,7 +88,7 @@ const Frontage={
   const searchKm=Math.min(440,Math.max(260,maxKm*1.7)),src=C.sources(t,by,o,searchKm,full);if(src.error)return F.reject(src.error);
   const movementKey=[...side].sort().join(',');let spent=null;
   if(F._movement){spent=F._movement.get(movementKey);if(!spent){spent=new Float64Array(F.own.length);F._movement.set(movementKey,spent);}}
-  const core=C.coreRadius(t),cm=C.guard(t),allowed=i=>F.pass(i)&&(side.has(G.front.tags[F.own[i]])||en.has(G.front.tags[F.own[i]]))&&(!cm[i]||side.has(G.front.tags[F.own[i]]))&&(type!=='encircle'||!this.hold(t,i)),starts=type==='encircle'?C.disk(c,core+12).filter(i=>allowed(i)&&!side.has(G.front.tags[F.own[i]])):[c];
+  const core=C.coreRadius(t),cm=C.guard(t),home=this.homeTest(by),allowed=i=>F.pass(i)&&(side.has(G.front.tags[F.own[i]])||en.has(G.front.tags[F.own[i]]))&&(!cm[i]||side.has(G.front.tags[F.own[i]]))&&(type!=='encircle'||!this.hold(t,i))&&(!home||side.has(G.front.tags[F.own[i]])||home(i)),starts=type==='encircle'?C.disk(c,core+12).filter(i=>allowed(i)&&!side.has(G.front.tags[F.own[i]])):[c];
   // 2.0 beta 6: ring cells already ours (Сартана, Мангуш taken first) are not
   // starts: the route goes to the part of the ring still to close (corpus #5, ground-02).
   if(!starts.length){const st=C.state(t,by,{})||{};
@@ -91,9 +129,11 @@ const Frontage={
   // 2.0 beta 10: a cell of the prepared belt costs ratio^s of an ordinary one
   // (ratio = ordinary pace / positional pace). The budget left before such a
   // cell is not lost: it wears the positions down for the next period.
-  const ag=this.group(by),wear=this.wear(ag),pressed=new Map();
-  for(let h=0;h<q.length;h++){const i=q[h];for(const j of F.N4(i)){if(!domain[j])continue;const friendly=side.has(G.front.tags[F.own[j]]),terrain=friendly?1:Math.min(2.2,.70+.30*Math.sqrt(F.stepCost(j))),base=F.km(F.cellLL(i),F.cellLL(j))*terrain,m=friendly?1:this.slowdown(j,G.front.tags[F.own[j]],pace),whole=base*m,cost=m>1?whole*(1-(wear.get(j)||0)):base,nd=travel[i]+cost;
-   if(nd>maxKm){if(m>1.05){const v=(maxKm-travel[i])/whole;if(v>(pressed.get(j)||0))pressed.set(j,v);}continue;}
+  // 2.0 beta 13: a fresh capture of the player's side (Frontage.fresh) costs 2w
+  // of the budget on top, without wear.
+  const ag=this.group(by),wear=this.wear(ag),pressed=new Map(),held=new Set();
+  for(let h=0;h<q.length;h++){const i=q[h];for(const j of F.N4(i)){if(!domain[j])continue;const friendly=side.has(G.front.tags[F.own[j]]),terrain=friendly?1:Math.min(2.2,.70+.30*Math.sqrt(F.stepCost(j))),base=F.km(F.cellLL(i),F.cellLL(j))*terrain,m=friendly?1:this.beltSlow(j,G.front.tags[F.own[j]],pace),whole=base*m,fw=friendly?0:this.freshAt(j,G.front.tags[F.own[j]]),cost=(m>1?whole*(1-(wear.get(j)||0)):base)+(fw>0?2*fw*maxKm:0),nd=travel[i]+cost;
+   if(nd>maxKm){if(fw>0)held.add(j);else if(m>1.05){const v=(maxKm-travel[i])/whole;if(v>(pressed.get(j)||0))pressed.set(j,v);}continue;}
    if(nd+1e-6>=travel[j])continue;travel[j]=nd;reachable.add(j);q.push(j);}}
   const reached=reachable.has(c);let plan=[...reachable].filter(i=>en.has(G.front.tags[F.own[i]]));
   // A defended city centre is not painted by a broad advance. The assault has
@@ -104,12 +144,12 @@ const Frontage={
    cityHeld=!siege.done;
    if(cityHeld)plan=plan.filter(i=>!this.hold(t,i));
   }
-  if(!plan.length&&!cityHeld){this.press(pressed,ag,plan);if(pressed.size){F.lastDiagnostics={...F.lastDiagnostics,reasons:['fortified'],fortified:true};return F.reject([...pressed.keys()].some(j=>this.fortified(j,G.front.tags[F.own[j]]))?'подготовленная оборона на рубеже 2014 года: за период линия не сдвинулась, позиции противника изматываются':'эшелонированная оборона: за период линия не сдвинулась, позиции противника изматываются');}return F.reject('участок фронта не достиг цели с учётом местности');}
+  if(!plan.length&&!cityHeld){this.press(pressed,ag,plan);if(pressed.size||held.size){F.lastDiagnostics={...F.lastDiagnostics,reasons:[held.size&&!pressed.size?'fresh':'fortified'],fortified:true};const ks=[...pressed.keys()];return F.reject(ks.some(j=>this.fortified(j,G.front.tags[F.own[j]]))?'подготовленная оборона на рубеже 2014 года: за период линия не сдвинулась, позиции противника изматываются':held.size?this.HELD:'эшелонированная оборона: за период линия не сдвинулась, позиции противника изматываются');}return F.reject('участок фронта не достиг цели с учётом местности');}
   // Validate the complete plan before any owner changes. Every new cell has an N4 land path.
   const k=F.ti(by);plan.forEach(i=>{F.own[i]=k;if(spent)spent[i]=travel[i];delete F.gray()[i];});this.press(pressed,ag,plan);if(!Number.isInteger(o.engineCell))C.objective(t,by,type);C.invalidate();
   if(side.has(G.front.tags[F.own[c]]))C.clearSiege(t);
   const diagnostics={...F.lastDiagnostics,distanceKm:+distance.toFixed(1),reached:reached&&!cityHeld,changedCells:plan.length,terrainFactor:+(frontPath.reduce((n,i)=>n+Math.min(2.2,.70+.30*Math.sqrt(F.stepCost(i))),0)/frontPath.length).toFixed(2)};
-  diagnostics.reasons=[];if(!reached||cityHeld){if(cityHeld)diagnostics.reasons.push('garrison');if(strategy.logisticsDamage>.03)diagnostics.reasons.push('logistics');if(strategy.fatigue>15)diagnostics.reasons.push('fatigue');if(balance.multiplier<.95)diagnostics.reasons.push('resistance');if(diagnostics.terrainFactor>1.2)diagnostics.reasons.push('terrain');if(strategy.allocation<.99)diagnostics.reasons.push('allocation');if(distance>maxKm)diagnostics.reasons.push('time');if(pressed.size)diagnostics.reasons.unshift('fortified');if(!diagnostics.reasons.length)diagnostics.reasons.push('terrain');}
+  diagnostics.reasons=[];if(!reached||cityHeld){if(cityHeld)diagnostics.reasons.push('garrison');if(strategy.logisticsDamage>.03)diagnostics.reasons.push('logistics');if(strategy.fatigue>15)diagnostics.reasons.push('fatigue');if(balance.multiplier<.95)diagnostics.reasons.push('resistance');if(diagnostics.terrainFactor>1.2)diagnostics.reasons.push('terrain');if(strategy.allocation<.99)diagnostics.reasons.push('allocation');if(distance>maxKm)diagnostics.reasons.push('time');if(pressed.size)diagnostics.reasons.unshift('fortified');if(held.size)diagnostics.reasons.unshift('fresh');if(!diagnostics.reasons.length)diagnostics.reasons.push('terrain');}
   if(cityHeld&&siege)diagnostics.siege={progress:siege.progress,need:siege.need,days:siege.days};
   const sectors=G.front.sectors||(G.front.sectors=[]),record={by,name:t.name,origin:ll,aim:[t.lon,t.lat],width:Math.round(half*2),depth:Math.round(depth),date:G.date,turn:G.front.turn||0,type,balance,diagnostics};sectors.push(record);G.front.sectors=sectors.slice(-60);
   const state=C.state(t,by,{})||{};if(cityHeld)state.status='assault';else if(!reached&&type!=='encircle'&&state.status==='inactive')state.status='advancing';

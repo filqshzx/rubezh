@@ -17,7 +17,14 @@ const Operations={
  towns(){
   if(this._towns&&this._townData===Front.F)return this._towns;
   this._townData=Front.F;const names=new Set();
-  return this._towns=Front.F.towns.filter(q=>q[3]>=5000&&/[А-Яа-яЁё]/.test(q[0])).map(q=>({name:q[0],lon:q[1],lat:q[2],pop:q[3]})).filter(t=>{const n=Front.norm(t.name),c=Combat.anchor(t);if(c<0||names.has(n))return false;names.add(n);return true;});
+  // 2.0 beta 13 (scenario run #5): one place twice in the list gave two rows in
+  // one report («Меловое; Мілове», «Шебекино; Город Шебекино»), and a district
+  // («Ханжонківський район») was a town of 53 thousand people. A name in the
+  // Ukrainian spelling or with «Город» in front, within 1.5 km of a town in the
+  // Russian spelling, is that town; a district is no town.
+  const mark=q=>/[іїєґІЇЄҐ]/.test(q[0])||/^Город\s/.test(q[0]),ru=Front.F.towns.filter(q=>q[3]>=3000&&/[А-Яа-яЁё]/.test(q[0])&&!mark(q)),
+   twin=q=>mark(q)&&ru.some(r=>Math.abs(r[1]-q[1])<.05&&Math.abs(r[2]-q[2])<.03&&Front.km([r[1],r[2]],[q[1],q[2]])<=1.5);
+  return this._towns=Front.F.towns.filter(q=>q[3]>=5000&&/[А-Яа-яЁё]/.test(q[0])&&!/(?:^|\s)район$/i.test(q[0])&&!twin(q)).map(q=>({name:q[0],lon:q[1],lat:q[2],pop:q[3]})).filter(t=>{const n=Front.norm(t.name),c=Combat.anchor(t);if(c<0||names.has(n))return false;names.add(n);return true;});
  },
  neighbors(t){
   return this.towns().map(q=>({q,km:Front.km([t.lon,t.lat],[q.lon,q.lat])})).filter(x=>x.km>1&&x.km<=95).sort((a,b)=>a.km-b.km).slice(0,6).map(({q,km})=>{

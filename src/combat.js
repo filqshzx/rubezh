@@ -59,7 +59,11 @@ const Combat={revision:0,_view:null,_mesh:null,_rear:{},
   const intel=typeof Intelligence==='undefined'?1:Intelligence.modifier(by,t,G.date);
   const focus=o.type==='capture'?1.35:o.type==='area'?.8:1;
   const enc=this.state(t,by,{})?.status==='encircled'?1.8:1;
-  return Math.max(.15,balance*(.6+ready/150)*intel*focus*enc);
+  // 2.0 beta 13: a town of the player's side taken less than four weeks ago is
+  // held by the grouping that took it (Frontage.fresh): Херсон, taken on 2
+  // March, fell to the counter-attack on 17 March in run #5 (control-01).
+  const fresh=typeof Frontage==='undefined'||!Frontage.freshAt?0:Frontage.freshAt(this.anchor(t),def);
+  return Math.max(.15,balance*(.6+ready/150)*intel*focus*enc)*(1-.8*fresh);
  },
  siege(t,by,days,o={}){
   const key=Front.norm(t.name),all=G.front.siege||(G.front.siege={});
@@ -78,7 +82,9 @@ const Combat={revision:0,_view:null,_mesh:null,_rear:{},
  },
  siegeInfo(t){const r=(G.front.siege||{})[Front.norm(t.name)];return r?{progress:+Math.min(r.progress,r.need).toFixed(1),need:r.need,days:r.days||0,since:r.since}:null;},
  clearSiege(t){const all=G.front.siege;if(all)delete all[Front.norm(t.name)];},
- apply(t,by,size,o={}){const F=Front;F.lastReject=null;F.terr();const type=this.type(o),k=F.ti(by),side=F.side(by),en=new Set(Game.enemies(by)),c=this.anchor(t);if(c<0)return F.reject('цель вне проходимой боевой сетки');if(!en.size)return F.reject('нет противника');const owner=G.front.tags[F.own[c]];if(type==='capture'&&side.has(owner))return F.reject('Город уже под контролем');if(!side.has(owner)&&!en.has(owner))return F.reject('нейтральная территория');const R=type==='area'?Math.max(4,Math.min(40,+o.radius_km||10)):this.radius(t,size),changed=[],grays=[];
+ apply(t,by,size,o={}){const F=Front;F.lastReject=null;F.terr();const type=this.type(o),k=F.ti(by),side=F.side(by),en=new Set(Game.enemies(by)),c=this.anchor(t);if(c<0)return F.reject('цель вне проходимой боевой сетки');if(!en.size)return F.reject('нет противника');const owner=G.front.tags[F.own[c]];if(type==='capture'&&side.has(owner))return F.reject('Город уже под контролем');if(!side.has(owner)&&!en.has(owner))return F.reject('нейтральная территория');
+  // 2.0 beta 13: a defending side of the AI stays on its own ground (Frontage.homeOnly).
+  if(typeof Frontage!=='undefined'&&Frontage.homeTest&&!side.has(owner)){const home=Frontage.homeTest(by);if(home&&!home(c))return F.reject(Frontage.HOME);}const R=type==='area'?Math.max(4,Math.min(40,+o.radius_km||10)):this.radius(t,size),changed=[],grays=[];
   if(type==='contest'){const {dist,sp}=this.contactBand(by),area=this.disk(c,Math.min(R+8,18)),eligible=new Set(area.filter(i=>dist[i]<=8&&en.has(G.front.tags[F.own[i]]))),q=[],live=new Set();eligible.forEach(i=>{if(sp[i]===2||F.N4(i).some(j=>sp[j]===1)){live.add(i);q.push(i);}});for(let h=0;h<q.length;h++)for(const j of F.N4(q[h]))if(eligible.has(j)&&!live.has(j)){live.add(j);q.push(j);}if(!live.size)return F.reject('бой вне полосы соприкосновения');const GR=F.gray(),GB=G.front.gb||(G.front.gb={});live.forEach(i=>{GR[i]=(G.front.turn||0)+2;GB[i]=k;grays.push(i);});this.objective(t,by,type);this.invalidate();return {type,changed,grays,from:null};}
   // Десант у крупного города — плацдарм на берегу рядом, а не сразу центр:
   // сам город потом берут штурмом.

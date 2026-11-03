@@ -437,6 +437,16 @@ const TurnFlow={
   }
   return [...new Set(out)].slice(-16);
  },
+ // 2.0 beta 13 (reward-01, run #5): «Переброшенные из-под Мелитополя части
+ // успешно овладели посёлком Весёлое, городами Энергодар и Днепрорудное»: the
+ // checker read «Мелитополя» as a claim to take the town again and cut the whole
+ // sentence, the player saw only its tail. A town named as the starting point of
+ // a move (из-под, от, со стороны, с направления, из района, с рубежа, с позиций;
+ // «из» unless the clause tells of driving the enemy out) is not claimed there.
+ ORIGIN:/(?<![\p{L}-])(?:[Ии]з-под|[Оо]т|[Сс]о\s+стороны|[Сс]\s+направлени[яе]|[Ии]з\s+района|[Ии]з\s+окрестностей|[Сс]\s+рубеж(?:а|ей)|[Сс]\s+позици(?:й|и)(?:\s+(?:у|под|в\s+районе))?)\s+(?:(?:города|г\.|посёлка|поселка|села|пгт)\s+)?\p{Lu}\p{Ll}[\p{L}-]*(?:\s+\p{Lu}\p{Ll}[\p{L}-]*)?/gu,
+ unorigin(text){let s=String(text||'').replace(this.ORIGIN,' ');
+  if(!/выбил|выбит|вытесн|изгна|выдавил|выгнал|выгон|очистил/i.test(s))s=s.replace(/(?<![\p{L}-])[Ии]з\s+(?:(?:города|посёлка|поселка|села)\s+)?\p{Lu}\p{Ll}[\p{L}-]*(?:\s+\p{Lu}\p{Ll}[\p{L}-]*)?/gu,' ');
+  return s;},
  // Territorial claims in a text, each checked against the map at the end of
  // the period. ok:false marks a claim the map does not confirm.
  claimsIn(text,fallback,iss){
@@ -444,10 +454,12 @@ const TurnFlow={
   if(!this.claim(text)&&!denial(text))return out;
   for(const sentence of text.split(/(?<=[.!?])\s+|\n+/)){
    if(!this.claim(sentence)&&!denial(sentence))continue;if(!this.targets(sentence).length)continue;
-   const lead=this.subjectAt(sentence),seen=new Set(),rows=this.clauses(sentence),lone=this.targets(sentence);let carry=null;
+   // 2.0 beta 13: a town named only as the starting point is not claimed (unorigin).
+   const free=(x,list)=>{const k=this.targets(this.unorigin(x));return list.filter(t=>k.some(u=>u.name===t.name));};
+   const lead=this.subjectAt(sentence),seen=new Set(),rows=this.clauses(sentence),lone=free(sentence,this.targets(sentence));let carry=null;
    // 2.0 beta 8: a clause names only towns its sentence names — the sentence knows
    // its capitalisation; a lower-case clause alone took «была» for Біла (corpus #7, ground-09).
-   const named0=r=>this.targets(r.text).filter(t=>lone.some(l=>l.name===t.name));
+   const named0=r=>free(r.text,this.targets(r.text).filter(t=>lone.some(l=>l.name===t.name)));
    // «Первый штурм Харькова не удался, но к 2 марта город был взят»: the sentence tells the outcome itself.
    const told=rows.some(r=>(r.kind==='captured'||r.kind==='encircled')&&!named0(r).length);
    for(const row of rows){
