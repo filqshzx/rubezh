@@ -1,5 +1,9 @@
 const assert=require('assert'),{run,c}=require('./harness')();let passed=0;
 function test(name,fn){run('Game.newGame("RUS","normal");Front.ensure();Front.terr()');fn();passed++;console.log('PASS',name);}
+// 2.0 beta 14: the defending side returns only the ground it held before the war
+// (Frontage.homeTest). At the opening position Russia holds nothing beyond the
+// pre-war line, so the Ukrainian staff needs ground of its own to counter-attack.
+const seedKherson=()=>run(`(()=>{const F=Front,a=Combat.anchor(Front.find('Херсон')),k=F.ti('RUS');for(const i of Combat.disk(a,14))if(F.pass(i)&&G.front.tags[F.own[i]]==='UKR')F.own[i]=k;Combat.invalidate();for(const x in EnemyAI._memo||{})delete EnemyAI._memo[x];})()`);
 
 test('Ранняя Украина не наступает: готовность ниже российской',()=>{
  const early=run('({ukr:Front.readiness("UKR","2022-03-01"),rus:Front.readiness("RUS","2022-03-01")})');
@@ -39,6 +43,7 @@ test('Со временем Украина переходит к контрат�
 
 test('Генштаб противника предлагает планы, а не двигает карту напрямую',()=>{
  run('G.date="2022-11-01";EnemyAI.ensure(G.date)');
+ seedKherson();
  const plans=run('Maneuvers.campaignPlans(G.date,7,[])');
  const ukr=plans.filter(p=>p.by==='UKR');
  assert(ukr.length>0,'Украина должна предложить контратаку');
@@ -50,6 +55,7 @@ test('Генштаб противника предлагает планы, а н
 
 test('Планы противника проходят те же проверки снабжения',()=>{
  run('G.date="2022-11-01";G.front.campaignSimulation=true;EnemyAI.ensure(G.date)');
+ seedKherson();
  const issue=run('Game.apply({front:[]},"w","2022-11-08",[])');
  assert(issue.frontPlan.some(o=>o.by==='UKR'));
  const before=run('G.front.c');

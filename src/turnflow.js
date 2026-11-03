@@ -38,6 +38,8 @@ const TurnFlow={
   // «были» — Біла; «высокий» — Високий; «береговой» — Берегово; «лимана» — Лиман.
   const ordinary=/^(?:бил|била|било|били|висок\p{L}*|берегов\p{L}*|лиман\p{L}*|авангард\p{L}*|броск\p{L}*|порог\p{L}*)$/u;
   // «Северное крыло», «Южное направление»: an adjective with its noun, not a town.
+  // 2.0 beta 14 (scenario run #6): «вышли к Днепру», «вдоль Днепра», группировка
+  // «Днепр» — the river and the grouping, not the city 200 km away.
   const noun=/^(?:крил|направлен|фланг|группиров|командован|обединен|соединен|охват|клещ|фас|кольц|полукольц|участ|наступлен|оборон|побереж|сектор|раион|част|колонн|воиск|сил|бригад|дивизи|арми|округ|флот|отряд|звен|плеч|фронт|оси|ос$|рубеж|выступ|берег|склон|мор|окраин|пригород|предмест|ветр|ветк|полос|крил)/;
   tokens.forEach((w,i)=>{const k=w.slice(0,2);if(!byPre.has(k))byPre.set(k,[]);byPre.get(k).push(i);});
   for(const {q,key,multi,al} of this._aliases()){if(q[3]<3000&&!known.has(key))continue;
@@ -47,7 +49,7 @@ const TurnFlow={
    const common=/(?:ск|цк)(?:ий|ое|ая)$|(?:ый|ое|ье)$/i.test(q[0]);
    const match=al.some(({a,stem,ends,ua})=>{const cand=byPre.get(stem.slice(0,2));
     const h=cand?cand.filter(i=>{const w=tokens[i];if(!w.startsWith(stem)||!ends.has(w.slice(stem.length)))return false;if(ordinary.test(w)&&/^\p{Ll}/u.test(words[i]||''))return false;if(common&&!/^\p{Lu}/u.test(words[i]||''))return false;
-     if(ua&&!/[іїєґ]/i.test(words[i]||''))return false;if(prose&&q[3]<30000&&!/^\p{Lu}/u.test(words[i]||''))return false;if(common&&noun.test(tokens[i+1]||'')&&/^\p{Ll}/u.test(words[i+1]||''))return false;const before=tokens.slice(Math.max(0,i-3),i).join(' ');if(stem==='днепр'&&/рек|берег|форсир|переправ|через|за$/.test(before)&&!/город/.test(before))return false;return true;}):[];
+     if(ua&&!/[іїєґ]/i.test(words[i]||''))return false;if(prose&&q[3]<30000&&!/^\p{Lu}/u.test(words[i]||''))return false;if(common&&noun.test(tokens[i+1]||'')&&/^\p{Ll}/u.test(words[i+1]||''))return false;const before=tokens.slice(Math.max(0,i-3),i).join(' ');if(stem==='днепр'&&/[«"„“]\s*$/.test(text.slice(Math.max(0,spans[i].index-2),spans[i].index)))return false;if(stem==='днепр'&&/рек|берег|форсир|переправ|через|за$|вдол|(?:^| )(?:к|ко|до)$|излучин|плацдарм|мост|плотин|дамб|водохран|поим|русл|низов|усте|устя|устю|группиров|соединен|корпус|отг$/.test(before)&&!/город/.test(before))return false;return true;}):[];
     if(h.length){hits.push(...h);return true;}
     // Geographic adjectives count only with a local operational noun. A
     // nationality (e.g. «украинской армии») never supplies a city target.
@@ -395,7 +397,10 @@ const TurnFlow={
   for(const o of Array.isArray(d.front)?d.front:[]){
    if(!o||!o.from)continue;const by=Game.tag(o.by),fs=String(o.from).trim().replace(/^(от|из|со?)\s+/i,'');if(!by||!fs){o.from=null;continue;}
    if(Game.tag(fs)||/^(беларус|белорус|росси|украин|крым)/i.test(fs)||Front.F.regs.includes(fs)||/област|обл\.?$|край|республик/i.test(fs))continue;
-   const fp=Front.find(fs,null,o.from_lat,o.from_lon),t=Front.find(o.place,o.region,o.lat,o.lon);
+   // 2.0 beta 14 (scenario run #6, control-01): «Взять Херсон» из Армянска came
+   // with the coordinates of Херсон; the name alone is the town the side holds.
+   let fp=Front.find(fs,null,o.from_lat,o.from_lon);const t=Front.find(o.place,o.region,o.lat,o.lon),named=Front.find(fs);
+   if(named&&fp&&named!==fp&&typeof Operations!=='undefined'&&Front.side(by).has(Operations.owner(named))&&!Front.side(by).has(Operations.owner(fp))){fp=named;o.from_lat=named.lat;o.from_lon=named.lon;}
    const bad=!fp?'исходный пункт не найден на карте':typeof Operations!=='undefined'&&!Front.side(by).has(Operations.owner(fp))?'исходный пункт не у наступающей стороны':t&&Front.km([fp.lon,fp.lat],[t.lon,t.lat])>260?'исходный пункт на другом участке фронта':null;
    // «Взять Херсон, затем из Херсона — на Николаев»: the source is taken earlier
    // in the same period. It is checked again when the operation runs.
@@ -636,6 +641,26 @@ const TurnFlow={
    this.note(iss,{kind:'claim',n:r.n,what:names.join(', '),asked:xs.map(x=>this.refuted(x)).join(' ').slice(0,300),applied:'взят',reason:why});
   }
  },
+ // 2.0 beta 14 (scenario run #6, control-01): Херсон fell in the third week,
+ // but the order waiting for «Херсон взят» kept the model's report «Херсон не
+ // взят, в городе продолжаются штурмовые действия», written before the engine
+ // counted the period. A waiting order whose conditions the engine checks
+ // itself (a date, a town held, a figure, another order) and which hold at the
+ // end of the period gets the engine's report: it starts next turn.
+ pendingReports(iss){
+  if(typeof Intent==='undefined'||!Intent.conditionMet)return;
+  for(const r of G.assignments||[]){
+   if(r.mode!=='execute'||r.dispatched||r.kind==='initiative'||!['pending','blocked'].includes(r.status)||!r.authorization||!(r.conditions||[]).length)continue;
+   const c=JSON.parse(JSON.stringify(r.authorization));Intent.arm(c);const checks=c.prerequisites||[];
+   if(!r.conditions.every((x,i)=>{const rows=checks.filter(p=>p&&p.condition===i+1);return rows.length===1&&['date','control','assignment','stat'].includes(rows[0].type)&&Intent.conditionMet(rows[0]);}))continue;
+   const many=r.conditions.length>1,text=`${many?'Условия':'Условие'} «${r.conditions.join('; ')}» ${many?'выполнены':'выполнено'} к концу периода: поручение вступит в силу со следующего хода, в этом периоде оно не исполнялось.`;
+   if(r.report===text)continue;const old=r.report;r.report=text;r.date=iss.to||r.date;
+   r.history=r.history||[];r.history.push({issue:iss.n,date:iss.to||G.date,status:r.status,text,engine:true});
+   (iss.assignmentChanges=iss.assignmentChanges||[]).push({id:r.id,status:r.status,text});
+   for(const x of iss.results||[])if(x.kind==='assignment'&&old&&typeof x.details==='string'&&x.details.includes('Доклад: '+old))x.details=x.details.replace('Доклад: '+old,'Доклад: '+text);
+   this.note(iss,{kind:'order',what:String(r.source||r.goal||'').slice(0,160),asked:String(old||'').slice(0,240),applied:'вступит в силу со следующего хода',reason:text});
+  }
+ },
  // 2.0 beta 10: «израсходовано свыше 300 ракет» while the engine counts 56 units
  // spent since the war began (scenario run #2, strikes-01): the figure goes, the
  // engine's own numbers are given.
@@ -724,7 +749,7 @@ const TurnFlow={
   });
   iss.strikeFixes=[];
   for(const r of iss.results||[])WarReport.result(r,iss);
-  this.pendingClaims(iss);this.pendingDenials(iss);this.stockClaims(iss);
+  this.pendingClaims(iss);this.pendingDenials(iss);this.pendingReports(iss);this.stockClaims(iss);
   scan('head',0,iss.head,G.player);
   for(const r of iss.results||[])if(r.text&&!r.error&&!this.answerOnly(iss,r.n))scan('result',r.n,r.text,G.player);
   // 2.0 beta 10: a row waiting for «Мелитополь взят» says «после завершения зачистки

@@ -50,6 +50,9 @@ await test('Взятия текущего периода защищены сра
 });
 await test('Штаб противника не планирует контратаку на свежевзятый город',async()=>{
  run('G.date="2022-11-01";EnemyAI.ensure(G.date)');
+ // 2.0 beta 14: behind the pre-war line there is nothing for ВСУ to counter-attack
+ // (v2_beta14.js): the staff needs its own ground held by the other side — Херсон.
+ run(`(()=>{const F=Front,a=Combat.anchor(Front.find('Херсон')),k=F.ti('RUS');for(const i of Combat.disk(a,14))if(F.pass(i)&&G.front.tags[F.own[i]]==='UKR')F.own[i]=k;Combat.invalidate();for(const x in EnemyAI._memo||{})delete EnemyAI._memo[x];})()`);
  const plans=J('EnemyAI.plans(G.date,7,[]).filter(p=>p.by==="UKR").map(p=>p.place)');assert(plans.length>0,'без свежих взятий контратака есть');
  const name=plans[0].replace(/^.*?:\s*/,'');
  const after=J(`(()=>{const t=Front.find(${JSON.stringify(name)}),own=Operations.owner(t);G.front.caps=[{n:t.name,by:own,date:D.add(G.date,-3),lon:t.lon,lat:t.lat,type:'capture',state:'captured',changed:5}];for(const k in EnemyAI._memo)delete EnemyAI._memo[k];return EnemyAI.plans(G.date,7,[]).filter(p=>p.by==="UKR").map(p=>p.place);})()`);
@@ -57,7 +60,8 @@ await test('Штаб противника не планирует контрат
 });
 await test('Обороняющаяся сторона ИИ не переходит государственную границу',async()=>{
  assert.deepEqual(J('["UKR","RUS","DPR"].map(t=>Frontage.homeOnly(t))'),[true,false,false]);
- assert.deepEqual(J(`['Шебекино','Белгород','Харьков','Донецк','Армянск'].map(n=>Frontage.homeTest('UKR')(Combat.anchor(Front.find(n))))`),[false,false,true,true,true]);
+ // 2.0 beta 14: Донецк and Армянск lie behind the pre-war line (v2_beta14.js).
+ assert.deepEqual(J(`['Шебекино','Белгород','Харьков','Донецк','Армянск'].map(n=>Frontage.homeTest('UKR')(Combat.anchor(Front.find(n))))`),[false,false,true,false,false]);
  // Шебекино: the target itself lies across the border.
  assert.equal(J(`(()=>{const r=Front.capture(Front.find('Шебекино'),'UKR',1,{type:'capture',operation:'counteroffensive'});return r?'taken':Front.lastReject;})()`),J('Frontage.HOME'));
  // A broad push on Волчанск near the border takes the town, not Russian ground.

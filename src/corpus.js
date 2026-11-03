@@ -53,16 +53,20 @@ const Corpus={
    ops:(iss.front||[]).filter(scope).slice(0,10).map(c=>`${c.n} — ${c.by}${c.type&&c.type!=='capture'?', '+c.type:''}: ${c.state||'без изменений'}${c.changed?.length?` (${c.changed.length} кл.)`:''}`),
    planned:(iss.frontPlan||[]).filter(o=>scope({n:o.place,by:o.by})).slice(0,8).map(o=>`${o.place} — ${o.by}${o.type?', '+o.type:''}${o.plannedBy?' · '+o.plannedBy:''}`),
    rejected:(iss.frontRejected||[]).filter(f=>scope({n:f.place,by:f.by})).slice(0,6).map(f=>clip(`${f.place}: ${f.reason||f.error||''}`,160)),
-   journal:(iss.journal||[]).filter(j=>nums.includes(j.n)||!j.n&&j.kind==='order'&&j.what===clip(order,160)).slice(0,8).map(j=>clip(`${j.kind}: ${j.what} — ${j.reason}${j.applied?' → '+j.applied:''}`,260)),
+   journal:(iss.journal||[]).filter(j=>nums.includes(j.n)||!j.n&&j.kind==='order'&&j.what===clip(order,160)).slice(0,8).map(j=>clip(Corpus.noteLine(j),420)),
    strikes:(iss.strikes||[]).filter(s=>nums.includes(s.n)).map(s=>{const name=String(s.targetName||''),place=s.place||s.name||'цель не определена';return `${name&&name!==place?name+(name.includes(place)?'':' · '+place):place}: ${s.error?'ошибка — '+s.error:s.success?'поражение':'без подтверждения'}${s.ammoSpent?` (−${s.ammoSpent} ед.)`:''}`;}).slice(0,12),
    projects:(iss.events||[]).filter(e=>e.projectId).map(e=>clip(e.title,120)).slice(0,4)};
  },
+ // 2.0 beta 14: a correction shows the words it answered («было: …»): in run #6
+ // «Днепр — до города около 230 км» could not be traced to its sentence.
+ noteLine(j){const asked=String(j.asked||'').replace(/\s+/g,' ').trim();
+  return `${j.kind}: ${j.what} — ${j.reason}${j.applied?' → '+j.applied:''}${asked&&['claim','order','front'].includes(j.kind)&&asked!==j.reason?' · было: «'+asked.slice(0,200)+'»':''}`;},
  shared(iss){const me=G.player,clip=(s,k=260)=>String(s||'').replace(/\s+/g,' ').trim().slice(0,k);
   return {period:`${iss.from} — ${iss.to}`,headline:String(iss.head||''),events:(iss.events||[]).slice(0,12).map(e=>clip(String(e.title||'')+': '+String(e.text||''),260)),
    captures:(iss.front||[]).filter(f=>Front.side(me).has(f.by)&&f.state==='captured').map(f=>f.n).slice(0,16),
    lost:(iss.front||[]).filter(f=>Game.enemies(me).includes(f.by)&&f.state==='captured').map(f=>f.n).slice(0,16),
    stats:(iss.stats||[]).filter(s=>s.tag===me).map(s=>`${s.f}: ${typeof s.from==='number'?+s.from.toFixed(2):s.from} → ${typeof s.to==='number'?+s.to.toFixed(2):s.to}${s.engine?' (движок)':''}`).slice(0,10),
-   corrections:(iss.journal||[]).filter(j=>!j.n).slice(0,14).map(j=>clip(`${j.kind}: ${j.what} — ${j.reason}${j.applied?' → '+j.applied:''}`,300)),
+   corrections:(iss.journal||[]).filter(j=>!j.n).slice(0,14).map(j=>clip(this.noteLine(j),460)),
    journal:(iss.journal||[]).length,stock:typeof Strategy!=='undefined'?Math.round(Strategy.side(me).stock):null,
    // 2.0 beta 13: the other side's moves that took nothing — for the developer, not for the judge.
    pushes:[...(iss.front||[]).filter(f=>Game.enemies(me).includes(f.by)&&f.state!=='captured').map(f=>`${f.n} — ${f.by}${f.type&&f.type!=='capture'?', '+f.type:''}: ${f.state||'без изменений'}`),
@@ -135,7 +139,7 @@ const Corpus={
     rows.push(...batch);
    }
   }finally{restore();Store.paused=false;}
-  return this.last={started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 13',twoStep:typeof TurnFlow!=='undefined'&&TurnFlow.twoStep!==false,rows,turns};
+  return this.last={started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 14',twoStep:typeof TurnFlow!=='undefined'&&TurnFlow.twoStep!==false,rows,turns};
  },
  // What became of one order text by the end of a turn: its standing assignment
  // (waiting, cancelled, handed to a mechanic) and its ground operation.
@@ -191,7 +195,7 @@ const Corpus={
     rows.push(...own);arcs.push(arc);
    }
   }finally{restore();Store.paused=false;}
-  return this.last={kind:'scenarios',started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 13',twoStep:typeof TurnFlow!=='undefined'&&TurnFlow.twoStep!==false,scenarios:arcs,rows,turns};
+  return this.last={kind:'scenarios',started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 14',twoStep:typeof TurnFlow!=='undefined'&&TurnFlow.twoStep!==false,scenarios:arcs,rows,turns};
  },
  // 2.0 beta 13: the scenarios (or batches of orders) whose judge call failed
  // are rated again from the report itself — nothing is replayed.

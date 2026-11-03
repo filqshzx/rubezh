@@ -65,9 +65,15 @@ const Frontage={
  // Таволжанка in Белгородская область. A side of the AI that defends against
  // the player's coalition does not cross the state border: its targets and the
  // cells it takes lie in the regions of its own state (Game.regById[id].c).
+ // 2.0 beta 14 (scenario run #6): the state border alone let ВСУ into Крым.
+ // With fresh captures held, the staff's next easiest target was Армянск: in
+ // 9 of 12 scenarios it fell in the second or third week, then Красноперекопск,
+ // Первомайское and Джанкой went. The defending side returns only the ground it
+ // held when the game began (START_OWN, as for the belt): not Russia, not Крым,
+ // not the districts of Донбасс held since 2014.
  homeOnly(by){if(!by||by===G.player||!G.wars)return false;const me=Front.side(G.player);if(me.has(by))return false;return G.wars.some(w=>w.b.includes(by)&&w.a.some(t=>me.has(t)));},
- homeTest(by){if(!this.homeOnly(by))return null;const F=Front,side=F.side(by);if(!this._home||this._home.regs!==F.F.regs)this._home={regs:F.F.regs,c:F.F.regs.map(id=>Game.regById[id]?.c)};const c=this._home.c;return i=>i>=0&&F.reg[i]>=0&&side.has(c[F.reg[i]]);},
- HOME:'обороняющаяся сторона не переходит государственную границу',
+ homeTest(by){if(!this.homeOnly(by))return null;const F=Front,side=F.side(by);if(!this._home||this._home.regs!==F.F.regs)this._home={regs:F.F.regs,c:F.F.regs.map(id=>START_OWN[id]||Game.regById[id]?.c)};const c=this._home.c;return i=>i>=0&&F.reg[i]>=0&&side.has(c[F.reg[i]]);},
+ HOME:'обороняющаяся сторона не переходит довоенную линию: государственную границу, границу Крыма и линию 2014 года',
  HELD:'занятые недавно позиции удерживает наступавшая группировка: за период линия не сдвинулась',
  // Accumulated effort of an attacking group against belt cells (fraction of
  // a cell's cost already paid in earlier periods).
