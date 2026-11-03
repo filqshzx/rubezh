@@ -182,7 +182,10 @@ const EnemyAI={
     const rows=[];
     for(const tag of new Set((G.wars||[]).flatMap(w=>[...w.a,...w.b]))){
       if(tag===G.player)continue;
-      rows.push(`${tag}: намерение «${this.intent(tag,date)}», готовность ${Front.readiness(tag,date)}%, давление на ключевые города ${Math.round(this.pressure(tag)*100)}%`);
+      // 2.0 beta 15 (scenario run #7): the host planned pushes of ВСУ on Горловка
+      // and Донецк that the engine turns down (Frontage.homeOnly); the line says so.
+      const home=typeof Frontage!=='undefined'&&Frontage.homeOnly&&Frontage.homeOnly(tag)?`; наступает только на территории, которую держал до войны${tag==='UKR'?' (не в Россию, не в Крым и не в районы Донбасса за линией 2014–2022 годов)':''} — планы наступления за эту линию движок отклонит`:'';
+      rows.push(`${tag}: намерение «${this.intent(tag,date)}», готовность ${Front.readiness(tag,date)}%, давление на ключевые города ${Math.round(this.pressure(tag)*100)}%${home}`);
     }
     return rows.join('\n')||'нет';
   }

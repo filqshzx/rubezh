@@ -174,7 +174,12 @@ const Front={
         for(let h=0;h<comp.length;h++){ for(const j of this.N4(comp[h])){ if(own[j]){ if(!vis[j]){ vis[j]=1; comp.push(j); } continue; } if(!this.land(j)) continue; const o=this.own[j]; if(o===255) continue; if(Game.enemies(rep).includes(tg[o])) cont[o]=(cont[o]||0)+1; else other++; } }
         const initialTag=i=>{const id=this.F.regs[this.reg[i]];return START_OWN[id]||Game.regById[id].c;}; const altered=comp.some(i=>tg[this.own[i]]!==initialTag(i)||this.N4(i).some(j=>this.land(j)&&this.own[j]!==255&&tg[this.own[j]]!==initialTag(j))); const ks=Object.keys(cont); if(!altered||!ks.length||comp.length>3000) continue; let tot=other, best=null,bc=0; ks.forEach(o=>{ tot+=cont[o]; if(cont[o]>bc){ bc=cont[o]; best=+o; } }); if(bc<tot*0.6) continue;
         const now=comp.length<=60||this.ready()<45;
-        comp.forEach(i=>{ if(LD[i]>=turn) return; if(cm[i]) return; if(now||CUT[i]!=null){ this.own[i]=best; rec.add(i); delete GR[i]; } else { newCut[i]=turn; } });
+        // 2.0 beta 15 (scenario run #7, reward-01): Токмак and Васильевка were
+        // taken and lost the same week — a counter-attack of ВСУ at Михайловка
+        // cut the corridor and the cut-off cells passed at once. A town of the
+        // player's side taken less than two weeks ago (Frontage.freshAt > ½)
+        // holds in a pocket: it passes only once it is older and still cut off.
+        comp.forEach(i=>{ if(LD[i]>=turn) return; if(cm[i]) return; if(typeof Frontage!=='undefined'&&Frontage.freshAt&&Frontage.freshAt(i,tg[this.own[i]])>.5){ newCut[i]=CUT[i]??turn; return; } if(now||CUT[i]!=null){ this.own[i]=best; rec.add(i); delete GR[i]; } else { newCut[i]=turn; } });
         out.push({by:tg[best],from:rep,size:comp.length}); } });
     this.lastPk=out; G.front.cut=newCut; Object.keys(LD).forEach(i=>{ if(LD[i]<turn) delete LD[i]; }); return out; },
   // применение итогов хода

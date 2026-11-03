@@ -9,7 +9,7 @@ const WorldSim={
  effects(tag,channel,date=G.date){return Math.min(3,this.ensure().projects.filter(p=>p.owner===tag).reduce((sum,p)=>sum+p.steps.filter(s=>s.completed&&s.completed<=date).reduce((n,s)=>n+s.effects.filter(e=>e.channel===channel).reduce((v,e)=>v+e.strength,0),0),0));},
  panel(){
   const h=s=>Overview.h(s),status={active:'В работе',waiting:'Нужно решение',blocked:'Ожидание условий',completed:'Завершена',cancelled:'Отменена'};
-  return this.ensure().projects.filter(p=>p.owner===G.player).map(p=>`<article class="strategy-card"><h3>${h(p.title)}</h3><p>${h(status[p.status])} · завершено этапов ${p.index}/${p.steps.length}</p><p>${h(p.goal)}</p>${p.steps[p.index]?`<p>Сейчас: ${h(p.steps[p.index].title)} · ${Math.floor(p.steps[p.index].elapsed)}/${p.steps[p.index].days} дн.</p>`:''}${p.blocked?`<p>${h(p.blocked)}</p>`:''}<p>Потрачено ${p.spent.toFixed(3)} млрд $.</p>${Overview.details('Этапы и последствия',p.steps.map(s=>`<p>${s.completed?'✓ ':''}${h(s.title)}: ${s.days} дн., ${s.cost.toFixed(3)} млрд $. ${s.effects.map(e=>h(this.channels[e.channel]+': '+e.reason)).join('; ')}</p>`).join(''))}${p.status==='waiting'?`<button class="btn pri sm" data-world-project="${h(p.id)}" data-world-command="Продолжить">${p.proposal&&!p.index?'Утвердить запуск':'Утвердить следующий этап'}</button>`:''}${!['completed','cancelled'].includes(p.status)?`<button class="btn ghost sm" data-world-project="${h(p.id)}" data-world-command="Отменить">${p.proposal&&!p.index&&p.status==='waiting'?'Отклонить предложение':'Отменить программу'}</button>`:''}</article>`).join('');
+  return this.ensure().projects.filter(p=>p.owner===G.player).map(p=>`<article class="strategy-card"><h3>${h(p.title)}</h3><p>${h(status[p.status])} · завершено этапов ${p.index}/${p.steps.length}${(p.funding||1)!==1?' · финансирование ×'+String(p.funding).replace('.',','):''}</p><p>${h(p.goal)}</p>${p.steps[p.index]?`<p>Сейчас: ${h(p.steps[p.index].title)} · ${Math.floor(p.steps[p.index].elapsed)}/${p.steps[p.index].days} дн.</p>`:''}${p.blocked?`<p>${h(p.blocked)}</p>`:''}<p>Потрачено ${p.spent.toFixed(3)} млрд $.</p>${Overview.details('Этапы и последствия',p.steps.map(s=>`<p>${s.completed?'✓ ':''}${h(s.title)}: ${s.days} дн., ${s.cost.toFixed(3)} млрд $. ${s.effects.map(e=>h(this.channels[e.channel]+': '+e.reason)).join('; ')}</p>`).join(''))}${p.status==='waiting'?`<button class="btn pri sm" data-world-project="${h(p.id)}" data-world-command="Продолжить">${p.proposal&&!p.index?'Утвердить запуск':'Утвердить следующий этап'}</button>`:''}${!['completed','cancelled'].includes(p.status)?`<button class="btn ghost sm" data-world-project="${h(p.id)}" data-world-command="Отменить">${p.proposal&&!p.index&&p.status==='waiting'?'Отклонить предложение':'Отменить программу'}</button>`:''}</article>`).join('');
  },
  // Canned advisor replies were removed: the advisor is an AI role and answers
  // from the verified context (Routes.brief, fact ledger), never from regexes.
@@ -39,25 +39,44 @@ const WorldSim={
    // journal; a plan the player has not authorised becomes a proposal.
    const reject=reason=>{issue.projectRejected.push({title,reason});if(typeof TurnFlow!=='undefined')TurnFlow.note(issue,{kind:'project',n:raw.n,what:title||'план программы',asked:'запуск программы',applied:'не запущена',reason});};
    if(!Object.hasOwn(G.C,owner)) {reject('Неизвестный исполнитель');continue;}
-   const executable=player&&assignment&&authorization?.kind==='initiative'&&Intent.ready(authorization)&&authorization.operation!=='cancel'&&!['cancelled','ready'].includes(assignment.status)&&!(assignment.status==='completed'&&assignment.created!==issue.from);
+   // 2.0 beta 15: an order of a military kind (production, training,
+   // logistics…) has no assignment record — its subsystem executes it — but its
+   // own program is authorised by it just the same.
+   const direct=!assignment&&!!c&&!c.assignmentId&&c.kind!=='initiative';
+   const executable=player&&(assignment||direct)&&this.kinds.includes(authorization?.kind)&&(authorization.mode||'execute')==='execute'&&Intent.ready(authorization)&&authorization.operation!=='cancel'&&(!assignment||!['cancelled','ready'].includes(assignment.status)&&!(assignment.status==='completed'&&assignment.created!==issue.from));
    // A conditional order waits for its release; cancelled or closed work is not reopened.
    if(player&&!executable&&(authorization?.conditions?.length&&!Intent.ready(authorization)||authorization?.operation==='cancel'||['cancelled'].includes(assignment?.status))){reject(authorization?.operation==='cancel'||assignment?.status==='cancelled'?'Поручение отменено':'Условия поручения ещё не подтверждены');continue;}
    if(!player&&(!this.clean(raw.cause)||!this.clean(raw.goal))){reject('Нет причины самостоятельного действия');continue;}
    const proposal=player&&!executable;
-   const key=player?(executable?assignment.id:'proposal:'+(assignment?.id||title.toLowerCase())):owner+':'+title.toLowerCase();
+   const key=player?(executable?assignment?.id||'order:'+issue.from+':'+raw.n:'proposal:'+(assignment?.id||title.toLowerCase())):owner+':'+title.toLowerCase();
    if(w.projects.some(p=>p.key===key||player&&p.owner===owner&&p.title.toLowerCase()===title.toLowerCase()&&!['completed','cancelled'].includes(p.status)))continue;
    // 2.0 beta 12: the order names an open program, or the plan repeats one.
-   const link=a&&this._links?.get(a),same=(link&&w.projects.find(p=>p.id===link.id))||this.twin(owner,title);
+   // 2.0 beta 15 (scenario run #7, project-01): «Удвоить финансирование…» came
+   // with the id of the open program, not through its name; the plan of that
+   // order, «Расширенная программа форсированного серийного выпуска ударных
+   // БПЛА», became a second program. An order or plan bound to an open program
+   // is about that program.
+   const ref=c?.assignmentId||raw.assignmentId,refRecord=ref&&(G.assignments||[]).find(r=>r.id===ref),byRef=ref&&w.projects.find(p=>p.owner===owner&&!['completed','cancelled'].includes(p.status)&&(p.id===ref||p.assignmentId===ref||!!refRecord?.projectId&&p.id===refRecord.projectId));
+   const link=a&&this._links?.get(a),same=(link&&w.projects.find(p=>p.id===link.id))||byRef||this.twin(owner,title);
+   if(same&&!a&&byRef===same)continue;
    if(same){if(player&&typeof TurnFlow!=='undefined')TurnFlow.note(issue,{kind:'project',n:raw.n,what:title||'план программы',asked:'новая программа',applied:'не создана: продолжается «'+same.title+'»',reason:'Приказ относится к программе «'+same.title+'»; вторая такая же программа не создаётся'+(link?.approved?'; запуск программы утверждён этим приказом':'')+'.'});continue;}
    if(!player&&w.projects.filter(p=>p.owner===owner&&!['completed','cancelled'].includes(p.status)).length>=3)continue;
    const plan=this.validate(raw,owner);if(!plan){reject('План содержит недопустимые сроки, расходы или эффекты');continue;}
    // Proposal: nothing is spent until the player approves the first stage.
    if(proposal)plan.steps[0].decision=plan.steps[0].decision||'Штаб подготовил программу; запуск и расходы требуют вашего утверждения.';
+   // 2.0 beta 15 (scenario run #7): «Объявить частичную мобилизацию»,
+   // «Запустить программу производства дронов» and «перевести расчёты в юани»
+   // left their programs waiting for an approval the order had already given
+   // (a staff proposal for military kinds, a decision on the first stage). The
+   // player's order is the decision for the first stage; later stages may still
+   // ask for one.
+   else if(player&&plan.steps[0].decision){plan.steps[0].approved=true;plan.steps[0].byOrder=true;}
    const id='project_'+w.projects.length+'_'+issue.n;
    // Existing saves get a forward-only verification/implementation plan, never past bonuses.
    const start=assignment&&assignment.created<issue.from?issue.to:issue.from;
    const p={id,key,owner,...plan,assignmentId:proposal?null:assignment?.id||null,source:authorization?.source||a?.t||raw.cause,start,last:start,status:proposal?'waiting':'active',index:0,spent:0,...(proposal?{proposal:true,blocked:plan.steps[0].decision}:{})};
    w.projects.push(p);if(assignment&&!proposal){assignment.projectId=id;assignment.status='in_progress';}
+   if(direct&&!proposal&&this._links)this._links.set(a,{id,approved:false,cancelled:false,created:true});
    this.fact(id+':created',start,(proposal?'Предложена программа: ':'Программа принята к исполнению: ')+p.title,{actor:owner,domain:'project',projectId:id});
    issue.events.push({date:issue.to,title:(proposal?'Предложение: ':'Программа: ')+p.title,text:(proposal?'Штаб подготовил план, запуск ждёт вашего утверждения. ':'')+'План исполнения: '+p.steps.map(s=>s.title+' — '+s.days+' дн.').join('; ')+'. Плановые расходы: '+p.steps.reduce((s,x)=>s+x.cost,0).toFixed(3)+' млрд $.',tags:[owner],imp:2,projectId:id,...(proposal?{decision:true}:{})});
    if(proposal)p.steps[0].announced=true;
@@ -80,21 +99,52 @@ const WorldSim={
    if(score>top){top=score;best=p;}}
   return best;
  },
+ // Kinds of orders that a program may carry out.
+ kinds:['initiative','industry','technology','military_production','logistics','training','adaptation','recovery','welfare'],
  link(a,c){
-  if(!c||c.mode!=='execute'||c.assignmentId||!['initiative','industry','technology','military_production','logistics','training','adaptation','recovery','welfare'].includes(c.kind))return;
+  if(!c||c.mode!=='execute'||c.assignmentId||!this.kinds.includes(c.kind))return;
   if(!/программ|проект|финансир|производств|выпуск|запуск|ускор|утверд|продолж|расшир|наращ/i.test(a.t))return;
   const p=this.twin(G.player,a.t);if(!p)return;
   const link={id:p.id,approved:false,cancelled:false};this._links.set(a,link);
   if(c.operation==='cancel'){p.status='cancelled';link.cancelled=true;this.fact(p.id+':cancelled',G.date,'Программа отменена: '+p.title,{actor:p.owner,domain:'project'});return;}
   const s=p.steps[p.index];
-  if(p.status==='waiting'&&s&&s.decision&&!s.approved){s.approved=true;p.status='active';delete p.blocked;p.last=G.date;link.approved=true;this.fact(p.id+':approved:'+p.index,G.date,'Запуск утверждён распоряжением игрока: '+p.title,{actor:p.owner,domain:'project',projectId:p.id});}
+  if(p.status==='waiting'&&s&&s.decision&&!s.approved){s.approved=true;p.status='active';delete p.blocked;p.last=G.date;link.approved=true;link.stage=p.index;this.fact(p.id+':approved:'+p.index,G.date,'Запуск утверждён распоряжением игрока: '+p.title,{actor:p.owner,domain:'project',projectId:p.id});}
+  this.fund(p,a,link);
  },
+ // 2.0 beta 15 (scenario run #7, project-01): «Удвоить финансирование
+ // программы…» had nothing to change once the order itself starts the program.
+ // Funding is the program's own rate of spending: ×2 doubles the spending per
+ // day and speeds the current stage up by √2 — a crash program costs more in
+ // total. Bounds: from a quarter to four times the planned rate.
+ funding(text){
+  const t=String(text||'').toLowerCase().replace(/ё/g,'е');
+  if(!/финансир|бюджет|расход|ассигнован|средств|темп|ускор|замедл|выпуск|производств|мощност/.test(t))return null;
+  if(/(?:вдвое|в\s+два\s+раза)\s+(?:сократ|уменьш|сниз|урез)|(?:сократ|уменьш|сниз|урез)\p{L}*\s+(?:\p{L}+\s+){0,3}?(?:вдвое|в\s+два\s+раза)/u.test(t))return .5;
+  // «Сократить сроки программы» is speeding it up, not cutting its money.
+  if(/(?:сократ|уменьш|сжат|сниз)\p{L}*\s+(?:\p{L}+\s+){0,2}?срок/u.test(t))return 1.5;
+  if(/сократ|уменьш|сниз|урез|замедл/.test(t))return .75;
+  if(/утро|втрое|в\s+три\s+раза|тр[её]хкратн/.test(t))return 3;
+  if(/удво|вдвое|в\s+два\s+раза|двукратн/.test(t))return 2;
+  if(/увелич|нараст|наращ|повыс|расшир|дополнительн|ускор|форсир/.test(t))return 1.5;
+  return null;
+ },
+ fund(p,a,link){
+  if(!p||!a||link?.cancelled||['completed','cancelled'].includes(p.status))return;const k=this.funding(a.t);if(!k)return;
+  const from=p.funding||1,to=Math.max(.25,Math.min(4,Math.round(from*k*100)/100));if(to===from)return;
+  p.funding=to;if(link)link.funding={from,to};
+  this.fact(p.id+':funding:'+G.date+':'+to,G.date,'Финансирование программы «'+p.title+'» изменено распоряжением игрока: ×'+String(to).replace('.',',')+' к плановому',{actor:p.owner,domain:'project',projectId:p.id});
+ },
+ // Calendar days of the current stage and its rate under the program's funding.
+ rate(p,s,dt){const k=p.funding||1,pace=Math.sqrt(k);return {k,pace,use:Math.max(0,Math.min(dt,(s.days-s.elapsed)/pace))};},
  orders(orders){
   const w=this.ensure();this._links=new Map();
   for(const a of orders){if(a.k==='ev')continue;const c=Intent.contract(a);if(!c||!Intent.ready(c))continue;if(!c.assignmentId){this.link(a,c);continue;}
-   const p=w.projects.find(p=>p.assignmentId===c.assignmentId||p.id===c.assignmentId);if(!p||p.owner!==G.player)continue;
-   if(c.operation==='cancel'){p.status='cancelled';this.fact(p.id+':cancelled',G.date,'Программа отменена: '+p.title,{actor:p.owner,domain:'project'});}
-   else if(p.status==='waiting'){p.steps[p.index].approved=true;p.status='active';p.last=G.date;}
+   const r=(G.assignments||[]).find(r=>r.id===c.assignmentId),p=w.projects.find(p=>p.assignmentId===c.assignmentId||p.id===c.assignmentId||!!r?.projectId&&p.id===r.projectId);if(!p||p.owner!==G.player)continue;
+   // 2.0 beta 15: an order bound to the program by id is linked to it like an
+   // order that names it: its plan starts no twin, its funding words apply.
+   const link=a.projectCommand||(c.mode||'execute')!=='execute'?null:{id:p.id,approved:false,cancelled:false};if(link)this._links.set(a,link);
+   if(c.operation==='cancel'){p.status='cancelled';if(link)link.cancelled=true;this.fact(p.id+':cancelled',G.date,'Программа отменена: '+p.title,{actor:p.owner,domain:'project'});}
+   else{if(p.status==='waiting'&&(c.mode||'execute')==='execute'){p.steps[p.index].approved=true;p.status='active';p.last=G.date;if(link){link.approved=true;link.stage=p.index;}}if(link)this.fund(p,a,link);}
   }
  },
  tick(issue){
@@ -112,12 +162,12 @@ const WorldSim={
    }
    if(!s.requires.every(id=>w.facts.some(f=>f.id===id&&f.date<=issue.from))){p.status='blocked';p.blocked='Не выполнены зависимости этапа';p.last=issue.to;continue;}
    p.status='active';delete p.blocked;
-   const need=Math.min(dt,s.days-s.elapsed)*s.cost/s.days;
+   const q=this.rate(p,s,dt),need=q.use*q.k*s.cost/s.days;
    demands.set(p.owner,(demands.get(p.owner)||0)+need);
   }
   for(const p of w.projects){if(p.status!=='active')continue;const s=p.steps[p.index],dt=Math.max(0,D.diff(p.last,issue.to));if(!s||!dt)continue;
    const budget=Math.max(0,(G.C[p.owner]?.s.gdp||0)*.002*Math.max(0,D.diff(issue.from,issue.to))/30),total=demands.get(p.owner)||0,ratio=total?Math.min(1,budget/total):1;
-   const days=Math.min(dt,s.days-s.elapsed)*ratio,cost=days*s.cost/s.days;s.elapsed+=days;s.spent+=cost;p.spent+=cost;p.last=issue.to;
+   const q=this.rate(p,s,dt),days=q.use*ratio,cost=days*q.k*s.cost/s.days;s.elapsed=Math.min(s.days,s.elapsed+days*q.pace);s.spent+=cost;p.spent+=cost;p.last=issue.to;
    if(cost){Economy.ensure();G.economy.balances[p.owner]=(G.economy.balances[p.owner]||0)-cost;w.expenses.push({projectId:p.id,owner:p.owner,date:issue.to,amount:cost});}
    if(ratio<.999)p.blocked='Темп ограничен общим бюджетом программ';
    if(s.elapsed+1e-7>=s.days){s.completed=issue.to;this.fact(p.id+':step:'+p.index,issue.to,'Завершён этап «'+s.title+'» программы «'+p.title+'». '+s.effects.map(e=>this.channels[e.channel]+': '+e.reason).join('; '),{actor:p.owner,domain:'project',projectId:p.id});
@@ -161,12 +211,15 @@ const WorldSim={
   }
   for(const [i,a]of orders.entries()){const link=this._links?.get(a),p=link&&this.ensure().projects.find(p=>p.id===link.id);if(!p)continue;
    let r=issue.results.find(r=>r.n===i+1);if(!r){r={n:i+1};issue.results.push(r);}
-   r.details=[r.details,`Программа «${p.title}»: ${link.cancelled?'отменена':link.approved?'запуск утверждён этим распоряжением':'продолжается'}; завершено этапов ${p.index}/${p.steps.length}, расходы ${p.spent.toFixed(3)} млрд $.`].filter(Boolean).join(' ');
-   if(link.approved)issue.events.push({date:issue.to,title:'Программа: '+p.title,text:'Запуск утверждён распоряжением «'+String(a.t).slice(0,160)+'». План исполнения: '+p.steps.map(s=>s.title+' — '+s.days+' дн.').join('; ')+'. Плановые расходы: '+p.steps.reduce((s,x)=>s+x.cost,0).toFixed(3)+' млрд $.',tags:[p.owner],imp:2,projectId:p.id});
+   const f=link.funding,num=v=>String(+(+v).toFixed(2)).replace('.',','),fund=f?`финансирование ${f.to>f.from?'увеличено':'сокращено'} этим распоряжением до ×${num(f.to)} к плановому, темп этапов ×${num(Math.sqrt(f.to))}`:'',
+    approved=link.approved?(link.stage?`этап «${p.steps[link.stage]?.title||''}» утверждён этим распоряжением`:'запуск утверждён этим распоряжением'):'';
+   r.details=[r.details,`Программа «${p.title}»: ${link.cancelled?'отменена':link.created?'запущена этим распоряжением':[approved,fund].filter(Boolean).join('; ')||'продолжается'}; завершено этапов ${p.index}/${p.steps.length}, расходы ${p.spent.toFixed(3)} млрд $.`].filter(Boolean).join(' ');
+   if(link.approved)issue.events.push({date:issue.to,title:'Программа: '+p.title,text:(link.stage?'Этап «'+(p.steps[link.stage]?.title||'')+'» утверждён':'Запуск утверждён')+' распоряжением «'+String(a.t).slice(0,160)+'». План исполнения: '+p.steps.map(s=>s.title+' — '+s.days+' дн.').join('; ')+'. Плановые расходы: '+p.steps.reduce((s,x)=>s+x.cost,0).toFixed(3)+' млрд $.'+(fund?' Изменено: '+fund+'.':''),tags:[p.owner],imp:2,projectId:p.id});
+   else if(f)issue.events.push({date:issue.to,title:'Программа: '+p.title,text:'Распоряжением «'+String(a.t).slice(0,160)+'» '+fund+'. Потрачено с начала программы '+p.spent.toFixed(3)+' млрд $, завершено этапов '+p.index+'/'+p.steps.length+'.',tags:[p.owner],imp:2,projectId:p.id});
   }
   if(issue.debrief){issue.debrief.economy=issue.stats.filter(s=>s.tag===G.player);for(const p of this.ensure().projects.filter(p=>p.owner===G.player&&p.status==='waiting'))if(!issue.debrief.questions.some(q=>q.key===p.id))issue.debrief.questions.push({key:p.id,text:p.title+': '+p.blocked,tab:'programs'});}
  },
  dedupe(issue){const seen=new Set();issue.events=issue.events.filter(e=>{const key=(e.title+'|'+e.text+'|'+[...(e.tags||[])].sort().join(',')).toLowerCase().replace(/\s+/g,' ');if(seen.has(key))return false;seen.add(key);return true;});},
  brief(){const w=this.ensure();return 'ПРОГРАММЫ И ВОЗМОЖНОСТИ МИРА: '+JSON.stringify({projects:w.projects,actors:w.actors,facts:w.facts.slice(-100),people:w.people})+'\nОтчёты прежних сохранений не доказывают наличие объекта или положение человека. Если подтверждённого положения нет, отвечай: местоположение неизвестно. Не превращай отсутствие донесения в доказательство отсутствия перемещений. Завершение этапов и расходы подтверждает только движок.';},
- prompt(){return this.brief()+`\nproject_plans — ОДИН из способов исполнения, а не обязательная форма:[{n:номер нового приказа ИЛИ assignmentId:существующее поручение,owner:тег,title,goal,steps:[{title,days:целое 7..730,cost:полная стоимость этапа в млрд $,requires:[id сохранённых фактов],decision:текст существенного решения игрока или пустая строка,effects:[{channel:productivity|resilience|trust|research|observation|logistics,strength:0.1..1,reason:конкретная причинная связь}]}]}]. Он нужен только для долгих программ, которым важны этапы, сроки и бюджет. Если программа не нужна, исполняй поручение напрямую: события (events) и доклад assignment_reports с фактами — полноправный результат, а не заглушка; в докладе прямо скажи, что сделано. Не выдавай за программы или факты захваты территории, потери и числа экономики: их подтверждает движок через front, casualties и stats. Условное поручение ждёт release. Старым инициативам предложи проверку и дальнейшее исполнение с текущего момента без исторических начислений. Объединяй повторяющиеся инициативы: план давай только последнему действующему поручению об одной программе. Действующий projectId: не заверши его через assignment_reports, не начисляй его эффекты ещё раз через stats. Для других стран допустимы такие же программы с owner и cause:причина, но не за игрока. actor_updates:[{tag,goal,next,reason}] сохраняют цели других стран; продолжай их цепочки по новым фактам. Не ограничивайся историческим календарём. Предлагай игроку конкретные возможности через messages/conferences, не принимай решение за него. Значимые препятствия должны вытекать из состояния, не добавляй случайных катастроф ради активности.`;}
+ prompt(){return this.brief()+`\nproject_plans — ОДИН из способов исполнения, а не обязательная форма:[{n:номер нового приказа ИЛИ assignmentId:существующее поручение,owner:тег,title,goal,steps:[{title,days:целое 7..730,cost:полная стоимость этапа в млрд $,requires:[id сохранённых фактов],decision:текст существенного решения игрока перед этапом или пустая строка — первому этапу программы, которую приказал игрок, решение не нужно: приказ и есть решение,effects:[{channel:productivity|resilience|trust|research|observation|logistics,strength:0.1..1,reason:конкретная причинная связь}]}]}]. Он нужен только для долгих программ, которым важны этапы, сроки и бюджет. Если программа не нужна, исполняй поручение напрямую: события (events) и доклад assignment_reports с фактами — полноправный результат, а не заглушка; в докладе прямо скажи, что сделано. Не выдавай за программы или факты захваты территории, потери и числа экономики: их подтверждает движок через front, casualties и stats. Условное поручение ждёт release. Старым инициативам предложи проверку и дальнейшее исполнение с текущего момента без исторических начислений. Объединяй повторяющиеся инициативы: план давай только последнему действующему поручению об одной программе. Приказ увеличить, удвоить, ускорить или сократить финансирование действующей программы относится к ней: новую программу не создавай — движок сам меняет финансирование (funding) и темп этапов. Действующий projectId: не заверши его через assignment_reports, не начисляй его эффекты ещё раз через stats. Для других стран допустимы такие же программы с owner и cause:причина, но не за игрока. actor_updates:[{tag,goal,next,reason}] сохраняют цели других стран; продолжай их цепочки по новым фактам. Не ограничивайся историческим календарём. Предлагай игроку конкретные возможности через messages/conferences, не принимай решение за него. Значимые препятствия должны вытекать из состояния, не добавляй случайных катастроф ради активности.`;}
 };

@@ -32,9 +32,12 @@ assert.equal(run('G.worldSim.projects.length'),2);assert.ok(run('cond.journal.so
 // Approval from the programs panel starts spending from the approval date.
 run(`globalThis.prop=G.worldSim.projects[1];G.drafts=[{k:'act',t:'Продолжить программу «'+prop.title+'»',projectCommand:{id:prop.id,command:'Продолжить'}}];Intent.prepareCommands(G.drafts);globalThis.approved=Game.apply({},'w','2022-03-31',G.drafts.slice())`);
 assert.equal(run('prop.index'),1);assert.equal(run('prop.status'),'active');assert.ok(run('prop.spent>0&&!!prop.assignmentId&&G.assignments.find(r=>r.id===prop.assignmentId).projectId===prop.id'));
-run(`G.drafts=[order('Программа с выбором')];Game.apply({project_plans:[{...plan,title:'Выбор',steps:[{title:'Новый этап',days:7,cost:.01,decision:'Нужно утвердить расходы',effects:[]}]}]},'w','2022-04-03',G.drafts.slice())`);
-assert.equal(run('G.worldSim.projects.at(-1).status'),'waiting');assert.equal(run('G.worldSim.projects.at(-1).spent'),0);
-run(`G.drafts=[order('Продолжить программу Выбор',{assignmentId:G.worldSim.projects.at(-1).assignmentId})];Game.apply({},'w','2022-04-10',G.drafts.slice())`);
+// 2.0 beta 15: the order is the decision for the first stage; a later stage waits for the player.
+run(`G.drafts=[order('Программа с выбором')];Game.apply({project_plans:[{...plan,title:'Выбор',steps:[{title:'Первый этап',days:7,cost:.01,decision:'Нужно утвердить запуск',effects:[]},{title:'Новый этап',days:7,cost:.01,decision:'Нужно утвердить расходы',effects:[]}]}]},'w','2022-04-03',G.drafts.slice())`);
+assert.equal(run('G.worldSim.projects.at(-1).status'),'active');assert.ok(run('G.worldSim.projects.at(-1).spent>0&&G.worldSim.projects.at(-1).steps[0].byOrder===true'));
+run(`Game.apply({},'w','2022-04-10',[])`);assert.equal(run('G.worldSim.projects.at(-1).index'),1);
+run(`Game.apply({},'w','2022-04-17',[])`);assert.equal(run('G.worldSim.projects.at(-1).status'),'waiting');assert.equal(run('G.worldSim.projects.at(-1).blocked'),'Нужно утвердить расходы');
+run(`G.drafts=[order('Продолжить программу Выбор',{assignmentId:G.worldSim.projects.at(-1).assignmentId})];Game.apply({},'w','2022-04-24',G.drafts.slice())`);
 assert.equal(run('G.worldSim.projects.at(-1).status'),'completed');
 // The provided save stays untouched, and old prose does not create capabilities or costs.
 c.saved=JSON.parse(fs.readFileSync(require('path').join(__dirname,'../saves/rubezh_RUS_2022-07-07.json'),'utf8'));

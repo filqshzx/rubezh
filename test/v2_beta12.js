@@ -13,10 +13,13 @@ run(`globalThis.order=(text,extra={})=>({k:'act',t:text,decision:{v:1,source:tex
 globalThis.dronePlan=(title,n=1)=>({n,title,goal:'Серийный выпуск ударных дронов',steps:[{title:'Подготовка линий',days:30,cost:.2,effects:[]},{title:'Серия',days:60,cost:.3,effects:[{channel:'logistics',strength:.5,reason:'Больше дронов на фронте'}]}]});
 globalThis.week=(drafts,data)=>{G.drafts=drafts;return Game.apply(data,'w',D.add(G.date,7),G.drafts.slice());};`);
 const launch=()=>run(`week([order('Запустить программу массового производства ударных дронов-камикадзе')],{project_plans:[dronePlan('Программа развертывания массового производства дронов-камикадзе')]}),G.worldSim.projects.length`);
+// 2.0 beta 15: an executed production order starts its program at once; a
+// staff proposal now comes from an order the player only asked to think through.
+const propose=()=>run(`week([order('Подготовить программу массового производства ударных дронов-камикадзе',{mode:'plan'})],{project_plans:[dronePlan('Программа развертывания массового производства дронов-камикадзе')]}),G.worldSim.projects.length`);
 (async()=>{
 const warn=console.warn;console.warn=()=>{};
 await test('«Удвоить финансирование программы…»: ждущая программа утверждается, вторая не создаётся',async()=>{
- assert.equal(launch(),1);assert.deepEqual(J('[G.worldSim.projects[0].status,!!G.worldSim.projects[0].proposal]'),['waiting',true]);
+ assert.equal(propose(),1);assert.deepEqual(J('[G.worldSim.projects[0].status,!!G.worldSim.projects[0].proposal]'),['waiting',true]);
  const iss=J(`week([order('Удвоить финансирование программы производства дронов-камикадзе')],{project_plans:[dronePlan('Масштабирование производства барражирующих боеприпасов')]})`);
  const ps=J('G.worldSim.projects.map(p=>({title:p.title,status:p.status,spent:p.spent,approved:!!p.steps[0].approved}))');
  assert.equal(ps.length,1,JSON.stringify(ps));assert.equal(ps[0].title,'Программа развертывания массового производства дронов-камикадзе');
@@ -28,7 +31,7 @@ await test('«Удвоить финансирование программы…�
  assert(!(iss.debrief?.questions||[]).some(q=>/Программа развертывания/.test(q.text)),'вопрос об утверждении снят');
 });
 await test('Удар по заводу дронов, вопрос о программе и чужие слова не утверждают программу',async()=>{
- launch();
+ propose();
  run(`week([order('Нанести удар по заводу дронов-камикадзе в Киеве',{kind:'strike'})],{})`);
  run(`week([order('Как продвигается программа производства дронов-камикадзе?',{mode:'question'})],{})`);
  run(`week([order('Ускорить производство снарядов для артиллерии')],{})`);
@@ -41,8 +44,11 @@ await test('План-двойник по названию не создаётс�
  run(`week([order('Наладить выпуск артиллерийских снарядов')],{project_plans:[dronePlan('Программа выпуска артиллерийских снарядов')]})`);
  assert.deepEqual(J('G.worldSim.projects.map(p=>p.title)'),['Программа развертывания массового производства дронов-камикадзе','Программа выпуска артиллерийских снарядов']);
 });
-await test('Отмена программы по названию отменяет ждущее предложение',async()=>{
- launch();
+await test('Отмена программы по названию отменяет ждущее предложение и действующую программу',async()=>{
+ propose();
+ run(`week([order('Отменить программу производства дронов-камикадзе',{operation:'cancel'})],{})`);
+ assert.deepEqual(J('G.worldSim.projects.map(p=>p.status)'),['cancelled']);
+ fresh();launch();assert.deepEqual(J('G.worldSim.projects.map(p=>p.status)'),['active']);
  run(`week([order('Отменить программу производства дронов-камикадзе',{operation:'cancel'})],{})`);
  assert.deepEqual(J('G.worldSim.projects.map(p=>p.status)'),['cancelled']);
 });

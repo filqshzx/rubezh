@@ -139,7 +139,7 @@ const Corpus={
     rows.push(...batch);
    }
   }finally{restore();Store.paused=false;}
-  return this.last={started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 14',twoStep:typeof TurnFlow!=='undefined'&&TurnFlow.twoStep!==false,rows,turns};
+  return this.last={started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 15',twoStep:typeof TurnFlow!=='undefined'&&TurnFlow.twoStep!==false,rows,turns};
  },
  // What became of one order text by the end of a turn: its standing assignment
  // (waiting, cancelled, handed to a mechanic) and its ground operation.
@@ -150,8 +150,10 @@ const Corpus={
  // State that lasts between turns: the player's operations, programs and standing orders.
  world(){const me=G.player,clip=(x,k)=>String(x||'').replace(/\s+/g,' ').trim().slice(0,k);
   return {operations:typeof Strategy==='undefined'?[]:(Strategy.ensure().operations||[]).filter(o=>o.by===me&&o.kind!=='war').slice(-8).map(o=>clip(`${o.title} — ${o.kind}${o.targets?.length?' · цели: '+o.targets.join(', '):''}: ${o.status}`,200)),
-   projects:typeof WorldSim==='undefined'?[]:(WorldSim.ensure().projects||[]).filter(p=>p.owner===me).slice(-6).map(p=>clip(`${p.title}: ${p.status}, этап ${Math.min((p.index|0)+1,p.steps?.length||0)}/${p.steps?.length||0}${p.spent?', потрачено '+Math.round(p.spent):''}`,200)),
-   waiting:(G.assignments||[]).filter(r=>!r.dispatched&&['pending','blocked','in_progress'].includes(r.status)).slice(-6).map(r=>clip(`${r.source}: ${r.status}${r.conditions?.length?' · условия: '+r.conditions.join('; '):''}`,240))};},
+   projects:typeof WorldSim==='undefined'?[]:(WorldSim.ensure().projects||[]).filter(p=>p.owner===me).slice(-6).map(p=>clip(`${p.title}: ${p.status}, этап ${Math.min((p.index|0)+1,p.steps?.length||0)}/${p.steps?.length||0}${p.spent?', потрачено '+Math.round(p.spent):''}${(p.funding||1)!==1?', финансирование ×'+p.funding:''}`,200)),
+   // 2.0 beta 15 (scenario run #7, reward-01): the judge saw «pending · условия:
+   // Мелитополь взят» without the engine's report that the condition came true.
+   waiting:(G.assignments||[]).filter(r=>!r.dispatched&&['pending','blocked','in_progress'].includes(r.status)).slice(-6).map(r=>{const h=(r.history||[]).at(-1),engine=h?.engine&&h.date===G.date?' — доклад движка: '+h.text:'';return clip(`${r.source}: ${r.status}${r.conditions?.length?' · условия: '+r.conditions.join('; '):''}${engine}`,engine?440:240);})};},
  // Each scenario starts from the same position (a copy of the current game) and
  // keeps its own state from turn to turn. A failed turn ends its scenario; a stop
  // ends the run after the current turn. The player's game is restored at the end.
@@ -195,7 +197,7 @@ const Corpus={
     rows.push(...own);arcs.push(arc);
    }
   }finally{restore();Store.paused=false;}
-  return this.last={kind:'scenarios',started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 14',twoStep:typeof TurnFlow!=='undefined'&&TurnFlow.twoStep!==false,scenarios:arcs,rows,turns};
+  return this.last={kind:'scenarios',started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 15',twoStep:typeof TurnFlow!=='undefined'&&TurnFlow.twoStep!==false,scenarios:arcs,rows,turns};
  },
  // 2.0 beta 13: the scenarios (or batches of orders) whose judge call failed
  // are rated again from the report itself — nothing is replayed.

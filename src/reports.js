@@ -162,7 +162,12 @@ const WarReport={
   const rows=[...unique.values()];
   const captured=rows.filter(c=>state(c)==='captured'),encircled=rows.filter(c=>state(c)==='encircled'),moving=rows.filter(c=>['advancing','assault','landing'].includes(state(c)));
   const list=a=>a.slice(0,4).map(c=>c.label||this.bare(c.n)).join(', ')+(a.length>4?` и ещё ${a.length-4}`:'');
-  if(captured.length)parts.push(`Под контролем: ${list(captured)}.`);
+  // 2.0 beta 15 (scenario run #7, reward-01): «Под контролем: Мелитополь,
+  // Токмак, Васильевка» while Токмак and Васильевка were lost later the same
+  // week. A town the enemy took after this order took it is named as lost.
+  const all=issue.front||[],lost=captured.filter(c=>{const k=Front.norm(this.bare(c.n)),at=all.indexOf(c);return all.some((f,j)=>j>at&&Front.norm(this.bare(f.n))===k&&f.by!==c.by&&typeof Game!=='undefined'&&Game.enemies(c.by).includes(f.by)&&state(f)==='captured');}),held=captured.filter(c=>!lost.includes(c));
+  if(held.length)parts.push(`Под контролем: ${list(held)}.`);
+  if(lost.length)parts.push(lost.length===1?`Взят, но к концу периода потерян: ${list(lost)}.`:`Взяты, но к концу периода потеряны: ${list(lost)}.`);
   if(encircled.length)parts.push(`В окружении: ${list(encircled)}.`);
   // «Бои» only where the troops are: a far goal is a direction with the distance left.
   const way=this.approach(moving);
@@ -174,7 +179,7 @@ const WarReport={
   const done=new Set([...captured,...encircled,...moving].map(c=>Front.norm(this.bare(c.n)))),outstanding=[...new Map(failed.filter(f=>!done.has(Front.norm(this.bare(f.place)))&&!/уже под контролем/i.test(f.reason||f.error||'')).map(f=>[Front.norm(this.bare(f.place)),f])).values()];
   if(outstanding.length===1)parts.push(`${this.bare(outstanding[0].place)}: ${this.reason(outstanding[0])}`);
   else if(outstanding.length>1)parts.push(`${outstanding.length} ${this.plural(outstanding.length,['участок не продвинулся','участка не продвинулись','участков не продвинулись'])}: ${this.reason(outstanding[0])}`);
-  return {text:parts.join(' '),captured,encircled,moving,outstanding,unique};
+  return {text:parts.join(' '),captured,lost,encircled,moving,outstanding,unique};
  },
  // Moving operations by distance: a landing, an assault, fighting on the
  // approaches (≤30 km left) and far goals with the distance still to go.

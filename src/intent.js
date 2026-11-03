@@ -140,10 +140,43 @@ const Intent={
  },
  // Prompt block for the main turn call: which deferred obligations wait for
  // which conditions, and the only facts that may confirm them.
- reviewBrief(req,numbering){
+ reviewBrief(req,numbering,acts=[]){
   if(!req?.requests?.length)return '';
   const rows=req.requests.map(r=>{const n=numbering.find(x=>x.assignmentId&&x.assignmentId===r.assignmentId)?.n;return `c${r.id}: ${n?'приказ '+n+' — ':''}«${r.c.source}» — условие ${r.index}: ${r.text}`;});
-  return `УСЛОВИЯ НА ПРОВЕРКУ (ответь в condition_reviews для каждого id):\n${rows.join('\n')}\nСОХРАНЁННЫЕ ФАКТЫ (единственные допустимые evidence; news — опубликованные новости прошлых выпусков): ${this.evidenceList(req.evidence)}`;
+  const hint=this.hints([...req.requests.map(r=>({label:'c'+r.id,text:r.text})),...this.newConditions(acts)],req.evidence);
+  return `УСЛОВИЯ НА ПРОВЕРКУ (ответь в condition_reviews для каждого id):\n${rows.join('\n')}\nСОХРАНЁННЫЕ ФАКТЫ (единственные допустимые evidence; news — опубликованные новости прошлых выпусков): ${this.evidenceList(req.evidence)}${hint?'\n'+hint:''}`;
+ },
+ // 2.0 beta 15 (scenario run #7, diplomacy-01): «Если Украина отвергнет
+ // требования, прервать переговоры» a week after the news «Киев отклонил
+ // требования о признании Крыма»; the host waited for «официального
+ // письменного ответа». Records that name the same actor and the same kind of
+ // act are pointed out to the host; whether they prove the condition is still
+ // the host's call, and only their ids are evidence.
+ actorWords:{UKR:'украин|киев|зеленск|кулеб|подоляк|всу',RUS:'росси|москв|кремл|путин|лавров|песков',USA:'сша|америк|вашингтон|байден|блинкен|белый дом|пентагон',TUR:'турц|турецк|анкар|эрдоган|чавушоглу',DEU:'германи|немц|немецк|берлин|шольц|бундес',FRA:'франци|француз|париж|макрон',GBR:'британ|лондон|джонсон',CHN:'кита|пекин|си цзиньпин',BLR:'беларус|белорус|минск|лукашенк',POL:'польш|польск|варшав',EU:'евросоюз|еврокомисс|брюссел|ес',NATO:'нато|североатлант|столтенберг',UN:'оон|генассамбле|гутерриш',HUN:'венгр|будапешт|орбан',JPN:'япон|токио',ISR:'израил',IRN:'иран|тегеран',KAZ:'казахстан|токаев',MDA:'молдав|молдов|кишин',GEO:'грузи|тбилис',FIN:'финлянд|хельсинк',SWE:'швеци|шведск|стокгольм'},
+ actWords:{refuse:/отверг|отклон|отказ|не\s+(?:прим|приня|соглас|пойд|подпиш|подпис)|сорв|прерв|бойкот|(?:вышл|выйд|выход|выш)\p{L}*\s+из/iu,agree:/соглас|прим[еу]т|приня|подпис|подпиш|одобр|ратифиц|заключ/iu},
+ alias(words){this._alias=this._alias||new Map();let re=this._alias.get(words);if(!re){re=new RegExp('(?<![\\p{L}])(?:'+words.split('|').map(w=>w.length<=3?w+'(?![\\p{L}])':w).join('|')+')','iu');this._alias.set(words,re);}return re;},
+ // Condition clauses of new orders the host has not decided yet: «Если
+ // Украина отвергнет требования, …» → «Украина отвергнет требования».
+ newConditions(acts){const out=[];
+  for(const [i,a] of (acts||[]).entries()){if(!a||a.k==='ev'||a.projectCommand||this.contract(a))continue;
+   for(const m of String(a.t||'').matchAll(/(?:^|[,;:—(]\s*|\s)(?:если|когда|как\s+только|при\s+условии(?:,?\s*что)?|в\s+случае(?:,?\s*если)?|после(?:\s+того,?\s+как)?)(?![\p{L}])\s*([^,;.!?]{4,160})/giu))out.push({label:'приказ '+(i+1),text:m[1].trim()});}
+  return out;},
+ hints(conds,ev){
+  const low=x=>String(x||'').toLowerCase().replace(/ё/g,'е'),stop=/^(?:если|когда|только|после|будет|будут|станет|станут|начнет|начнут|случае|условии|снова|опять|того|этого|наших|нашей|наши)$/u,out=[];
+  for(const {label,text} of conds||[]){
+   const t=low(text),who=Object.values(this.actorWords).map(w=>this.alias(w)).filter(re=>re.test(t));if(!who.length)continue;
+   const kind=this.actWords.refuse.test(t)?'refuse':this.actWords.agree.test(t)?'agree':null;
+   const stems=[...new Set((t.match(/\p{L}{5,}/gu)||[]).filter(w=>!stop.test(w)&&!who.some(re=>re.test(w))&&!(kind&&(this.actWords.refuse.test(w)||this.actWords.agree.test(w)))).map(w=>w.slice(0,5)))];
+   const rows=[];
+   for(const f of ev||[]){const x=low(f.text);if(!who.some(re=>re.test(x)))continue;
+    if(kind==='refuse'&&!this.actWords.refuse.test(x))continue;
+    if(kind==='agree'&&(!this.actWords.agree.test(x)||this.actWords.refuse.test(x)))continue;
+    const shared=stems.filter(s=>x.includes(s)).length;if(shared<Math.min(1,stems.length)||!kind&&!stems.length)continue;
+    rows.push({f,shared});}
+   rows.sort((a,b)=>b.shared-a.shared||String(b.f.date).localeCompare(String(a.f.date)));
+   if(rows.length)out.push(`${label} «${String(text).slice(0,120)}» → ${rows.slice(0,3).map(r=>r.f.id+' «'+String(r.f.text).replace(/\s+/g,' ').slice(0,160)+'»').join('; ')}`);
+  }
+  return out.length?`ВОЗМОЖНЫЕ ПОДТВЕРЖДЕНИЯ (движок подобрал записи с тем же участником и тем же действием; реши сам, доказывают ли они условие; если да — met:true с их id, без ожидания «официального» повтора):\n${out.slice(0,8).join('\n')}`:'';
  },
  // News of the last issues do not push the engine's records out of the list.
  evidenceList(ev){const list=[...ev.filter(f=>f.domain!=='news').slice(-45),...ev.filter(f=>f.domain==='news').slice(-30)];return JSON.stringify(list.map(f=>({id:f.id,text:String(f.text).slice(0,220),date:f.date})));},
@@ -151,8 +184,8 @@ const Intent={
  // facts or past news; without the list the host could not cite them.
  factsBrief(acts){
   if(!(acts||[]).some(a=>/(?:^|[,;:—]\s*)(?:если|когда|как\s+только|при\s+условии|в\s+случае|после)(?![\p{L}])/iu.test(String(a?.t||''))))return '';
-  const ev=this.evidence();if(!ev.length)return '';
-  return `СОХРАНЁННЫЕ ФАКТЫ ДЛЯ УСЛОВИЙ НОВЫХ ПРИКАЗОВ (единственные допустимые evidence в condition_reviews; news — опубликованные новости прошлых выпусков): ${this.evidenceList(ev)}`;
+  const ev=this.evidence();if(!ev.length)return '';const hint=this.hints(this.newConditions(acts),ev);
+  return `СОХРАНЁННЫЕ ФАКТЫ ДЛЯ УСЛОВИЙ НОВЫХ ПРИКАЗОВ (единственные допустимые evidence в condition_reviews; news — опубликованные новости прошлых выпусков): ${this.evidenceList(ev)}${hint?'\n'+hint:''}`;
  },
  async reviewConditions(acts){
   const req=this.reviewRequests(acts);

@@ -650,7 +650,7 @@ const TurnFlow={
  pendingReports(iss){
   if(typeof Intent==='undefined'||!Intent.conditionMet)return;
   for(const r of G.assignments||[]){
-   if(r.mode!=='execute'||r.dispatched||r.kind==='initiative'||!['pending','blocked'].includes(r.status)||!r.authorization||!(r.conditions||[]).length)continue;
+   if(r.mode!=='execute'||r.dispatched||!['pending','blocked'].includes(r.status)||!r.authorization||!(r.conditions||[]).length)continue;
    const c=JSON.parse(JSON.stringify(r.authorization));Intent.arm(c);const checks=c.prerequisites||[];
    if(!r.conditions.every((x,i)=>{const rows=checks.filter(p=>p&&p.condition===i+1);return rows.length===1&&['date','control','assignment','stat'].includes(rows[0].type)&&Intent.conditionMet(rows[0]);}))continue;
    const many=r.conditions.length>1,text=`${many?'Условия':'Условие'} «${r.conditions.join('; ')}» ${many?'выполнены':'выполнено'} к концу периода: поручение вступит в силу со следующего хода, в этом периоде оно не исполнялось.`;
