@@ -3,7 +3,7 @@
 const Economy={
  rules:{tax:{title:'Изменение налоговой нагрузки',growth:-.15,inflation:-.04,stability:-.2,revenue:1},welfare:{title:'Поддержка пострадавших граждан',growth:.12,inflation:.025,stability:.5,revenue:-1},industry:{title:'Развитие производства',growth:.25,inflation:.015,stability:.1,revenue:-1},recovery:{title:'Восстановление инфраструктуры',growth:.12,inflation:.015,stability:.35,revenue:-1}},
  classify(text){
-  const s=String(text||'');const c=typeof Intent==='undefined'?null:Intent.lookup(s);if(c)return Intent.ready(c)&&['tax','industry','recovery','welfare'].includes(c.kind)?{kind:c.kind,amount:c.amount,text:s}:null;if(typeof Intent!=='undefined'&&(Intent.deferred(s)||Intent.media(s)))return null;if(Operations.offensive(s))return null;
+  const s=String(text||'');const c=typeof Intent==='undefined'?null:Intent.lookup(s);if(c)return Intent.ready(c)&&['tax','industry','recovery','welfare'].includes(c.kind)?{kind:c.kind,amount:Number.isFinite(c.amount)?c.amount:1,text:s}:null;if(typeof Intent!=='undefined'&&(Intent.deferred(s)||Intent.media(s)))return null;if(Operations.offensive(s))return null;
   if(/^\s*(?:как|что если|стоит ли|можно ли|расскажи|обсуди)|не\s+(?:нужно\s+|надо\s+)?(?:увелич|ускор|масштаб|строить|производить|выпускать)/i.test(s))return null;
   if(/не\s+(?:поднимать|повышать|увеличивать|снижать|уменьшать)\s+налог/i.test(s))return null;
   let kind,amount=1;
@@ -24,7 +24,7 @@ const Economy={
    if(process.status&&process.status!=='active')continue;
    const source=process.owner===G.player?Intent.processOrder(process):null;
    if(process.owner===G.player&&!source)continue;
-   const c=source&&Intent.contract(source),p=c?(this.rules[c.kind]?{kind:c.kind,amount:c.amount,text:source.t}:null):this.classify(process.title);if(!p||!G.C[process.owner])continue;
+   const c=source&&Intent.contract(source),p=c?(this.rules[c.kind]?{kind:c.kind,amount:Number.isFinite(c.amount)?c.amount:1,text:source.t}:null):this.classify(process.title);if(!p||!G.C[process.owner])continue;
    const policies=state.policies[process.owner]||(state.policies[process.owner]={});
    if(!policies[p.kind])policies[p.kind]={...p,date:G.date,assumption:'Продолжение сохранённой программы; численный учёт с '+G.date+'. Масштаб по умолчанию: '+(p.kind==='tax'?p.amount+' п.п.':'1% годового ВВП в год')};
   }
@@ -33,7 +33,7 @@ const Economy={
   if(typeof Intent!=='undefined')acts=Intent.resolve(acts,data);
   const state=this.ensure(),accepted=[];
   for(let i=0;i<acts.length;i++){
-   if(acts[i].k==='ev'||String(acts[i].t).includes('[операция:'))continue;const c=Intent.contract(acts[i]),p=c?(Intent.permits(acts[i],['tax','industry','recovery','welfare'])?{kind:c.kind,amount:c.amount,text:acts[i].t}:null):this.classify(acts[i].t)||Intent.policy(acts[i]);if(!p)continue;
+   if(acts[i].k==='ev'||String(acts[i].t).includes('[операция:'))continue;const c=Intent.contract(acts[i]),p=c?(Intent.permits(acts[i],['tax','industry','recovery','welfare'])?{kind:c.kind,amount:Number.isFinite(c.amount)?c.amount:1,text:acts[i].t}:null):this.classify(acts[i].t)||Intent.policy(acts[i]);if(!p)continue;
    if(['industry','recovery'].includes(p.kind)&&typeof WorldProjects!=='undefined'&&!WorldProjects.location(acts[i].t,G.player)){accepted.push({...p,n:i+1,error:'Указанное место не контролируется страной. Уточните район работ.'});continue;}
    const policies=state.policies[G.player]||(state.policies[G.player]={});
    const cancelled=c?c.operation==='cancel':/отмен|прекрат|приостанов/i.test(p.text);

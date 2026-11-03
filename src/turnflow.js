@@ -630,7 +630,16 @@ const TurnFlow={
  stockClaims(iss){
   if(typeof Strategy==='undefined'||!G.player)return;const side=Strategy.ensure().sides[G.player];if(!side)return;
   const spent=Math.round(side.spent||0),left=Math.round(side.stock||0),re=/израсходован\p{L}*\s+(?:уже\s+)?(?:свыше|более|больше|около|порядка|почти|до|не\s+менее|примерно|приблизительно)?\s*(\d[\d\s\u00a0]{0,6}\d|\d)\s*(?:ед\.?|единиц\p{L}*|ракет\p{L}*|крылат\p{L}*|боеприпас\p{L}*|снаряд\p{L}*)/iu;
-  for(const r of iss.results||[]){if(!r.text||r.error)continue;const own=String(r.text).split(/\s*Поправка движка: /)[0],bad=[];
+  // 2.0 beta 12: «в оперативном резерве остаётся 290 крылатых ракет» while
+  // production had brought the stock to 311 by the end of the period (scenario
+  // run #4, strikes-01): the engine's figure replaces the number in place.
+  const reserve=/(?:в\s+(?:оперативном\s+|ударном\s+)?(?:резерве|запасе|арсенале)|(?:резерв|запас)\p{L}*[^.!?\d]{0,60}?(?:составля|насчитыва)\p{L}*|остал\p{L}*|оста[её]т\p{L}*|располага\p{L}*)[^.!?\d]{0,40}?(\d[\d\s\u00a0]{0,6}\d|\d)\s*(?:ед\.|ед(?!\p{L})|единиц\p{L}*|услов\p{L}*\s+единиц\p{L}*|крылат\p{L}*\s+ракет|ракет(?:[аыу]|ой)?(?!\p{L})|боеприпас(?:ов|а|ы)?(?!\p{L}))/iu,foe=/противник|враж|ВСУ|украин|у\s+Киева|Искандер|Калибр|Кинжал|Циркон|Оникс|Х-\d|Kh-|Герань|Шахед|Ланцет|Точк/iu;
+  for(const r of iss.results||[]){if(!r.text||r.error)continue;
+   const head=String(r.text).split(/\s*Поправка движка: /)[0],fixes=[];
+   for(const sentence of head.split(/(?<=[.!?])\s+|\n+/)){const k=sentence.match(reserve);if(!k||foe.test(sentence)||!/ракет|боезапас|ударн|крылат|высокоточн|боеприпас/iu.test(sentence))continue;const n=+k[1].replace(/\D/g,'');if(Math.abs(n-left)<=Math.max(3,left*.05))continue;fixes.push({sentence,to:sentence.replace(k[0],k[0].replace(k[1],String(left))),n});}
+   if(fixes.length){const original=r.reportedText||r.text;r.reportedText=original;let text=String(r.text);for(const x of fixes)text=text.replace(x.sentence,x.to);r.text=text;
+    this.note(iss,{kind:'stock',n:r.n,what:'боезапас',asked:fixes.map(x=>x.sentence).join(' ').slice(0,240),applied:`в резерве ${left} ед.`,reason:`к концу периода в резерве ${left} ед. ударного боезапаса (учтены расход и пополнение производством)`});}
+   const own=String(r.text).split(/\s*Поправка движка: /)[0],bad=[];
    for(const sentence of own.split(/(?<=[.!?])\s+|\n+/)){const m=sentence.match(re);if(!m)continue;const n=+m[1].replace(/\D/g,'');if(!(n>Math.max(spent*1.5,spent+20)))continue;bad.push({sentence,n});}
    if(!bad.length)continue;
    const why=`с начала войны израсходовано ${spent} ед. ударного боезапаса, в резерве — ${left} ед.`;const original=r.reportedText||r.text;r.reportedText=original;

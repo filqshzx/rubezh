@@ -79,7 +79,10 @@ const Narrator={
   const strikes=(iss.strikes||[]).filter(s=>s&&!s.error);
   if(strikes.length){rows.push('УДАРЫ ЗА ПЕРИОД:');for(const s of strikes.slice(0,14)){const name=String(s.targetName||s.name||'цель'),place=s.place||'';rows.push(`- ${Game.cn(s.by)} → ${name}${place&&!name.includes(place)?' ('+place+')':''}: ${s.success?'цель поражена':'поражение не подтверждено (ПВО, РЭБ, промахи)'}${s.date?' · '+short(s.date):''}.`);}}
   const res=(iss.resourceChanges||[]).find(x=>x.tag===me);
-  if(res&&(res.spent||strikes.some(s=>s.by===me))){const all=typeof Strategy!=='undefined'?Strategy.ensure().sides?.[me]:null;rows.push(`Ударный боезапас: за период израсходовано ${Math.round(res.spent||0)} ед., в резерве ${Math.round(res.stock||0)} ед.${all?.spent?`, всего с начала войны — ${Math.round(all.spent)} ед.`:''}`);}
+  // 2.0 beta 12: the stock at the end of the period, with or without strikes:
+  // «Сколько у нас осталось крылатых ракет?» got the start of the period (290)
+  // while production had brought it to 311 (scenario run #4, strikes-01).
+  if(res&&(res.spent||res.produced||res.stock||strikes.some(s=>s.by===me))){const all=typeof Strategy!=='undefined'?Strategy.ensure().sides?.[me]:null;rows.push(`Ударный боезапас на конец периода: в резерве ${Math.round(res.stock||0)} ед. (за период израсходовано ${Math.round(res.spent||0)} ед., пополнено производством ${Math.round(res.produced||0)} ед.${all?.spent?`; всего с начала войны израсходовано ${Math.round(all.spent)} ед.`:''}). О запасе ракет и ударных средств — только это число.`);}
   // Losses of the period.
   const loss=(iss.casualties||[]).filter(c=>c&&c.personnel>0),gear=iss.equipmentLoss||iss.equipment_loss||iss.equipment||[];
   const pl=(n,f)=>{n=Math.abs(Math.round(n));const a=n%10,b=n%100;return `${n} `+f[a===1&&b!==11?0:a>=2&&a<=4&&(b<12||b>14)?1:2];};

@@ -283,9 +283,14 @@ const Intelligence={
    else if(digest)issue.events.push({date:rows[0].date,title:digest.title,text:digest.text,details:digest.detail,tags:[by],imp:rows.length>=4?3:2,strikeVerified:true});
    else if(story){const sum=`${Game.cn(by)}: удары выполнены по целям: ${rows.map(s=>s.place).join(', ')}. ${rows.every(s=>s.success)?'Поражение целей подтверждено.':'Часть целей поражена, остальные результаты уточняются.'}`;
     issue.events.push({date:rows[0].date,title:story.title||(rows.length===1?`Удар: ${(rows[0].objectId&&typeof Infra!=='undefined'&&Infra.byId(rows[0].objectId)?.name)||rows[0].targetName||rows[0].place}`:rows.some(s=>s.mass)?'Массированная воздушная атака':'Удары по целям противника'),text:story.text,details:sum,tags:[by],imp:2,strikeVerified:true,strikeNarrated:true});}
-   else issue.events.push({date:rows[0].date,title:rows.length===1?`Удар: ${(rows[0].objectId&&typeof Infra!=='undefined'&&Infra.byId(rows[0].objectId)?.name)||rows[0].targetName||rows[0].place}`:rows.some(s=>s.mass)?'Массированная воздушная атака':'Удары по целям противника',text:`${Game.cn(by)}: удары выполнены по целям: ${rows.map(s=>s.place).join(', ')}. ${rows.every(s=>s.success)?'Поражение целей подтверждено.':rows.some(s=>s.success)?'Часть целей поражена, остальные результаты уточняются.':'Результаты поражения целей уточняются.'}`,tags:[by],imp:2,strikeVerified:true});}
+   else issue.events.push({date:rows[0].date,title:rows.length===1?`Удар: ${(rows[0].objectId&&typeof Infra!=='undefined'&&Infra.byId(rows[0].objectId)?.name)||rows[0].targetName||rows[0].place}`:rows.some(s=>s.mass)?'Массированная воздушная атака':'Удары по целям противника',text:this.plainStrike(by,rows),tags:[by],imp:2,strikeVerified:true});}
   for(let n=1;n<=issue.acts.length;n++)if(this.strikeOnly(issue.acts[n-1])){let r=issue.results.find(r=>r.n===n);if(!r){r={n};issue.results.push(r);}}
  },
+ // 2.0 beta 12: the feed line of a strike nobody narrated reads as news, not
+ // as an engine log («Украина: удары выполнены по целям: Донецк. Результаты
+ // поражения целей уточняются» — scenario run #4, most turns).
+ plainStrike(by,rows){const places=[...new Set(rows.map(s=>s.place).filter(Boolean))];
+  return `${Game.cn(by)}: ${rows.length===1||places.length===1?'нанесён удар по городу '+places[0]:'нанесены удары по городам: '+places.join(', ')}. ${rows.every(s=>s.success)?'Цели поражены.':rows.some(s=>s.success)?'Часть целей поражена, по остальным данные уточняются.':'Данных о поражении целей пока нет.'}`;},
  // A damage claim that is not negated or hedged in its own sentence.
  damageClaim(s){s=String(s||'');return /уничтож|поражен|пораж[её]н|порази|разруш|выведен.{0,6}из строя|сожж|подорва|горит|пожар|детонац|попадани|обесточ|парализ/i.test(s)&&!/не\s+(?:удалось|подтвержд|поражен|пораж|уничтож|достиг|зафиксир|установлен|дал[аио]?|дали|принес|принёс|привел|привёл|привели|позволил\p{L}*|нанес\p{L}*\s+(?:\p{L}+\s+)?(?:ущерб|урон|повреждени))|без\s+подтвержд|уточня|перехвач|сбит|отраж[её]н|отразил|сорван|сорвал|промах|неизвестн|неясн/iu.test(s);},
  // The story says a strike took place at all («удар нанесён», «ракеты выпущены»).

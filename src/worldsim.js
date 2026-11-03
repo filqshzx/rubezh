@@ -46,6 +46,9 @@ const WorldSim={
    const proposal=player&&!executable;
    const key=player?(executable?assignment.id:'proposal:'+(assignment?.id||title.toLowerCase())):owner+':'+title.toLowerCase();
    if(w.projects.some(p=>p.key===key||player&&p.owner===owner&&p.title.toLowerCase()===title.toLowerCase()&&!['completed','cancelled'].includes(p.status)))continue;
+   // 2.0 beta 12: the order names an open program, or the plan repeats one.
+   const link=a&&this._links?.get(a),same=(link&&w.projects.find(p=>p.id===link.id))||this.twin(owner,title);
+   if(same){if(player&&typeof TurnFlow!=='undefined')TurnFlow.note(issue,{kind:'project',n:raw.n,what:title||'план программы',asked:'новая программа',applied:'не создана: продолжается «'+same.title+'»',reason:'Приказ относится к программе «'+same.title+'»; вторая такая же программа не создаётся'+(link?.approved?'; запуск программы утверждён этим приказом':'')+'.'});continue;}
    if(!player&&w.projects.filter(p=>p.owner===owner&&!['completed','cancelled'].includes(p.status)).length>=3)continue;
    const plan=this.validate(raw,owner);if(!plan){reject('План содержит недопустимые сроки, расходы или эффекты');continue;}
    // Proposal: nothing is spent until the player approves the first stage.
@@ -60,8 +63,35 @@ const WorldSim={
    if(proposal)p.steps[0].announced=true;
   }
  },
+ // 2.0 beta 12: «Удвоить финансирование программы производства дронов-камикадзе»
+ // while «Программа развертывания массового производства дронов-камикадзе»
+ // waited for approval: the model planned a second program, «Масштабирование
+ // производства барражирующих боеприпасов» (scenario run #4, project-01). An
+ // order that names an open program is about that program: it approves the
+ // waiting launch and starts no twin.
+ common:/^(?:програм|проект|произв|развер|развит|запуск|масшт|финанс|удво|увелич|ускор|массов|нов|госуд|национ|план|созда|строит|расшир|выпус|нара|модерн|подгот|орган|обеспеч|направ|этап|комплек|систем|поддерж|россий|украин|военн|серийн|перв|втор|межд|работ|мер|приор|срочн|полн|широк|дополн|средст|выдел|бюдж|ресурс|страт|госпр|продолж|утверд|отмен|заверш|приост|возобн|запуст|начат|старт)/,
+ stems(s){return [...new Set(String(s||'').toLowerCase().replace(/ё/g,'е').split(/[^\p{L}\d]+/u).filter(w=>w.length>=4&&!/^\d+$/.test(w)).map(w=>w.slice(0,Math.max(4,w.length-2))))];},
+ twin(owner,text){
+  const mine=this.stems(text);if(mine.length<2)return null;let best=null,top=0;
+  for(const p of this.ensure().projects){if(p.owner!==owner||['completed','cancelled'].includes(p.status))continue;
+   const theirs=this.stems(p.title),shared=theirs.filter(t=>mine.some(m=>m.startsWith(t)||t.startsWith(m))),rare=shared.filter(t=>!this.common.test(t)),own=theirs.filter(t=>!this.common.test(t)).length;
+   // Two distinctive words in common, or the only one of a short title next to «программа».
+   const score=rare.length>=2||rare.length===1&&own===1&&shared.length>=2?rare.length*2+shared.length:0;
+   if(score>top){top=score;best=p;}}
+  return best;
+ },
+ link(a,c){
+  if(!c||c.mode!=='execute'||c.assignmentId||!['initiative','industry','technology','military_production','logistics','training','adaptation','recovery','welfare'].includes(c.kind))return;
+  if(!/программ|проект|финансир|производств|выпуск|запуск|ускор|утверд|продолж|расшир|наращ/i.test(a.t))return;
+  const p=this.twin(G.player,a.t);if(!p)return;
+  const link={id:p.id,approved:false,cancelled:false};this._links.set(a,link);
+  if(c.operation==='cancel'){p.status='cancelled';link.cancelled=true;this.fact(p.id+':cancelled',G.date,'Программа отменена: '+p.title,{actor:p.owner,domain:'project'});return;}
+  const s=p.steps[p.index];
+  if(p.status==='waiting'&&s&&s.decision&&!s.approved){s.approved=true;p.status='active';delete p.blocked;p.last=G.date;link.approved=true;this.fact(p.id+':approved:'+p.index,G.date,'Запуск утверждён распоряжением игрока: '+p.title,{actor:p.owner,domain:'project',projectId:p.id});}
+ },
  orders(orders){
-  const w=this.ensure();for(const a of orders){const c=Intent.contract(a);if(!Intent.ready(c)||!c.assignmentId)continue;
+  const w=this.ensure();this._links=new Map();
+  for(const a of orders){if(a.k==='ev')continue;const c=Intent.contract(a);if(!c||!Intent.ready(c))continue;if(!c.assignmentId){this.link(a,c);continue;}
    const p=w.projects.find(p=>p.assignmentId===c.assignmentId||p.id===c.assignmentId);if(!p||p.owner!==G.player)continue;
    if(c.operation==='cancel'){p.status='cancelled';this.fact(p.id+':cancelled',G.date,'Программа отменена: '+p.title,{actor:p.owner,domain:'project'});}
    else if(p.status==='waiting'){p.steps[p.index].approved=true;p.status='active';p.last=G.date;}
@@ -128,6 +158,11 @@ const WorldSim={
    const ledger=p.title+': '+p.index+'/'+p.steps.length+' этапов завершено; расходы '+p.spent.toFixed(3)+' млрд $.'+(p.blocked?' '+p.blocked:''),own=String(r.text||'').trim();
    Object.assign(r,{kind:'assignment',ok:p.status==='completed'||p.status==='cancelled'?'успех':'частично'});
    if(own&&!/^Принято к исполнению/.test(own))r.details=[r.details,'Программа: '+ledger].filter(Boolean).join(' ');else r.text=ledger;
+  }
+  for(const [i,a]of orders.entries()){const link=this._links?.get(a),p=link&&this.ensure().projects.find(p=>p.id===link.id);if(!p)continue;
+   let r=issue.results.find(r=>r.n===i+1);if(!r){r={n:i+1};issue.results.push(r);}
+   r.details=[r.details,`Программа «${p.title}»: ${link.cancelled?'отменена':link.approved?'запуск утверждён этим распоряжением':'продолжается'}; завершено этапов ${p.index}/${p.steps.length}, расходы ${p.spent.toFixed(3)} млрд $.`].filter(Boolean).join(' ');
+   if(link.approved)issue.events.push({date:issue.to,title:'Программа: '+p.title,text:'Запуск утверждён распоряжением «'+String(a.t).slice(0,160)+'». План исполнения: '+p.steps.map(s=>s.title+' — '+s.days+' дн.').join('; ')+'. Плановые расходы: '+p.steps.reduce((s,x)=>s+x.cost,0).toFixed(3)+' млрд $.',tags:[p.owner],imp:2,projectId:p.id});
   }
   if(issue.debrief){issue.debrief.economy=issue.stats.filter(s=>s.tag===G.player);for(const p of this.ensure().projects.filter(p=>p.owner===G.player&&p.status==='waiting'))if(!issue.debrief.questions.some(q=>q.key===p.id))issue.debrief.questions.push({key:p.id,text:p.title+': '+p.blocked,tab:'programs'});}
  },

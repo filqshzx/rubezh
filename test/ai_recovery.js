@@ -14,7 +14,7 @@ function harness({dead={},responses=[]}={}){
       return {ok:r.status===200,status:r.status,text:async()=>JSON.stringify(body)};
     }});
   vm.runInContext(source+';globalThis.ai=AI',ctx);
-  return {ai:ctx.ai,calls,store};
+  return {ai:ctx.ai,calls,store,ctx};
 }
 const request=ai=>ai.call('smart',{system:'test',prompt:'test'});
 (async()=>{
@@ -24,9 +24,15 @@ const request=ai=>ai.call('smart',{system:'test',prompt:'test'});
   assert.deepEqual(legacy.calls,['a']);
   assert.equal(JSON.parse(legacy.store.pax_use).n['cpa:a'],8);
 
-  const region=harness({responses:[{status:400,error:'User location is not supported for the API use.'}]});
+  // 2.0 beta 12: a refused region is retried twice (the VPN route comes and goes).
+  const flaky=harness({responses:[{status:400,error:'User location is not supported for the API use.'}]});
+  flaky.ctx.window.AI_REGION_PAUSE=[0,0];
+  assert.equal((await request(flaky.ai)).data.reply,'ok');
+  assert.deepEqual(flaky.calls,['a','a']);
+  const region=harness({responses:[1,2,3].map(()=>({status:400,error:'User location is not supported for the API use.'}))});
+  region.ctx.window.AI_REGION_PAUSE=[0,0];
   await assert.rejects(()=>request(region.ai),/регион подключения/);
-  assert.deepEqual(region.calls,['a']);
+  assert.deepEqual(region.calls,['a','a','a']);
   assert.equal(Object.keys(JSON.parse(region.store.pax_use).dead).length,0);
   assert.equal((await request(region.ai)).data.reply,'ok');
 

@@ -124,7 +124,7 @@ const AI=(()=>{
     if(window.AI_MOCK) return window.AI_MOCK(kind,{system,prompt});
     if(isTH()?(cfg.prov==='th'&&!cfg.thKey):!cfg.key) throw new Error('Не указан API‑ключ. Откройте «Настройки ИИ».');
     const chain=[...new Set(kind==='smart'?[...S(),...Lc()]:[...Lc(),...S().slice().reverse()])];
-    let last=null;
+    let last=null,region=0;
     for(const m of chain){
       if(left(m)<=0) continue;
       let noThink=!!(cfg.noThink||{})[m];
@@ -144,6 +144,10 @@ const AI=(()=>{
           clearInterval(tick); last=e;
           if(e.retryNow){ tr--; continue; }
           if(/user location is not supported|unsupported (?:user )?location|region is not supported/i.test(e.raw||e.message||'')){
+            // 2.0 beta 12: the refusal comes and goes with the VPN route (scenario
+            // run #4: 6 turns of 37, the next turn went through): two quiet
+            // retries of the same model before the turn fails.
+            if(region<2){ region++; const w=(window.AI_REGION_PAUSE||[3000,10000])[region-1]||0; onStatus('Сервис ИИ отклонил регион подключения — повтор через '+Math.round(w/1000)+' с…',m); await sleep(w); tr--; continue; }
             const regionError=new Error('Сервис ИИ отклонил регион подключения (User location is not supported). Это не ошибка лимита. Проверьте VPN/прокси, через который подключается CLIProxyAPI, затем повторите ход.');
             regionError.status=e.status;throw regionError;
           }
