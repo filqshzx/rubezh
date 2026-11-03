@@ -77,14 +77,15 @@ await test('Ждущее поручение-инициатива: условие
  assert.match(J('Corpus.world().waiting[0]'),/: pending · условия: после взятия Мелитополя — доклад движка: Условие «после взятия Мелитополя» выполнено к концу периода/);
  run('Intent.resume([])');assert(J('!!G.assignments[0].authorization.release'),'следующий ход открывает поручение');
 });
-await test('Свежее взятие в котле держится около двух недель, старое переходит сразу (Токмак, reward-01)',async()=>{
+await test('Свежее взятие в котле держится около двух недель, старое — неделю котла (Токмак, reward-01)',async()=>{
  const hold=days=>J(`(()=>{Game.newGame("RUS","normal");Front.ensure();Front.terr();const t=Front.find('Токмак'),c=Combat.anchor(t);Combat.disk(c,6).forEach(i=>Front.own[i]=Front.ti('RUS'));
   G.front.caps=${days}>=0?[{n:'Токмак',by:'RUS',date:D.add(G.date,${-days}),lon:t.lon,lat:t.lat,state:'captured',type:'capture'}]:[];G.front.cut={};
   const out=[];for(let k=0;k<3;k++){G.front.turn=(G.front.turn||0)+1;Front.pockets(new Set());out.push(G.front.tags[Front.own[c]]);G.date=D.add(G.date,7);}return out;})()`);
- assert.deepEqual(hold(-1),['UKR','UKR','UKR'],'без взятия — котёл сразу');
+ // 2.0 beta 16: a pocket of the player's side with a town holds one weekly step.
+ assert.deepEqual(hold(-1),['RUS','UKR','UKR'],'без взятия — котёл с городом держится неделю');
  assert.deepEqual(hold(1),['RUS','RUS','UKR'],'взят вчера — держится две недели');
  assert.deepEqual(hold(10),['RUS','UKR','UKR']);
- assert.deepEqual(hold(20),['UKR','UKR','UKR'],'взят три недели назад — без защиты');
+ assert.deepEqual(hold(20),['RUS','UKR','UKR'],'взят три недели назад — только неделя котла');
 });
 await test('Итоги приказа: город, взятый и потерянный за период, — не «Под контролем»',async()=>{
  const f=J(`WarReport.facts({front:[{n:'Мелитополь',by:'RUS',state:'captured',type:'capture',date:'2022-03-12'},{n:'Токмак',by:'RUS',state:'captured',type:'capture',date:'2022-03-13'},{n:'Васильевка',by:'RUS',state:'captured',type:'capture',date:'2022-03-13'},{n:'Токмак',by:'UKR',state:'captured',type:'swept',date:'2022-03-17'},{n:'Васильевка',by:'UKR',state:'captured',type:'swept',date:'2022-03-17'}],frontRejected:[]},'Взять Мелитополь, Токмак и Васильевку')`);

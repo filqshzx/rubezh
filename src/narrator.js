@@ -42,6 +42,10 @@ const Narrator={
  // на копии партии сразу после расчёта (G — состояние на конец периода).
  reading(d){if(!d)return '';const kinds={ground:'наземный',strike:'удар',technology:'технологии',adaptation:'боевой опыт',training:'подготовка',logistics:'снабжение',military_production:'военное производство',industry:'промышленность',recovery:'восстановление',welfare:'социальная мера',tax:'налоги',initiative:'инициатива',diplomacy:'дипломатия',media:'информация'},ground={offensive:'наступление',encircle:'окружение',defend:'оборона',withdraw:'отвод'};
   return [kinds[d.kind]||d.kind||'',d.groundType?ground[d.groundType]||d.groundType:'',d.targets?.length?'цели: '+d.targets.join(', '):'',d.from?'из: '+d.from:'',d.regions?.length?'области: '+d.regions.map(id=>Game.regById[id]?.n||id).join(', '):'',d.wide?'весь фронт':'',d.maneuver?'манёвр: '+(d.anchors||[]).join(', '):'',d.restrictions?.length?'запреты: '+d.restrictions.map(r=>[...(r.targets||[]),...(r.regions||[]).map(id=>Game.regById[id]?.n||id)].join(', ')||'везде').join('; '):'',d.cancel?'отмена':''].filter(Boolean).join(', ');},
+ // Placeholders of the engine for an order with no computed result.
+ STUB:/^(Поручение принято к исполнению; итогов за период пока нет|Принято к исполнению; заметных итогов за этот период нет)\.?$/,
+ OPEN:'исход решаешь ты — игра эту меру не считает',
+ NONE:'без изменений — игра по этому приказу ничего не изменила (нечего менять или отменять): скажи это прямо и назови правдоподобную причину',
  sheet(iss){
   const me=G.player,side=Front.side(me),clip=(s,k=420)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>k?s.slice(0,k-1)+'…':s;},rows=[],short=s=>s?s.slice(8,10)+'.'+s.slice(5,7):'';
   const who=t=>t===me?'ваши войска':({RUS:'ВС РФ',UKR:'ВСУ',DPR:'ДНР',LPR:'ЛНР'})[t]||Game.cn(t);
@@ -52,14 +56,23 @@ const Narrator={
   if(!acts.length)rows.push('новых приказов нет — действующий курс продолжается.');
   acts.forEach((t,i)=>{const n=i+1,r=(iss.results||[]).find(x=>x.n===n)||{},d=(iss.orderDecisions||[])[i],part=(iss.orderParts||[])[i];
    const head=`${n}. «${clip(t,220)}»`+(part?` (часть ${part.part} из ${part.total} приказа «${clip(part.order,160)}»)`:'');
-   const how=this.reading(d);let verdict,facts='';
+   const how=this.reading(d);let verdict=null,facts='';
    if(d&&d.mode&&d.mode!=='execute')verdict=/question|ask/.test(d.mode)?'вопрос — дай ответ по существу, это не исполнение':'план или предложение — дай ответ, исполнения нет';
    else if(d?.pending){verdict='ждёт условия — в этом периоде не исполнялся';facts=TurnFlow.pendingWhy(d);
     const towns=(d.conditions||[]).flatMap(c=>TurnFlow.targets(c)),done=towns.filter(q=>['captured','encircled'].includes(TurnFlow.status(q,me).status));
     if(done.length)facts+=` Сейчас: ${done.map(q=>q.name+' — '+(TurnFlow.status(q,me).status==='captured'?'взят':'окружён')).join(', ')}.`;}
-   else{verdict=r.error?'ошибка — '+clip(r.error,200):r.ok||'без заметного итога';
-    facts=[r.text&&!/^Принято к исполнению; заметных итогов/.test(r.text)&&r.text!==r.error?clip(r.text,520):'',r.details?clip(r.details,420):''].filter(Boolean).join(' ');}
-   const notes=[...new Set((iss.journal||[]).filter(j=>j.n===n&&j.reason).map(j=>clip(j.reason,200)))].slice(0,3);
+   // The dry run has no story yet: «ИИ не описал исполнение» is its own artifact.
+   const notes=[...new Set((iss.journal||[]).filter(j=>j.n===n&&j.reason&&!/^ИИ не описал исполнение/.test(j.reason)).map(j=>clip(j.reason,200)))].slice(0,3);
+   if(verdict==null){const own=String(r.text||'').trim();
+    // 2.0 beta 16: a decree, a dismissal or a curfew has no mechanic of its own.
+    // The engine's placeholder («принято к исполнению, итогов нет») read as the
+    // verdict made the story write «прорабатывается», «ждёт утверждения» for
+    // decisions of the head of state (run #8: domestic-02…09, humanitarian-01…06).
+    // A measure of a mechanic with nothing computed (a programme to stop that
+    // does not exist, cancel-02) changed nothing: the story says so and why.
+    if(!r.error&&!String(r.details||'').trim()&&(!own||this.STUB.test(own))&&!['ground','strike'].includes(d?.kind)&&!notes.length)verdict=!d||d.kind==='initiative'?this.OPEN:this.NONE;
+    else{verdict=r.error?'ошибка — '+clip(r.error,200):r.ok||'без заметного итога';
+     facts=[own&&!this.STUB.test(own)&&r.text!==r.error?clip(r.text,520):'',r.details?clip(r.details,420):''].filter(Boolean).join(' ');}}
    rows.push(`${head}${how?' — '+how:''}. Итог: ${verdict}.${facts?' Факты: '+facts:''}${notes.length?' Отказы и поправки: '+notes.join('; '):''}`);
   });
   // Front: every town that changed hands or is fought for, by side.
@@ -73,6 +86,9 @@ const Narrator={
    if(near.length)out.push('продвижение на подступах, пункт не взят: '+list(near));
    return label+': '+(out.length?out.join('; '):'территориальных изменений нет')+'.';};
   rows.push('ФРОНТ ЗА ПЕРИОД:');rows.push(group(caps.filter(c=>side.has(c.by)),'Ваша сторона'));rows.push(group(caps.filter(c=>!side.has(c.by)),'Противник'));
+  // 2.0 beta 16: towns of the player's side cut off at the end of the period.
+  const cut=G.front?.cut||{};if(Object.keys(cut).length){const cell=t=>Front.cellOf(t[1],t[2]),names=[...new Set(Front.F.towns.filter(t=>t[3]>=3000&&cut[cell(t)]!=null&&side.has(G.front.tags[Front.own[cell(t)]])).sort((a,b)=>b[3]-a[3]).map(t=>t[0]))];
+   if(names.length)rows.push(`Отрезаны от своих (котёл): ${names.slice(0,12).join(', ')}${names.length>12?` и ещё ${names.length-12}`:''} — пока держатся; без деблокады будут потеряны.`);}
   for(const m of iss.maneuvers||[])if(m.anchor)rows.push(`Манёвр у ${m.anchor}: ${m.complete?'завершён':'продолжается'}${m.isolatedKm2?`, отрезано около ${m.isolatedKm2} км²`:''}.`);
   for(const t of iss.terr||[])rows.push(`Регион ${Game.regById[t.id]?.n||t.id} перешёл под контроль: ${Game.cn(t.to)}.`);
   // Strikes and the strike stock.

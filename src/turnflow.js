@@ -13,13 +13,21 @@ const TurnFlow={
   .replace(/(?<![\p{L}])(?:переш(?:[её]л|л[аио]?|едш\p{L}*)|пересекл\p{L}*|пересёк|пересек)\s+(?:через\s+)?(?:[^\s.,;:!?]+\s+){0,2}?(?:границ|рубеж|рек[уиа]|мост|переправ|лини|черт[уы]|кордон|водн|Днепр|Донец|Северский|Ингулец|Оскол|Десн)\p{L}*/giu,' ')
   // «Делегация взяла проект меморандума на изучение для доклада в Киев», «взяли паузу»,
   // «взяли в плен»: the verb takes something else, not the town (scenario run #2, diplomacy-01).
-  .replace(/(?<![\p{L}])(?:взял[аио]?|взяли|взято|взят[аы]?|взяв)\s+(?:[^\s.,;:!?]+\s+){0,4}?(?:на\s+(?:изучени|рассмотрени|себя|заметк|вооружени|баланс|уч[её]т|контроль\s+исполнени|проработк|экспертиз)|паузу|тайм-?аут|слово|обязательств|ответственност|курс\s+на|пример|кредит|в\s+долг|в\s+аренду|в\s+плен|в\s+заложник)\p{L}*/giu,' ');},
+  .replace(/(?<![\p{L}])(?:взял[аио]?|взяли|взято|взят[аы]?|взяв)\s+(?:[^\s.,;:!?]+\s+){0,4}?(?:на\s+(?:изучени|рассмотрени|себя|заметк|вооружени|баланс|уч[её]т|контроль\s+исполнени|проработк|экспертиз)|паузу|тайм-?аут|слово|обязательств|ответственност|курс\s+на|пример|кредит|в\s+долг|в\s+аренду|в\s+плен|в\s+заложник|в\s+(?:проработк|работ[уы]|разработк|оборот|расч[её]т|производств))\p{L}*/giu,' ');},
+ // 2.0 beta 16: «Мариуполь взят в плотное кольцо окружения» is a ring, not a
+ // capture (run #8, siege-01): the verb «взять» takes the ring, not the town.
+ ringed(s){return String(s||'').replace(/(?<![\p{L}])(?:взял[аио]?|взяли|взято|взят[аы]?|взяв|взяты)\s+в\s+(?:[^\s.,;:!?]+\s+){0,2}?(?:кольц|окружени|осад|блокад|клещ|тиск)\p{L}*/giu,' окружён ');},
  claim(s){s=this.positional(s);return /захват|захвач|взят|взял|взяли|взяв|заня[лтв]|освобо[дж]|овлад|падени|(?<![а-яё])па(?:л|ла|ло)(?![а-яё])(?!\s+(?:смерт|в\s+бо|дух|жертв|генерал|командир|полковник|подполковник|майор|капитан|лейтенант|сержант|рядов|солдат|бо[еи]ц|доброволец|герой))|капитул|переш(?:[её]л|л[аи])|перешед|отбит|отвоев|установ.*контрол|контролир|под\s+(?:полны[йм]|контрол|охран)|контроль\s+над|очистил|зачист|разгром.*гарниз|установлен.*(?:контрол|лини|рубеж)|отведен|отведены|отвел|отвели|осад|окруж(?!н|ающ)|блокир|блокад|кольцо.*сомк|отрезан.*снабж|вош(?:ли|[её]л|ла)\s+в\s/i.test(String(s||''));},
  military(s){return /фронт|во[йе]н|войск|вс\s*(?:рф|у)|гарнизон|наступ|контрудар|контратак|отступ|отвод|бо[йеё]|сво|оккуп|лнр|днр|оборон|штурм|снабжен|азовстал|захват|захвач|взят|освобожд|мариуп|аэс|осад|окруж|капитул|контроль\s+над/i.test(String(s||''));},
  // Alias table of all towns, built once: normalized stems and ending sets.
  _aliases(){const towns=Front.F.towns;if(this._at?.n===towns.length)return this._at.list;
   const basic=new Set(['','а','я','е','и','у','ю','ом','ем','ами','ями','ов','ев','ье','ья','ью'].map(Front.norm)),adjective=new Set([...basic,...['ой','ою','ую','ая','еи','ого','ому','ых','ии','ие','их'].map(Front.norm)]);const bound=new Set([...adjective].filter(Boolean));
-  const list=towns.map(q=>({q,key:Front.norm(q[0]),multi:/[\s-]/.test(q[0]),al:[q[0],...q[4].split('|')].map(raw=>{const a=Front.norm(raw);if(a.length<4)return null;const feminine=/(?:а|я)$/.test(a),adjectival=/(?:ая|яя|ии)$/.test(a);return {a,stem:a.replace(/(?:ая|яя|ии|а|я)$/,''),ends:feminine||adjectival?bound:basic,ua:/[іїєґ]/i.test(raw)};}).filter(Boolean)}));
+  // 2.0 beta 16: «Русскую Лозовую», «Новую Каховку» — each word of a compound
+  // name declines on its own; the joined form matched only the nominative and
+  // the last word alone named Лозова, Каховка (run #8, stop-01).
+  const ADJ=new Set(['ая','яя','ои','ую','юю','ое','ее','ого','его','ому','ему','ом','ем','ие','их','им','ими','ии','ою','ею']);
+  const part=w=>{const a=Front.norm(w);if(a.length<=2)return {stem:a,ends:new Set([''])};if(a.length>4&&/(?:ая|яя|ое|ее|ии|ои|ие)$/.test(a))return {stem:a.slice(0,-2),ends:ADJ};const feminine=/(?:а|я)$/.test(a);return {stem:feminine?a.slice(0,-1):a,ends:feminine?bound:basic};};
+  const list=towns.map(q=>({q,key:Front.norm(q[0]),multi:/[\s-]/.test(q[0]),parts:/[\s-]/.test(q[0])&&!/[іїєґ]/i.test(q[0])?q[0].split(/[\s-]+/).filter(Boolean).map(part):null,al:[q[0],...q[4].split('|')].map(raw=>{const a=Front.norm(raw);if(a.length<4)return null;const feminine=/(?:а|я)$/.test(a),adjectival=/(?:ая|яя|ии)$/.test(a);return {a,stem:a.replace(/(?:ая|яя|ии|а|я)$/,''),ends:feminine||adjectival?bound:basic,ua:/[іїєґ]/i.test(raw),adj:adjectival};}).filter(Boolean)}));
   this._at={n:towns.length,list};return list;
  },
  targets(text){
@@ -42,13 +50,17 @@ const TurnFlow={
   // «Днепр» — the river and the grouping, not the city 200 km away.
   const noun=/^(?:крил|направлен|фланг|группиров|командован|обединен|соединен|охват|клещ|фас|кольц|полукольц|участ|наступлен|оборон|побереж|сектор|раион|част|колонн|воиск|сил|бригад|дивизи|арми|округ|флот|отряд|звен|плеч|фронт|оси|ос$|рубеж|выступ|берег|склон|мор|окраин|пригород|предмест|ветр|ветк|полос|крил)/;
   tokens.forEach((w,i)=>{const k=w.slice(0,2);if(!byPre.has(k))byPre.set(k,[]);byPre.get(k).push(i);});
-  for(const {q,key,multi,al} of this._aliases()){if(q[3]<3000&&!known.has(key))continue;
+  // 2.0 beta 16: an adjectival town name before an institution names the
+  // institution: «Белый дом» is no town Белая, «Донецкой Народной Республики»,
+  // «Донецкой области» are no village Донецкий (run #8).
+  const institution=/^(?:област|народн|республик|дом(?:а|е|у|ом)?$|кра[иеюя]$|краем$|губерн|бассеин|кряж|епарх|администрац|правительств|парламент|ополчен|милиц|водохран|аэропорт|вокзал|завод|комбинат|аэс$|тэс$|гэс$|агломерац|университет|театр)/;
+  for(const {q,key,multi,parts,al} of this._aliases()){if(q[3]<3000&&!known.has(key))continue;
    const hits=[];
    // A town named like an ordinary word («Советский», «Счастье»): only a
    // capitalised word names it — «бункеры советской постройки» is no town.
    const common=/(?:ск|цк)(?:ий|ое|ая)$|(?:ый|ое|ье)$/i.test(q[0]);
-   const match=al.some(({a,stem,ends,ua})=>{const cand=byPre.get(stem.slice(0,2));
-    const h=cand?cand.filter(i=>{const w=tokens[i];if(!w.startsWith(stem)||!ends.has(w.slice(stem.length)))return false;if(ordinary.test(w)&&/^\p{Ll}/u.test(words[i]||''))return false;if(common&&!/^\p{Lu}/u.test(words[i]||''))return false;
+   let match=al.some(({a,stem,ends,ua,adj})=>{const cand=byPre.get(stem.slice(0,2));
+    const h=cand?cand.filter(i=>{const w=tokens[i];if(!w.startsWith(stem)||!ends.has(w.slice(stem.length)))return false;if(adj&&institution.test(tokens[i+1]||''))return false;if(ordinary.test(w)&&/^\p{Ll}/u.test(words[i]||''))return false;if(common&&!/^\p{Lu}/u.test(words[i]||''))return false;
      if(ua&&!/[іїєґ]/i.test(words[i]||''))return false;if(prose&&q[3]<30000&&!/^\p{Lu}/u.test(words[i]||''))return false;if(common&&noun.test(tokens[i+1]||'')&&/^\p{Ll}/u.test(words[i+1]||''))return false;const before=tokens.slice(Math.max(0,i-3),i).join(' ');if(stem==='днепр'&&/[«"„“]\s*$/.test(text.slice(Math.max(0,spans[i].index-2),spans[i].index)))return false;if(stem==='днепр'&&/рек|берег|форсир|переправ|через|за$|вдол|(?:^| )(?:к|ко|до)$|излучин|плацдарм|мост|плотин|дамб|водохран|поим|русл|низов|усте|устя|устю|группиров|соединен|корпус|отг$/.test(before)&&!/город/.test(before))return false;return true;}):[];
     if(h.length){hits.push(...h);return true;}
     // Geographic adjectives count only with a local operational noun. A
@@ -58,6 +70,10 @@ const TurnFlow={
     for(let i=0;i<tokens.length;i++){if(!stem.startsWith(tokens[i])&&!tokens[i].startsWith(stem))continue;for(let count=2;count<=4&&i+count<=tokens.length;count++){const w=tokens.slice(i,i+count).join('');if(w.startsWith(stem)&&ends.has(w.slice(stem.length))){for(let j=i;j<i+count;j++)hits.push(j);return true;}}}
     return false;
    });
+   if(!match&&parts&&parts.length>1)for(const i of byPre.get(parts[0].stem.slice(0,2))||[]){
+    if(i+parts.length>tokens.length||!parts.every((p,k)=>tokens[i+k].startsWith(p.stem)&&p.ends.has(tokens[i+k].slice(p.stem.length))))continue;
+    if(prose&&!/^\p{Lu}/u.test(words[i]||''))continue;
+    for(let k=0;k<parts.length;k++)hits.push(i+k);match=true;}
    if(!match)continue;const old=found.get(key);if(!old||q[3]>old.pop)found.set(key,{name:q[0],lon:q[1],lat:q[2],pop:q[3],hits,al});
   }
   // 2.0 beta 11 (control-01, run #3): «рубеж Посад-Покровское» is that village,
@@ -72,7 +88,9 @@ const TurnFlow={
     return t.hits.includes(j)||alias(j)||j===b&&particle.test(words[j])||towns.some(u=>u!==t&&u.hits.includes(j)&&!u.hits.includes(i));}));
    if(!keep.length)found.delete(k);else t.hits=keep;}
   // One word names one town: «Донецк» is the city, not also the village Донецкий.
-  const all=[...found.entries()];for(const [k,t] of all)if(t.hits.length&&all.some(([k2,u])=>k2!==k&&u.pop>t.pop&&u.hits.length&&t.hits.every(i=>u.hits.includes(i))))found.delete(k);
+  // 2.0 beta 16: a longer name over the same words wins whatever the size:
+  // «Русская Лозовая» (5 тыс.) is not Лозова (54 тыс.).
+  const all=[...found.entries()],size=h=>new Set(h).size;for(const [k,t] of all)if(t.hits.length&&all.some(([k2,u])=>k2!==k&&u.hits.length&&t.hits.every(i=>u.hits.includes(i))&&(u.pop>t.pop||size(u.hits)>size(t.hits))))found.delete(k);
   for(const t of found.values()){delete t.hits;delete t.al;}
   if(/заэс|запорожск.*(?:аэс|атомн)/i.test(text)){const t=Front.find('ЗАЭС');if(t)found.set('заэс',t);}
   const out=[...found.values()].slice(0,10);if(this._memo.map.size>800)this._memo.map.clear();this._memo.map.set(raw,out);return out.map(t=>({...t}));
@@ -81,7 +99,7 @@ const TurnFlow={
  statusAt(t,by,date){if(!date||date>=G.date)return this.status(t,by);const rows=(G.front.cityHistory||[]).filter(h=>Front.norm(h.name)===Front.norm(t.name)&&h.date<=date).sort((a,b)=>a.date.localeCompare(b.date));const h=rows.at(-1);if(!h)return {status:'inactive',name:t.name};if(h.status==='captured')return {status:Front.side(by||G.player).has(h.by)?'captured':'inactive',defender:h.by,name:t.name};return h.by===(by||G.player)?{status:h.status,defender:'защитник',name:t.name}:{status:'inactive',name:t.name};},
  reset(){Front._g=null;Combat.invalidate();Front.ensure();},
  // «Обороняющиеся сохранили контроль», «взять не удалось» — not a claim of capture.
- negated(s){return /обороняющ\S*\s+(?:сохранил|сохраня|удерж|продолжа|отбил|отраз)|(?<![\p{L}])не\s+(?:удалось|удал(?:ся|ась|ись)|удаётся|удается|смогл|смогут|сумел|мог(?:ли|ла|ло)?(?![\p{L}])|был[аио]?\s+(?:взят|окруж|блокир)|взят|взял|захвач|занят|пал|окруж|блокир|дош|дойти|достиг|вышл|выйти|продвин|получилось|состоял|планир|предполага|ставил|ставит|предусматрив)|(?<![\p{L}])(?:так\s+и|пока|ещё|еще)\s+не\s|сохранил[аи]?\s+контрол|сохраня[ею]т\s+контрол|отбил[аи]?\s+(?:атак|штурм|наступ|попытк)|отражен|отразил|провалил|безуспешн|сорвал|сорван|отказал\S*\s+от|отмен[её]н|невозмож|нереальн|нереален/iu.test(String(s||''));},
+ negated(s){return /обороняющ\S*\s+(?:сохранил|сохраня|удерж|продолжа|отбил|отраз)|(?<![\p{L}])не\s+(?:удалось|удал(?:ся|ась|ись)|удаётся|удается|смогл|смогут|сумел|мог(?:ли|ла|ло)?(?![\p{L}])|был[аио]?\s+(?:взят|окруж|блокир)|взят|взял|захвач|занят|пал|окруж|блокир|дош|дойти|достиг|вышл|выйти|продвин|получилось|состоял|планир|предполага|ставил|ставит|предусматрив)|(?<![\p{L}])(?:так\s+и|пока|ещё|еще)\s+не\s|сохранил[аи]?\s+контрол|сохраня[ею]т\s+контрол|отбил[аи]?\s+(?:атак|штурм|наступ|попытк)|отражен|отразил|провалил|безуспешн|сорвал|сорван|отказал\S*\s+от|отмен[её]н|невозмож|нереальн|нереален|(?:окружени|кольц|блокад)\p{L}*\s+(?:[^\s.,;:!?]+\s+){0,3}?(?:(?:пока|ещё|еще|так\s+и|всё\s+ещё|все\s+еще)\s+)?нет(?![\p{L}])|(?<![\p{L}])(?:нет|не\s+было|не\s+будет)\s+(?:(?:полного|плотного|сплошного|настоящего|замкнутого)\s+)?(?:окружени|кольц|блокад)/iu.test(String(s||''));},
  // A purpose or a plan is not a report: «чтобы взять», «намерены окружить».
  intent(s){return /(?<![\p{L}])(?:чтобы|дабы)(?![\p{L}])|для\s+(?:того|взятия|захвата|штурма|окружения|освобождения)|с\s+целью|намерен|планиру|рассчитыва|задач\S*\s+(?:взять|захватить|освободить|окружить)|приказ\S*\s+(?:взять|захватить|освободить|окружить|о\s+взятии)|(?:может|могут)\s+(?:быть\s+)?(?:взят|захвач|окруж)|будет\s+(?:взят|захвач|окруж)|возьм[уёе]т|захватят|освободят|окружат|угроз\S*\s+(?:окружения|взятия|захвата|падения)|риск\S*\s+(?:окружения|потери|падения)/iu.test(String(s||''));},
  moving(s){return /(?<![\p{L}])(?:выш(?:ли|ел|ёл|ла)|вышл|подош|подошл|продвин|продвига|наступа|атаков|штурму|(?:ведут|вели|идут|ид[её]т|шли|стоят)(?![\p{L}])|двига|отош|отступ|закреп|окопа|обстрел|прорв|вклин|сосредоточ|перебро|подтян|развернул|встали|замедл|остановил|завязл|увяз|приблизил|подступ|продолжа|бо(?:и|ёв|ев|ях|ями|ю)(?![\p{L}])|сражени|столкновени|позиционн)/iu.test(String(s||''));},
@@ -106,7 +124,7 @@ const TurnFlow={
  },
  clauseKind(s){
   // «на окружной дороге», «окружающие сёла» — не окружение.
-  const siege=/осад|окруж(?!н|ающ)|кольц|блокир|блокад/i.test(s);
+  s=this.ringed(s);const siege=/осад|окруж(?!н|ающ)|кольц|блокир|блокад/i.test(s);
   // «Удержать Изюм не удалось» admits a loss; it neither claims nor denies a capture by the speaker.
   if(/не\s+(?:удалось|удал(?:ся|ась|ись)|смогл\S*|сумел\S*)\s+(?:\S+\s+)?(?:удерж|отстоя|сохран|защит|оборон|отбить\s+атак)|(?:удерж|отстоя|сохран|защит)\S*\s+\S+(?:\s+\S+)?\s+не\s+(?:удалось|смогл|сумел)/i.test(s))return 'other';
   if(this.negated(s))return siege?'deny-encircled':'deny';
@@ -119,8 +137,8 @@ const TurnFlow={
   if(/штурм|зачист/i.test(s)&&/продолжа|(?<![\p{L}])(?:ид[её]т|идут|вед[её]тся|ведутся)(?![\p{L}])/iu.test(s)&&!/взят|взял|взяв|захвач|захват(?:ил|ыва)|заня[лтв]|освобо|овлад|контрол|(?<![\p{L}])пал[аио]?(?![\p{L}])/iu.test(s))return 'other';
   return siege&&!/взят|взял|взяв|падени|капитул|захват|захвач|заня[лтв]|освобо|овлад|контрол/i.test(s)?'encircled':'captured';
  },
- claims(d){const out=[];for(const e of [...(d.events||[]),...(d.markers||[])]){const text=(e.title||'')+' '+(e.text||'');if(!this.claim(text))continue;const by=Game.tag(e.tag)||(e.tags||[]).map(t=>Game.tag(t)).find(t=>Game.enemies(t).length)||G.player;
-  const claimed=[e.title||'',...String(e.text||'').split(/(?<=[.!?])\s+|\n+/)].filter(x=>this.claim(x)&&!this.negated(x)).join(' ');if(!claimed)continue;
+ claims(d){const out=[];for(const e of [...(d.events||[]),...(d.markers||[])]){const text=this.ringed((e.title||'')+' '+(e.text||''));if(!this.claim(text))continue;const by=Game.tag(e.tag)||(e.tags||[]).map(t=>Game.tag(t)).find(t=>Game.enemies(t).length)||G.player;
+  const claimed=[e.title||'',...String(e.text||'').split(/(?<=[.!?])\s+|\n+/)].map(x=>this.ringed(x)).filter(x=>this.claim(x)&&!this.negated(x)).join(' ');if(!claimed)continue;
   for(const t of this.targets(claimed)){const key=Front.norm(t.name)+'_'+by;if(out.some(x=>x.key===key))continue;const need=/осад|окруж|кольц/i.test(text)&&!/взят|падени|капитул|захват|контрол/i.test(text)?'encircled':'captured';out.push({key,t,by,need,date:/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')?e.date:null});}}return out.slice(0,20);},
  preview(d,end){
   const live=G,clone=JSON.parse(JSON.stringify(G)),wasPreview=Front._preview;Front._preview=true;

@@ -173,7 +173,13 @@ const Front={
       for(let s0=0;s0<n;s0++){ if(!own[s0]||sup[s0]||vis[s0]) continue; const comp=[s0]; vis[s0]=1; const cont={}; let other=0;
         for(let h=0;h<comp.length;h++){ for(const j of this.N4(comp[h])){ if(own[j]){ if(!vis[j]){ vis[j]=1; comp.push(j); } continue; } if(!this.land(j)) continue; const o=this.own[j]; if(o===255) continue; if(Game.enemies(rep).includes(tg[o])) cont[o]=(cont[o]||0)+1; else other++; } }
         const initialTag=i=>{const id=this.F.regs[this.reg[i]];return START_OWN[id]||Game.regById[id].c;}; const altered=comp.some(i=>tg[this.own[i]]!==initialTag(i)||this.N4(i).some(j=>this.land(j)&&this.own[j]!==255&&tg[this.own[j]]!==initialTag(j))); const ks=Object.keys(cont); if(!altered||!ks.length||comp.length>3000) continue; let tot=other, best=null,bc=0; ks.forEach(o=>{ tot+=cont[o]; if(cont[o]>bc){ bc=cont[o]; best=+o; } }); if(bc<tot*0.6) continue;
-        const now=comp.length<=60||this.ready()<45;
+        // 2.0 beta 16 (run #8, stop-01): ВСУ retook Мала Данилівка and Дергачи and
+        // eleven suburbs of Харьков north of them passed the same week. A pocket of
+        // the player's side with a town in it holds one weekly step: the paper
+        // reports it cut off, and a relief in the next step saves it.
+        const towns=this._pocketTowns||(this._pocketTowns=this.F.towns.filter(t=>t[3]>=3000).map(t=>this.cellOf(t[1],t[2])).filter(c=>c>=0));
+        const guard=side.has(G.player)&&(()=>{const set=new Set(comp);return towns.some(c=>set.has(c));})();
+        const now=!guard&&(comp.length<=60||this.ready()<45);
         // 2.0 beta 15 (scenario run #7, reward-01): Токмак and Васильевка were
         // taken and lost the same week — a counter-attack of ВСУ at Михайловка
         // cut the corridor and the cut-off cells passed at once. A town of the

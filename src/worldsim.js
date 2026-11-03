@@ -197,6 +197,10 @@ const WorldSim={
    Object.assign(a,{goal:this.clean(raw.goal),next:this.clean(raw.next),reason:this.clean(raw.reason),date:issue.to});a.history.push({date:issue.to,next:a.next});a.history=a.history.slice(-12);
   }
  },
+ // 2.0 beta 16: «завершено этапов 0/2» alone read as «ничего не сделано»
+ // (run #8: domestic-01, mobilization-01): the stage under way is named.
+ stage(p){const s=p.steps?.[p.index];if(!s||['completed','cancelled'].includes(p.status))return '';
+  return p.status==='waiting'?`этап ${p.index+1} из ${p.steps.length} «${s.title}» ждёт решения`:p.status==='blocked'?`этап ${p.index+1} из ${p.steps.length} «${s.title}» задержан`:`идёт этап ${p.index+1} из ${p.steps.length} «${s.title}» (${Math.floor(s.elapsed||0)} из ${s.days} дн.)`;},
  finish(issue,data,orders){
   // An approved proposal is bound to the assignment created by the approval.
   for(const a of orders){const c=Intent.contract(a),p=c?.assignmentId&&this.ensure().projects.find(p=>p.id===c.assignmentId&&p.proposal&&!p.assignmentId);if(!p)continue;
@@ -205,7 +209,7 @@ const WorldSim={
   for(const [i,a]of orders.entries()){const c=Intent.contract(a),assignment=(G.assignments||[]).find(r=>r.id===c?.assignmentId)||(G.assignments||[]).find(r=>r.source===a.t),p=this.ensure().projects.find(p=>p.assignmentId===assignment?.id);if(!p)continue;
    let r=issue.results.find(r=>r.n===i+1);if(!r){r={n:i+1};issue.results.push(r);}
    // The model's account stays the result; the program ledger is the engine's calculation.
-   const ledger=p.title+': '+p.index+'/'+p.steps.length+' этапов завершено; расходы '+p.spent.toFixed(3)+' млрд $.'+(p.blocked?' '+p.blocked:''),own=String(r.text||'').trim();
+   const now=this.stage(p),ledger=p.title+': '+p.index+'/'+p.steps.length+' этапов завершено'+(now?', '+now:'')+'; расходы '+p.spent.toFixed(3)+' млрд $.'+(p.blocked?' '+p.blocked:''),own=String(r.text||'').trim();
    Object.assign(r,{kind:'assignment',ok:p.status==='completed'||p.status==='cancelled'?'успех':'частично'});
    if(own&&!/^Принято к исполнению/.test(own))r.details=[r.details,'Программа: '+ledger].filter(Boolean).join(' ');else r.text=ledger;
   }
@@ -213,7 +217,7 @@ const WorldSim={
    let r=issue.results.find(r=>r.n===i+1);if(!r){r={n:i+1};issue.results.push(r);}
    const f=link.funding,num=v=>String(+(+v).toFixed(2)).replace('.',','),fund=f?`финансирование ${f.to>f.from?'увеличено':'сокращено'} этим распоряжением до ×${num(f.to)} к плановому, темп этапов ×${num(Math.sqrt(f.to))}`:'',
     approved=link.approved?(link.stage?`этап «${p.steps[link.stage]?.title||''}» утверждён этим распоряжением`:'запуск утверждён этим распоряжением'):'';
-   r.details=[r.details,`Программа «${p.title}»: ${link.cancelled?'отменена':link.created?'запущена этим распоряжением':[approved,fund].filter(Boolean).join('; ')||'продолжается'}; завершено этапов ${p.index}/${p.steps.length}, расходы ${p.spent.toFixed(3)} млрд $.`].filter(Boolean).join(' ');
+   r.details=[r.details,`Программа «${p.title}»: ${link.cancelled?'отменена':link.created?'запущена этим распоряжением':[approved,fund].filter(Boolean).join('; ')||'продолжается'}; завершено этапов ${p.index}/${p.steps.length}${this.stage(p)?', '+this.stage(p):''}, расходы ${p.spent.toFixed(3)} млрд $.`].filter(Boolean).join(' ');
    if(link.approved)issue.events.push({date:issue.to,title:'Программа: '+p.title,text:(link.stage?'Этап «'+(p.steps[link.stage]?.title||'')+'» утверждён':'Запуск утверждён')+' распоряжением «'+String(a.t).slice(0,160)+'». План исполнения: '+p.steps.map(s=>s.title+' — '+s.days+' дн.').join('; ')+'. Плановые расходы: '+p.steps.reduce((s,x)=>s+x.cost,0).toFixed(3)+' млрд $.'+(fund?' Изменено: '+fund+'.':''),tags:[p.owner],imp:2,projectId:p.id});
    else if(f)issue.events.push({date:issue.to,title:'Программа: '+p.title,text:'Распоряжением «'+String(a.t).slice(0,160)+'» '+fund+'. Потрачено с начала программы '+p.spent.toFixed(3)+' млрд $, завершено этапов '+p.index+'/'+p.steps.length+'.',tags:[p.owner],imp:2,projectId:p.id});
   }
