@@ -74,7 +74,9 @@ const Front={
       else dailyKm=r<45?4:r<75?1.5:0.8;
       // Normal is a playable operational pace for both sides, not a calendar
       // lock at sub-cell movement. Cities, terrain and supply still constrain it.
-      if(daysSinceStart>30&&G.diff!=='hard')dailyKm=Math.max(3.5,dailyKm);
+      // 2.0 beta 18 (party 1): «из Бахмача на Бобровицу» crawled 35 km over two
+      // turns. On normal the player's side keeps a game pace: a town a turn.
+      if(daysSinceStart>30&&G.diff!=='hard')dailyKm=Math.max(G.player&&this.side(G.player).has(by)?6:3.5,dailyKm);
       const surge=day<surgeDays;
       // Later-war attacks can exploit a breached, under-prepared sector for a
       // few days. Technology and logistics still scale this in Frontage.apply.
@@ -86,6 +88,36 @@ const Front={
     return km;
   },
   reject(reason){ this.lastReject=reason; return null; },
+  // 2.0 beta 18 (party 1, normal): the counter-attack at Каланчак cut the Dnieper
+  // group, «Продвижение: Бортничи» swept the suburbs of Kyiv. On normal the enemy
+  // bites, it does not break through: no encirclement and no surge, a narrow
+  // sector, a target near the line, at most two attacks a week, and a city of
+  // the player's side only a turn after the paper warned of the threat.
+  gentle(by){ return G.diff!=='hard'&&!!by&&!!G.player&&!this.side(G.player).has(by)&&Game.enemies(by).some(x=>this.side(G.player).has(x)); },
+  CITY:20000,
+  threats(){ return G.front.threats||(G.front.threats={}); },
+  warned(t){ const w=this.threats()[this.norm(t.name)]; return !!w&&w.turn<(G.turn||0); },
+  enemyGate(f,t,by,date){
+    if(f.type==='encircle') return 'на обычной сложности противник не окружает';
+    if(f.type==='landing') return 'на обычной сложности противник не высаживает десантов';
+    if(['breakthrough','counteroffensive'].includes(String(f.operation||f.tempo||'').toLowerCase())){ f.operation='routine'; delete f.tempo; }
+    f.width_km=16;
+    const c=Combat.anchor(t); if(c<0) return null;
+    const turn=G.front.turn||0,used=this._gentle||(this._gentle={turn,n:0}); if(used.turn!==turn){ used.turn=turn; used.n=0; }
+    if(used.n>=2) return 'на обычной сложности противник наступает не больше чем на двух участках за неделю';
+    if(!this._gentleBand||this._gentleBand.turn!==turn||this._gentleBand.by!==by) this._gentleBand={turn,by,b:Combat.contactBand(by,18)};
+    if(!(this._gentleBand.b.dist[c]<=15)) return 'на обычной сложности противник не наступает в глубину';
+    if((t.pop||0)>=this.CITY&&!this.warned(t)){ const k=this.norm(t.name),list=this.threats(); if(!list[k]&&(this._warnings||[]).length<2){ list[k]={name:t.name,by,turn:G.turn||0,date}; (this._warnings||(this._warnings=[])).push({name:t.name,by,date,pop:t.pop||0}); } return 'город под угрозой: удар возможен со следующего хода'; }
+    used.n++; return null;
+  },
+  // Cities of the player's side the enemy may not sweep on normal: only a
+  // warned city can be attacked, and only by an operation aimed at it.
+  shield(by){ if(!this.gentle(by)) return null; const turn=G.front.turn||0,key=turn+'|'+by+'|'+Object.keys(this.threats()).join(',');
+    if(this._shield?.key===key) return this._shield.m;
+    const side=this.side(G.player),n=this.W,H=this.H,m=new Uint8Array(n*H),ky=this.kmy;
+    this.F.towns.forEach(t=>{ if(t[3]<this.CITY) return; const c=Combat.anchor({lon:t[1],lat:t[2]}); if(c<0||!side.has(G.front.tags[this.own[c]])||this.warned({name:t[0]})) return; const r=t[3]>500000?11:t[3]>200000?7:t[3]>=60000?4.5:3; const kx=this.kmx(t[2]); const X=c%n,Y=(c/n)|0, rx=Math.ceil(r/kx), ry=Math.ceil(r/ky);
+      for(let dy=-ry;dy<=ry;dy++) for(let dx=-rx;dx<=rx;dx++){ const x=X+dx,y=Y+dy; if(x<0||y<0||x>=n||y>=H) continue; if(Math.hypot(dx*kx,dy*ky)<=r) m[y*n+x]=1; } });
+    this._shield={key,m}; return m; },
   validArrow(a){ if(!a||!a.a||!a.b) return false; const pts=a.pts||[a.a,a.b]; if(!pts.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))) return false;
     let d=0; for(let j=1;j<pts.length;j++) d+=this.km(pts[j-1],pts[j]); return d<=(a.maxKm||240)+15; },
   sanitize(){ Combat.migrate(); },
@@ -185,7 +217,9 @@ const Front={
         // cut the corridor and the cut-off cells passed at once. A town of the
         // player's side taken less than two weeks ago (Frontage.freshAt > ½)
         // holds in a pocket: it passes only once it is older and still cut off.
-        comp.forEach(i=>{ if(LD[i]>=turn) return; if(cm[i]) return; if(typeof Frontage!=='undefined'&&Frontage.freshAt&&Frontage.freshAt(i,tg[this.own[i]])>.5){ newCut[i]=CUT[i]??turn; return; } if(now||CUT[i]!=null){ this.own[i]=best; rec.add(i); delete GR[i]; } else { newCut[i]=turn; } });
+        // 2.0 beta 18: on normal such a pocket holds two weekly steps — a whole turn to relieve it.
+        const hold=guard&&G.diff!=='hard'?2:1;
+        comp.forEach(i=>{ if(LD[i]>=turn) return; if(cm[i]) return; if(typeof Frontage!=='undefined'&&Frontage.freshAt&&Frontage.freshAt(i,tg[this.own[i]])>.5){ newCut[i]=CUT[i]??turn; return; } if(now||CUT[i]!=null&&turn-CUT[i]>=hold){ this.own[i]=best; rec.add(i); delete GR[i]; } else { newCut[i]=CUT[i]??turn; } });
         out.push({by:tg[best],from:rep,size:comp.length}); } });
     this.lastPk=out; G.front.cut=newCut; Object.keys(LD).forEach(i=>{ if(LD[i]<turn) delete LD[i]; }); return out; },
   // применение итогов хода
@@ -225,6 +259,8 @@ const Front={
   stopAnim(){ if(G&&G.front&&G.front._anim){G.front._anim.active=false;G.front._anim.idx=(G.front._anim.frames||[]).length-1;G.front._anim.t=1;} if(this._animTimer){ cancelAnimationFrame(this._animTimer); this._animTimer=null; } this._animState=null;Combat.invalidate();if(typeof MapV!=='undefined')MapV.dirty=true; },
   applyTurn(d,end,terrIds,acts=G.drafts||[]){ if(!this.ensure()) return {caps:[],terr:[]}; const rec=new Set(); this.terr();
     const from=G.date,days=Math.max(1,D.diff(from,end)),caps=[],arrows=[],rejected=[],records=[],engagements=[];
+    this._warnings=[];this._gentle=null;this._gentleBand=null;this._shield=null;
+    for(const [k,w] of Object.entries(G.front.threats||{}))if((G.turn||0)-w.turn>4||!this.gentle(w.by))delete G.front.threats[k];
     // 2.0 beta 13: captures of this period count as fresh at once (Frontage.fresh).
     this._periodCaps=caps;
     if(typeof Military!=='undefined')Military.prepare(d,from,end,acts);
@@ -259,6 +295,7 @@ const Front={
       // The player's explicit prohibition is binding for every source of plans.
       if(typeof Strategy!=='undefined'&&Strategy.excluded(t,by,f.type)){rejected.push({place:t.name,by,reason:'Приказ игрока исключает этот пункт',error:'Приказ игрока исключает этот пункт'});return;}
       if(typeof Strategy!=='undefined'&&typeof Strategy.halted==='function'&&Strategy.halted(t,by)){rejected.push({place:t.name,by,reason:'Приказ игрока остановил наступление на этом направлении',error:'Приказ игрока остановил наступление на этом направлении'});return;}
+      if(this.gentle(by)){const why=this.enemyGate(f,t,by,date);if(why){rejected.push({place:t.name,by,reason:why,internal:true});return;}}
       // No standing order — no advance. A general "attack everywhere" mood is
       // not an order; the player must name a target, a region or the whole front.
       if(typeof Strategy!=='undefined'&&by===G.player){
@@ -328,7 +365,8 @@ const Front={
       }
     }
     const maneuvers=typeof Maneuvers==='undefined'?[]:(G.front.maneuvers||[]).map(m=>{const s=Maneuvers.status(m),before=maneuverBefore.get(m.id);return {...s,completedBefore:before?.complete||false,changedThisTurn:Math.max(0,s.newlyControlled-(before?.newlyControlled||0)),isolatedThisTurn:Math.max(0,s.isolated-(before?.isolated||0))};});
-    return {caps,terr,rejected,states:G.front.sieges,engagements,plan:planned,maneuvers}; },
+    const warnings=(this._warnings||[]).filter(w=>{const t=this.find(w.name);return t&&typeof Operations!=='undefined'&&this.side(G.player).has(Operations.owner(t));});this._warnings=[];
+    return {caps,terr,rejected,states:G.front.sieges,engagements,plan:planned,maneuvers,warnings}; },
   // сводка для ИИ
   brief(){ if(!this.ensure()) return ''; const L=[]; const tg=G.front.tags;
     this.F.regs.forEach(id=>{ const sh=this.shares(id); if(sh.length>1&&sh[1].p>=0.01) L.push(`${id} ${Game.regById[id].n}: `+sh.filter(s=>s.p>=0.01).map(s=>`${s.tag} ${Math.round(s.p*100)}%`).join(', ')); });

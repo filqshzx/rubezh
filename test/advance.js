@@ -35,7 +35,8 @@ test('Все занятые клетки на извилистом южном м
 test('Внезапность ослабевает, и у одного дня нет бесплатного недельного минимума',()=>{
   const opening=run('Front.advanceKm("RUS",7)'),daily=run('Front.advanceKm("RUS",1)');
   run('G.date="2022-07-01"');const late=run('Front.advanceKm("RUS",7)');
-  assert(opening>late*3);assert(daily<opening/2);assert.equal(late,24.5);
+  // 2.0 beta 18: on normal the player's side keeps 6 km a day, the enemy 3.5.
+  assert(opening>late*2.5);assert(daily<opening/2);assert.equal(late,42);assert(run('Front.advanceKm("UKR",7)')<42);
 });
 test('Поздний прорыв и контрнаступление дают короткий, а не постоянный импульс',()=>{
   run('G.date="2022-09-08"');

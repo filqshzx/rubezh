@@ -260,6 +260,13 @@ const UI={
     $('#newChat').onclick=()=>this.newChat();
   },
   openThread(id){ if(this.fold&&this.fold.right){ this.fold.right=false; KV.setItem('pax_fold',JSON.stringify(this.fold)); this.applyFold(); } this.chatOpen=id; if(G.threads[id]) G.threads[id].unread=0; this.renderThread(); },
+  // 2.0 beta 18: a plan waiting for the player's word — answered in the chat.
+  approvalCard(m){
+    if(m?.from!=='ADV'||!m.approval||typeof WorldSim==='undefined'||!WorldSim.approvals)return '';
+    const a=WorldSim.approvals().find(x=>x.id===m.approval.id),state=a?WorldSim.approvalState(a):'expired';
+    const label={pending:'Ждёт вашего решения: ответьте советнику — «Даю добро» или «Отклонить».',approved:a?.kind==='plan'?'Утверждено: распоряжение о реализации добавлено в приказы следующего хода.':'Утверждено: реализация начнётся со следующего хода.',rejected:'Отклонено.',expired:'Предложение устарело.'}[state]||'';
+    return label?`<section class="advisor-order approval-${state}"><small>${state==='approved'?'✓ ':state==='rejected'?'✗ ':''}${esc(label)}</small></section>`:'';
+  },
   advisorOrderCard(m,index){
     const state=Game.advisorOrderState(m);if(!state)return '';
     const label={pending:'Отдать приказ',queued:'В очереди на следующий ход',submitted:'Передан на исполнение',expired:'Предложение устарело'}[state];
@@ -270,7 +277,7 @@ const UI={
     const old=$('#cIn'); const hadFocus=old&&document.activeElement===old; const selS=old?old.selectionStart:null;
     const sub=th.id==='adv'?'Ваш главный советник':th.members.map(m=>{const c=G.C[m]||{};return c.L?c.L:Game.cn(m);}).join(', ');
     pane.innerHTML=`<div class="chead"><button class="btn ghost sm icon" id="cBack"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>${th.members.length>1?'':this.av(th.members[0])}<b>${esc(th.title)}<small>${esc(sub)}</small></b><button class="fold" data-fold="right" title="Свернуть" style="transform:scaleX(-1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
-    <div class="msgs" id="msgs">${th.msgs.map((m,index)=>{ if(m.from==='SYS') return `<div class="m sys"><div class="bub">${esc(m.text)}</div></div>`; const me=m.from==='ME'; const nm=me?'':(m.from==='ADV'?'Советник':(Game.leader(m.from)||Game.cn(m.from))+(th.members.length>1?' · '+Game.cn(m.from):'')); return `<div class="m ${me?'me':''}">${me?'':this.av(m.from)}<div class="bub">${me?'':`<small>${esc(nm)} · ${esc(D.ruS(m.date))}</small>`}${esc(m.text)}${th.id==='adv'?this.advisorOrderCard(m,index):''}</div></div>`; }).join('')}${typing?`<div class="m">${(()=>{ const who=typeof this.pend[th.id]==='string'?this.pend[th.id]:th.members.length===1?th.members[0]:th.next&&th.members.includes(th.next)?th.next:null; return who?this.av(who):'<div class="mono av" style="background:#3a3a3a" title="Отвечающий станет известен вместе с ответом">…</div>'; })()}<div class="bub typing"><span></span><span></span><span></span> <small id="typingModel" style="display:inline;margin-left:6px"></small></div></div>`:''}</div>
+    <div class="msgs" id="msgs">${th.msgs.map((m,index)=>{ if(m.from==='SYS') return `<div class="m sys"><div class="bub">${esc(m.text)}</div></div>`; const me=m.from==='ME'; const nm=me?'':(m.from==='ADV'?'Советник':(Game.leader(m.from)||Game.cn(m.from))+(th.members.length>1?' · '+Game.cn(m.from):'')); return `<div class="m ${me?'me':''}">${me?'':this.av(m.from)}<div class="bub">${me?'':`<small>${esc(nm)} · ${esc(D.ruS(m.date))}</small>`}${esc(m.text)}${th.id==='adv'?this.advisorOrderCard(m,index)+this.approvalCard(m):''}</div></div>`; }).join('')}${typing?`<div class="m">${(()=>{ const who=typeof this.pend[th.id]==='string'?this.pend[th.id]:th.members.length===1?th.members[0]:th.next&&th.members.includes(th.next)?th.next:null; return who?this.av(who):'<div class="mono av" style="background:#3a3a3a" title="Отвечающий станет известен вместе с ответом">…</div>'; })()}<div class="bub typing"><span></span><span></span><span></span> <small id="typingModel" style="display:inline;margin-left:6px"></small></div></div>`:''}</div>
     ${th.id!=='adv'&&th.members.length>1&&!typing?`<div class="floor"><span>${th.next?`<b>${esc(Game.leader(th.next)||Game.cn(th.next))}</b> просит слово`:'Передать слово:'}</span>${th.members.map(t=>`<button class="fl ${th.next===t?'on':''}" data-give="${t}" title="Дать слово: ${esc(Game.leader(t)||Game.cn(t))}">${this.av(t)}<i>${esc((Game.leader(t)||Game.cn(t)).split(' ').slice(-1)[0])}</i></button>`).join('')}</div>`:''}
     <div class="cin"><textarea id="cIn" rows="2" placeholder="${typing?'Можно писать — отправить получится после ответа…':(th.id==='adv'?'Спросите советника…':'Сообщение…')}"></textarea><button class="btn pri" id="cSend" ${typing?'disabled':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></div>`;
     const ms=$('#msgs'); ms.scrollTop=ms.scrollHeight;
@@ -281,6 +288,8 @@ const UI={
       try{ const p=Game.chat(id,t,give); this.renderThread(); await p; Sound.play('message'); }catch(e){ console.error(e); Sound.play('error'); Game.post(id,'SYS','Ошибка ИИ: '+e.message); }
       delete this.pend[id];
       this.renderTop();
+      // 2.0 beta 18: an approved plan may have queued its order.
+      if(id==='adv'&&typeof this.renderComposer==='function') this.renderComposer();
       if(this.chatOpen===id) this.renderThread();
       else { const th2=G.threads[id]; if(th2){ th2.unread=(th2.unread||0)+1; this.renderTop(); if(!this.chatOpen) this.renderChats(); this.toast(th2.members[0],'Ответ в чате: '+th2.title,()=>this.openThread(id)); } } };
     pane.querySelectorAll('[data-advisor-order]').forEach(b=>b.onclick=()=>{if(this.busyOn||this.pend.adv||!Game.acceptAdvisorOrder(Number(b.dataset.advisorOrder)))return;this.renderComposer();this.renderTop();this.renderThread();this.toast(null,'Приказ добавлен на следующий ход');});

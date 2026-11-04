@@ -9,7 +9,10 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   await page.goto(pathToFileURL(process.env.GAME_HTML||path.join(__dirname,'../dist/rubezh2022.html')).href+'?nogl');
   await page.waitForFunction(()=>typeof MapV!=='undefined'&&MapV.items?.length&&!document.querySelector('#boot'),null,{timeout:120000});
   assert.match(await page.evaluate(()=>document.body.innerHTML),/2\.0 beta/);
-  await page.evaluate(()=>{Game.newGame('RUS','normal');G.planFirst=false;UI.enterGame();});
+  // 2.0 beta 18: на обычной сложности крупный город берётся за 2–3 недели
+  // штурма, поэтому ход — неделя: за неделю Харьков не взять, и заявление
+  // выпуска «Харьков взят» движок поправляет.
+  await page.evaluate(()=>{Game.newGame('RUS','normal');G.planFirst=false;G.jump='w';UI.enterGame();});
   await page.evaluate(()=>{window.__calls=[];AI.hasKey=()=>true;AI.call=async(k,p)=>{__calls.push(k+': '+String(p.system).slice(0,60));
    if(/тестировщик/.test(p.system)){const ids=[...p.prompt.matchAll(/"id":"([^"]+)"/g)].map(m=>m[1]);return {data:{verdicts:ids.map(id=>({id,verdict:'ok',score:8,problems:[],note:'ок'}))}};}
    // 2.0 beta 11: ход в два шага — выпуск пишется вторым запросом по итогам расчёта.

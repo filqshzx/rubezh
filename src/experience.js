@@ -43,10 +43,16 @@ const Experience={
  },
  place(event,issue){
   const site=(issue.siteEvents||[]).find(s=>s.id===event.siteId);if(site)return {...site,title:event.title,text:event.text,date:event.date,icon:'factory',site:true};
-  const text=event.title+' '+event.text,targets=TurnFlow.targets(text);
-  const strike=(issue.strikes||[]).find(s=>s.success&&targets.some(t=>Front.norm(t.name)===Front.norm(s.place)));
+  const text=event.title+' '+event.text,same=(a,b)=>Front.norm(a)===Front.norm(b);
+  // 2.0 beta 18 (party 1: the card about Борисполь showed a suburb): the town
+  // named in the headline first, then the text; a taken or encircled town
+  // before one that was merely fought for.
+  const head=TurnFlow.targets(event.title||''),targets=[...head,...TurnFlow.targets(event.text||'').filter(t=>!head.some(h=>same(h.name,t.name)))];
+  const inHead=t=>head.some(h=>same(h.name,t.name))?0:2;
+  const strike=(issue.strikes||[]).filter(s=>s.success).map(s=>({s,t:targets.find(t=>same(t.name,s.place))})).filter(x=>x.t).sort((a,b)=>inHead(a.t)-inHead(b.t))[0]?.s;
   if(strike){const t=Front.find(strike.place);if(t)return {...t,title:event.title,text:event.text,date:event.date,icon:'war',engine:'strike',tag:strike.by,strikeRef:issue.strikes.indexOf(strike)};}
-  const town=targets.find(t=>(issue.front||[]).some(f=>Front.norm(f.n)===Front.norm(t.name)));
+  const rank=t=>{const rows=(issue.front||[]).filter(f=>same(f.n,t.name));return rows.length?inHead(t)+(rows.some(f=>['captured','encircled'].includes(f.state||'captured'))?0:1):9;};
+  const town=targets.filter(t=>rank(t)<9).sort((a,b)=>rank(a)-rank(b))[0];
   if(town)return {...town,title:event.title,text:event.text,date:event.date,icon:'capture',tag:event.tags?.[0]};
   // Областные события («Продвижение: Николаевская область»): город может не
   // упоминаться — тогда привязываем к центру распознанной области.

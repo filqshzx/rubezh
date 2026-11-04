@@ -94,7 +94,9 @@ const Frontage={
   const searchKm=Math.min(440,Math.max(260,maxKm*1.7)),src=C.sources(t,by,o,searchKm,full);if(src.error)return F.reject(src.error);
   const movementKey=[...side].sort().join(',');let spent=null;
   if(F._movement){spent=F._movement.get(movementKey);if(!spent){spent=new Float64Array(F.own.length);F._movement.set(movementKey,spent);}}
-  const core=C.coreRadius(t),cm=C.guard(t),home=this.homeTest(by),allowed=i=>F.pass(i)&&(side.has(G.front.tags[F.own[i]])||en.has(G.front.tags[F.own[i]]))&&(!cm[i]||side.has(G.front.tags[F.own[i]]))&&(type!=='encircle'||!this.hold(t,i))&&(!home||side.has(G.front.tags[F.own[i]])||home(i)),starts=type==='encircle'?C.disk(c,core+12).filter(i=>allowed(i)&&!side.has(G.front.tags[F.own[i]])):[c];
+  // 2.0 beta 18: on normal the enemy does not sweep the player's cities (Front.shield).
+  const shield=F.shield?F.shield(by):null;
+  const core=C.coreRadius(t),cm=C.guard(t),home=this.homeTest(by),allowed=i=>F.pass(i)&&(side.has(G.front.tags[F.own[i]])||en.has(G.front.tags[F.own[i]]))&&(!cm[i]||side.has(G.front.tags[F.own[i]]))&&(!shield||!shield[i]||side.has(G.front.tags[F.own[i]]))&&(type!=='encircle'||!this.hold(t,i))&&(!home||side.has(G.front.tags[F.own[i]])||home(i)),starts=type==='encircle'?C.disk(c,core+12).filter(i=>allowed(i)&&!side.has(G.front.tags[F.own[i]])):[c];
   // 2.0 beta 6: ring cells already ours (Сартана, Мангуш taken first) are not
   // starts: the route goes to the part of the ring still to close (corpus #5, ground-02).
   if(!starts.length){const st=C.state(t,by,{})||{};

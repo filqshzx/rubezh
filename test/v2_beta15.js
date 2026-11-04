@@ -54,12 +54,12 @@ await test('Приказ с id программы (project-01, ход 3): её �
  assert.match(iss.results.find(r=>r.n===1).details||'',/финансирование увеличено этим распоряжением до ×2/);
  assert((iss.journal||[]).some(j=>j.kind==='project'&&/не создана: продолжается/.test(j.applied)),JSON.stringify(iss.journal));
 });
-await test('Решение на первом этапе программы, которую приказал игрок (news-01), — сам приказ; второй этап ждёт решения',async()=>{
+await test('Решение на первом этапе программы, которую приказал игрок (news-01), — сам приказ; 2.0 beta 18: и на втором тоже',async()=>{
  const plan={n:1,title:'Перевод расчётов за энергоносители в юани',goal:'Расчёты в юанях',steps:[{title:'Переговоры с банками',days:14,cost:.05,decision:'Утвердить перевод расчётов',effects:[]},{title:'Перевод контрактов',days:30,cost:.1,decision:'Утвердить перевод долгосрочных контрактов',effects:[]}]};
  const iss=J(`week([order('Перевести расчёты за энергоносители с Китаем в юани',{kind:'initiative'})],{project_plans:[${JSON.stringify(plan)}]})`);
  const ps=P();assert.deepEqual([ps[0].status,ps[0].approved,ps[0].byOrder],['active',true,true]);assert(ps[0].spent>0);
  assert(!(iss.debrief?.questions||[]).some(q=>q.text.startsWith(plan.title)));
- run('week([],{});week([],{})');assert.equal(P()[0].status,'waiting');assert.equal(J('G.worldSim.projects[0].blocked'),'Утвердить перевод долгосрочных контрактов');
+ run('week([],{});week([],{})');assert.equal(P()[0].status,'active');assert.equal(J('G.worldSim.projects[0].blocked||""'),'');assert.equal(J('G.worldSim.projects[0].steps[1].byOrder'),true);
 });
 await test('Слова финансирования: удвоить, утроить, увеличить, сократить вдвое, замедлить; вопрос и удар — нет',async()=>{
  const f=t=>J(`WorldSim.funding(${JSON.stringify(t)})`);
@@ -78,7 +78,7 @@ await test('Ждущее поручение-инициатива: условие
  run('Intent.resume([])');assert(J('!!G.assignments[0].authorization.release'),'следующий ход открывает поручение');
 });
 await test('Свежее взятие в котле держится около двух недель, старое — неделю котла (Токмак, reward-01)',async()=>{
- const hold=days=>J(`(()=>{Game.newGame("RUS","normal");Front.ensure();Front.terr();const t=Front.find('Токмак'),c=Combat.anchor(t);Combat.disk(c,6).forEach(i=>Front.own[i]=Front.ti('RUS'));
+ const hold=(days,diff='hard')=>J(`(()=>{Game.newGame("RUS",${JSON.stringify(diff)});Front.ensure();Front.terr();const t=Front.find('Токмак'),c=Combat.anchor(t);Combat.disk(c,6).forEach(i=>Front.own[i]=Front.ti('RUS'));
   G.front.caps=${days}>=0?[{n:'Токмак',by:'RUS',date:D.add(G.date,${-days}),lon:t.lon,lat:t.lat,state:'captured',type:'capture'}]:[];G.front.cut={};
   const out=[];for(let k=0;k<3;k++){G.front.turn=(G.front.turn||0)+1;Front.pockets(new Set());out.push(G.front.tags[Front.own[c]]);G.date=D.add(G.date,7);}return out;})()`);
  // 2.0 beta 16: a pocket of the player's side with a town holds one weekly step.
@@ -86,6 +86,8 @@ await test('Свежее взятие в котле держится около 
  assert.deepEqual(hold(1),['RUS','RUS','UKR'],'взят вчера — держится две недели');
  assert.deepEqual(hold(10),['RUS','UKR','UKR']);
  assert.deepEqual(hold(20),['RUS','UKR','UKR'],'взят три недели назад — только неделя котла');
+ // 2.0 beta 18: on normal a pocket with a town holds one step more — a whole turn to relieve it.
+ assert.deepEqual(hold(-1,'normal'),['RUS','RUS','UKR']);assert.deepEqual(hold(1,'normal'),['RUS','RUS','UKR']);assert.deepEqual(hold(20,'normal'),['RUS','RUS','UKR']);
 });
 await test('Итоги приказа: город, взятый и потерянный за период, — не «Под контролем»',async()=>{
  const f=J(`WarReport.facts({front:[{n:'Мелитополь',by:'RUS',state:'captured',type:'capture',date:'2022-03-12'},{n:'Токмак',by:'RUS',state:'captured',type:'capture',date:'2022-03-13'},{n:'Васильевка',by:'RUS',state:'captured',type:'capture',date:'2022-03-13'},{n:'Токмак',by:'UKR',state:'captured',type:'swept',date:'2022-03-17'},{n:'Васильевка',by:'UKR',state:'captured',type:'swept',date:'2022-03-17'}],frontRejected:[]},'Взять Мелитополь, Токмак и Васильевку')`);

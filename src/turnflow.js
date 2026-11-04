@@ -173,7 +173,7 @@ const TurnFlow={
  setTwoStep(v){this._two=!!v;try{KV.setItem('rubezh_turn',JSON.stringify({twoStep:this._two}));}catch(_){}},
  // True while the engine applies a turn whose story was written after the dry run.
  informed:false,
- STORY:['headline','photo','results','events','messages','conferences','markers','remove_markers','memory','assignment_reports','intelligence'],
+ STORY:['headline','photo','results','events','messages','conferences','markers','remove_markers','memory','assignment_reports','intelligence','rewrites'],
  // The story fields of a decision answer: taken out before the engine runs.
  split(d){const out={};for(const k of this.STORY)if(d&&k in d){if(d[k]!=null)out[k]=d[k];delete d[k];}return out;},
  // Module caches are keyed by date, turn or save identity. The dry run and the
@@ -193,7 +193,7 @@ const TurnFlow={
    const iss=Game.apply(JSON.parse(JSON.stringify(d)),jumpK,stop,G.drafts.slice());this.flushNotes(iss);
    const sheet=typeof Narrator!=='undefined'&&Narrator.sheet?Narrator.sheet(iss):'';
    const infra=typeof Infra!=='undefined'?(()=>{try{const foe=Game.enemies(G.player)[0];return Infra.brief(G.player)+(foe?'\nПротивник — '+Infra.brief(foe):'');}catch(_){return '';}})():'';
-   return {from:iss.from,to:iss.to,sheet,infra,plan:iss.plan||[],caps:this.capKey(iss),ms:Date.now()-t0};
+   return {from:iss.from,to:iss.to,sheet,infra,plan:iss.plan||[],caps:this.capKey(iss),cards:iss.sheetCards||[],ms:Date.now()-t0};
   }finally{G=live;Front._preview=wasPreview;this._pending=pending;this.flush();}
  },
  // Step 2: the story of the computed period. A failed call keeps the turn
@@ -1009,7 +1009,11 @@ const TurnFlow={
    if(two)this.unlabel(part);
    const iss=this.merge([part],base);
    if(typeof WorldSim!=='undefined')WorldSim.dedupe(iss);
+   // 2.0 beta 18: the engine's cards in the story's words; little background.
+   if(typeof Narrator!=='undefined'&&Narrator.rewrite){try{if(dry&&story&&!story.fallback)Narrator.rewrite(iss,story.data.rewrites,dry.cards);Narrator.trimBackground(iss);}catch(e){console.warn('rewrite',e);}}
    if(typeof Narrator!=='undefined'){try{iss.narration=await Narrator.write(iss,progress);}catch(e){console.warn('Narrator',e);}}
+   // 2.0 beta 18: a plan the player asked for waits for his word in the advisor's chat.
+   if(typeof WorldSim!=='undefined'&&WorldSim.requestApprovals){try{WorldSim.requestApprovals(iss);}catch(e){console.warn('approvals',e);}}
    iss.requestedTo=end;iss.stoppedForDiplomacy=jumpK==='e'&&!!((iss.msgs||[]).length||(iss.confs||[]).length);iss.stoppedForEvent=jumpK==='e'&&G.date<end;
    Store.auto();
    // Promised replies are written in the background: the paper opens at once.

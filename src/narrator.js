@@ -36,8 +36,49 @@ const Narrator={
  // конкретику — имена, суммы, цитаты. Правила фактов теперь в основном промпте,
  // а здесь остаётся только детерминированная чистка. Экономит один запрос за ход.
  async write(iss){
-  return {fixed:this.sanitize(iss),rewritten:0};
+  return {fixed:this.sanitize(iss),rewritten:(iss.events||[]).filter(e=>e.rewritten).length};
  },
+ // 2.0 beta 18: the engine's own cards (programme and development stages,
+ // assignments, aid) were dry templates. The story rewrites them in live words
+ // (rewrites); a rewrite that loses a name or adds a town or a number keeps
+ // the template.
+ norm(s){return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[«»"“”„]/g,'').replace(/\s+/g,' ').trim();},
+ rewrite(iss,list,cards){
+  if(!Array.isArray(list)||!Array.isArray(cards)||!cards.length)return 0;let done=0;
+  for(const x of list.slice(0,12)){
+   if(!x||typeof x!=='object')continue;const title0=cards[Math.round(+x.of)-1];if(!title0)continue;
+   const e=(iss.events||[]).find(e=>!e.world&&!e.rewritten&&this.norm(e.title)===this.norm(title0));if(!e)continue;
+   const clean=s=>{s=String(s||'').replace(/\s+/g,' ').trim();return typeof WarReport!=='undefined'?WarReport.clean(s):s;},title=clean(x.title).replace(/[.\s]+$/,''),text=clean(x.text);
+   if(!this.goodRewrite(e,title,text))continue;
+   e.reportedTitle=e.reportedTitle||e.title;e.reportedText=e.reportedText||e.text;e.title=title;e.text=text;e.rewritten=true;done++;
+  }
+  return done;
+ },
+ goodRewrite(e,title,text){
+  if(title.length<8||title.length>150||text.length<40||text.length>1000)return false;
+  if(/движ[оке]к?|(?<![а-я])игр[аеуы](?![а-я])|клетк|сетк|итог\S*\s+период|json/i.test(title+' '+text))return false;
+  // The card's details stay under the rewrite: what they name may be left out.
+  const card=[e.title,e.text].join(' '),was=[card,e.details||''].join(' '),now=this.norm(title+' '+text);
+  // Every name in quotes stays.
+  for(const q of card.matchAll(/«([^«»]{2,60})»/g)){const w=this.norm(q[1]).split(' ')[0];if(w&&!now.includes(w))return false;}
+  // Towns: none of the card lost, none added.
+  if(typeof TurnFlow!=='undefined'&&typeof Front!=='undefined'){const towns=s=>new Set(TurnFlow.targets(s).map(t=>Front.norm(t.name))),a=towns(card),all=towns(was),b=towns(title+' '+text);
+   for(const t of a)if(!b.has(t))return false;for(const t of b)if(!all.has(t))return false;}
+  // Numbers: only those of the card.
+  const nums=s=>(String(s).match(/\d+(?:[.,]\d+)?/g)||[]).map(v=>v.replace(',','.')),known=new Set(nums(was));
+  return !nums(title+' '+text).some(v=>!known.has(v));
+ },
+ // 2.0 beta 18 (party 1): «Выборы в Южной Корее», «Пентагон отклонил МиГ-29» —
+ // the real calendar of 2022 crowded out the answers to the player's orders.
+ // At most two background stories a period: no cause, not about the player's
+ // country or its war.
+ background(e){if(!e?.world||e.cause)return false;const me=G.player,side=[me,...Game.enemies(me)];if((e.tags||[]).some(t=>side.includes(t)))return false;
+  const words=side.flatMap(t=>{const c=G.C[t],n=String(Game.cn(t)||''),L=String(c?.L||'').split(/\s+/).at(-1);return [n.slice(0,Math.max(4,n.length-2)),L.length>3?L.slice(0,L.length-1):''];}).filter(w=>w&&w.length>=4);
+  const extra={RUS:['российск','москв','кремл','рубл'],UKR:['украинск','киев','всу'],DPR:['донецк','донбасс'],LPR:['луганск','донбасс']};
+  const s=this.norm(e.title+' '+e.text);return ![...words.map(w=>this.norm(w)),...side.flatMap(t=>extra[t]||[])].some(w=>s.includes(w));},
+ trimBackground(iss){const bg=(iss.events||[]).filter(e=>this.background(e));if(bg.length<=2)return 0;
+  const keep=new Set(bg.slice().sort((a,b)=>(b.imp||1)-(a.imp||1)).slice(0,2));const cut=bg.filter(e=>!keep.has(e));
+  iss.events=iss.events.filter(e=>!cut.includes(e));iss.trimmed=[...(iss.trimmed||[]),...cut.map(e=>e.title)];return cut.length;},
  // 2.0 beta 11: итоги рассчитанного хода для второго шага — выпуска. Строится
  // на копии партии сразу после расчёта (G — состояние на конец периода).
  reading(d){if(!d)return '';const kinds={ground:'наземный',strike:'удар',technology:'технологии',adaptation:'боевой опыт',training:'подготовка',logistics:'снабжение',military_production:'военное производство',industry:'промышленность',recovery:'восстановление',welfare:'социальная мера',tax:'налоги',initiative:'инициатива',diplomacy:'дипломатия',media:'информация'},ground={offensive:'наступление',encircle:'окружение',defend:'оборона',withdraw:'отвод'};
@@ -49,6 +90,10 @@ const Narrator={
  // 2.0 beta 17: a running programme (mobilisation, training, development) has
  // no «result» yet; «без заметного итога» made the story write «указ о
  // мобилизации не развёрнут» (run #9: domestic-01).
+ // 2.0 beta 18 (party 1): «продумать план против санкций» came back as «провал —
+ // возвращён на переработку». A plan is ready and goes to the player; the
+ // urgent measures the order names are taken at once.
+ PLAN:'план готов — штаб подготовил план и передал его игроку на утверждение (советник попросит дать добро в чате); неотложные меры, которых прямо требует приказ (например, «стабилизировать экономику»), уже приняты — назови их конкретно (кто, что сделал, первый результат); ok "успех"',
  RUNNING:'исполняется — мера введена и действует, эффект нарастает со временем (этапы и сроки — в фактах)',
  DEV:['technology','adaptation','training','logistics','military_production'],
  sheet(iss){
@@ -62,7 +107,10 @@ const Narrator={
   acts.forEach((t,i)=>{const n=i+1,r=(iss.results||[]).find(x=>x.n===n)||{},d=(iss.orderDecisions||[])[i],part=(iss.orderParts||[])[i];
    const head=`${n}. «${clip(t,220)}»`+(part?` (часть ${part.part} из ${part.total} приказа «${clip(part.order,160)}»)`:'');
    const how=this.reading(d);let verdict=null,facts='';
-   if(d&&d.mode&&d.mode!=='execute')verdict=/question|ask/.test(d.mode)?'вопрос — дай ответ по существу, это не исполнение':'план или предложение — дай ответ, исполнения нет';
+   if(d&&d.mode&&d.mode!=='execute'){verdict=/question|ask/.test(d.mode)?'вопрос — дай ответ по существу, это не исполнение':this.PLAN;
+    // 2.0 beta 18: the plan prepared for this order, as the player will see it in the advisor's chat.
+    if(verdict===this.PLAN&&typeof WorldSim!=='undefined'){const rec=(G.assignments||[]).find(r=>r.source===t&&r.created===iss.from),p=rec&&WorldSim.ensure().projects.find(p=>p.proposal&&p.planFor===rec.id);
+     if(p)facts=`план «${clip(p.title,140)}» — ${clip(p.goal,200)}; этапы: ${p.steps.map(s=>clip(s.title,90)+' ('+s.days+' дн.)').join('; ')}.`;}}
    else if(d?.pending){verdict='ждёт условия — в этом периоде не исполнялся';facts=TurnFlow.pendingWhy(d);
     const towns=(d.conditions||[]).flatMap(c=>TurnFlow.targets(c)),done=towns.filter(q=>['captured','encircled'].includes(TurnFlow.status(q,me).status));
     if(done.length)facts+=` Сейчас: ${done.map(q=>q.name+' — '+(TurnFlow.status(q,me).status==='captured'?'взят':'окружён')).join(', ')}.`;}
@@ -121,9 +169,14 @@ const Narrator={
   const progs=(G.procs||[]).filter(p=>p.owner===me).slice(0,8);
   if(progs.length)rows.push('ДОЛГИЕ ДЕЛА ИГРОКА: '+progs.map(p=>`«${clip(p.title,90)}» — ${Math.round(p.progress||0)}%${p.eta?', срок '+p.eta:''}`).join('; ')+'.');
   for(const m of (iss.military||[]).filter(x=>x.tag===me).slice(0,6))rows.push(`Развитие армии: ${String(Military.labels?.[m.kind]||m.kind).toLowerCase()} — ${m.from} → ${m.to} из 100.`);
+  // 2.0 beta 18: the player's own designs, by name, for the front report.
+  const designs=(iss.developmentProjects||[]).filter(p=>p.tag===me&&p.kind==='technology'&&['trials','introduction','deployed'].includes(p.stage)).slice(0,4);
+  if(designs.length)rows.push('РАЗРАБОТКИ ИГРОКА В ВОЙСКАХ: '+designs.map(p=>`«${p.name}» — ${p.type} (${p.stage==='deployed'?'на вооружении':'испытывается в войсках'})`).join('; ')+'. Их можно упомянуть в сводке с фронта — где и против чего применяли, — не приписывая им взятий сверх итогов.'+(designs.some(p=>Military.controversial&&Military.controversial(p))?' Спорные образцы мир осуждает: отрази реакцию.':''));
   // What the game publishes itself: not to be told twice.
   const own=(iss.events||[]).filter(e=>!e.world&&!e.frontVerified&&!e.frontSummary&&!e.strikeVerified),sanctions=own.filter(e=>/санкц/i.test(e.title)&&!e.projectId&&!e.assignmentId),rest=own.filter(e=>!sanctions.includes(e));
-  if(rest.length)rows.push('ИГРА САМА ОПУБЛИКУЕТ (не дублируй, можешь сослаться): '+rest.slice(0,10).map(e=>`«${clip(e.title,120)}»`).join('; ')+'.');
+  // 2.0 beta 18: the engine's cards are dry templates — the story rewrites them (rewrites, of = number).
+  const cards=rest.filter(e=>e.text).slice(0,10);iss.sheetCards=cards.map(e=>e.title);
+  if(cards.length){rows.push('ЗАМЕТКИ ИГРЫ (выйдут в выпуске; не дублируй их в events, а перепиши каждую живым языком в rewrites):');cards.forEach((e,i)=>rows.push(`[${i+1}] «${clip(e.title,140)}» — ${clip(e.text,420)}`));}
   if(sanctions.length)rows.push('САНКЦИИ: '+sanctions.map(e=>clip(e.title+'. '+e.text,220)).join(' ')+' Если напишешь о них сам (с именами и суммами), игра свою заметку не добавит.');
   return rows.join('\n');
  }

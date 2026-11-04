@@ -107,6 +107,13 @@ const Mood = {
       if(typeof WorldSim!=='undefined'){const trust=WorldSim.effects(tag,'trust',from);ap+=trust*.15*days/7;st+=trust*.1*days/7;}
       ap = Math.max(-5, Math.min(3, ap));
       st = Math.max(-4, Math.min(2.5, st));
+      // 2.0 beta 18 (party 1: Ukraine fell from 72 to 31 in six weeks): an
+      // attacked country rallies around its government. The effect is strong
+      // in the first months and fades over about eight.
+      if (war && war.b.includes(tag)) {
+        const fresh = Math.max(0, 1 - Math.max(0, D.diff(war.start, to)) / 240);
+        if (fresh > 0 && s.ap + ap < 85) ap += Math.min(6 * days / 7, (85 - s.ap - ap) * 0.2 * fresh * days / 7);
+      }
       // 2.0: the model may move support and stability within a corridor
       // around the engine's estimate; beyond it the value is clamped and logged.
       const widen = Math.sqrt(days / 7);

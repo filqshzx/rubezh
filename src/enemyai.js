@@ -133,10 +133,12 @@ const EnemyAI={
       if(!enemies.length)continue;
       const intent=this.intent(by,date);
       if(intent==='hold')continue;
+      // 2.0 beta 18: on normal the enemy bites the player's side on one narrow sector.
+      const gentle=typeof Front.gentle==='function'&&Front.gentle(by);
       // The player's stand-down binds the coalition's junior partners.
       const halted=typeof Strategy!=='undefined'&&typeof Strategy.halted==='function'?t=>Strategy.halted(t,by)||Strategy.excluded(t,by):()=>false;
       if(halted({name:'',lon:NaN,lat:NaN}))continue;
-      const budget=Math.min(60,Math.max(12,Front.advanceKm(by,span)));
+      const budget=gentle?Math.min(15,Math.max(8,Front.advanceKm(by,span))):Math.min(60,Math.max(12,Front.advanceKm(by,span)));
       // The cap keeps targets near the line; the belt-aware band (slow) holds
       // the real cost of the way at this period's pace (Front.advanceKm).
       const reach=Math.max(budget,Front.advanceKm(by,span)),band=this.band(by,budget),slow=this.slow(by,reach,span),enemyTags=new Set(enemies),candidates=[],sector=this.sector(by,date);
@@ -165,14 +167,14 @@ const EnemyAI={
         candidates.push({t,c,d,score});
       }
       candidates.sort((a,b)=>b.score-a.score);
-      const limit=intent==='attack'?2:1;
+      const limit=gentle?1:intent==='attack'?2:1;
       for(const cand of candidates){
         if(out.filter(o=>o.by===by).length>=limit)break;
         if(out.some(o=>o.by===by&&Front.norm(o.place)===Front.norm(cand.t.name)))continue;
         const source=Maneuvers.source(cand.c,by,slow);
         if(!source)continue;
         const label=(intent==='attack'?'Продвижение: ':'Контратака: ')+cand.t.name;
-        out.push(Maneuvers.point(cand.c,source,by,date,label,{plannedBy:'enemy_staff',operation:intent==='attack'?'routine':'counteroffensive',width_km:intent==='attack'?46:32}));
+        out.push(Maneuvers.point(cand.c,source,by,date,label,{plannedBy:'enemy_staff',operation:intent==='attack'||gentle?'routine':'counteroffensive',width_km:gentle?16:intent==='attack'?46:32}));
       }
     }
     return out;

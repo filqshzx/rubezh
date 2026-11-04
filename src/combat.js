@@ -74,7 +74,10 @@ const Combat={revision:0,_view:null,_mesh:null,_rear:{},
    // lives in the AI prompts, never as a hidden engine multiplier.
    rec=all[key]={by,progress:0,since:G.date,days:0,need:Math.max(1,Math.round(this.siegeNeed(t,by)))};
   }
-  if(rec.last!==G.date){rec.progress+=(+days||7)*this.siegePower(by,t,o);rec.last=G.date;rec.days=(rec.days||0)+(+days||7);}
+  // 2.0 beta 18: on normal the player's assault takes a town in a week, a city
+  // of 100–500 thousand in two, a bigger one in three (a game pace, not a calendar).
+  if(rec.last!==G.date){let power=this.siegePower(by,t,o);if(G.diff!=='hard'&&G.player&&Front.side(G.player).has(by)){const pop=+t.pop||0,steps=pop<100e3?1:pop<500e3?2:3;power=Math.max(power,rec.need/(7*steps)*1.0001);}
+   rec.progress+=(+days||7)*power;rec.last=G.date;rec.days=(rec.days||0)+(+days||7);}
   const done=rec.progress>=rec.need;
   const out={done,progress:+Math.min(rec.progress,rec.need).toFixed(1),need:rec.need,days:rec.days||0};
   if(done)delete all[key];
