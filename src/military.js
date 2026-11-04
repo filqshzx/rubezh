@@ -29,6 +29,14 @@ const Military={
   [/(?<![\p{L}])ПВО(?![\p{L}])|противовоздуш|противоракет/iu,'комплекс ПВО малой дальности','прикрытие войск от авиации и дронов'],
   [/управлен\S*\s+огн/i,'система управления огнём','сокращение времени от обнаружения цели до удара']
  ],
+ // Подготовка, внедрение и снабжение: замысел по словам приказа.
+ BY_KIND:{
+  training:[[/мобилиз|призыв|резервист|военнообязан|из\s+запаса/i,'мобилизационное развёртывание','призыв, оповещение и слаживание резервистов'],[/оператор|бпла|беспилот|дрон/i,1],[/штурм|слаживан/i,2],[/медиц|санитар|ранен/i,3]],
+  adaptation:[[/обмен\S*\s+(?:боев\S*\s+)?(?:данн|донесен)|донесен|связ/i,0],[/мастерск|ремонт\S*\s+(?:дрон|бпла|беспилот)|доработ/i,1],[/экран|защит\S*\s+(?:брон|техник)|сброс/i,2],[/тактик|штурмов\S*\s+групп/i,3]],
+  logistics:[[/склад|запас/i,1],[/ремонт|эвакуац/i,2],[/маскир/i,3],[/учёт|учет|снабжен|логист/i,0]]
+ },
+ DEFAULT:{adaptation:3,training:0,logistics:0},
+ byKind(kind,text){const s=String(text||''),hit=(this.BY_KIND[kind]||[]).find(([re])=>re.test(s));if(!hit)return null;const c=typeof hit[1]==='number'?this.concepts[kind][hit[1]]:[hit[1],hit[2]];return c?{type:c[0],purpose:c[1]}:null;},
  byText(text){const s=String(text||''),hit=this.BY_TEXT.find(([re])=>re.test(s));if(!hit)return null;const goal=s.match(/(?:^|\s)для\s+([^.;!?]{8,140})/i);return {type:hit[1],purpose:goal?goal[1].trim():hit[2]};},
  // Названия образцов в кавычках: «Интеллект-Армия», «Прометей». Последнее —
  // обычно сам образец, первое — проект.
@@ -49,9 +57,12 @@ const Military={
    if(p.kind==='technology'&&this.focus(p.title)==='communications')preset={...base,name:'Связь',type:'комплекс обмена данными',purpose:'улучшение взаимодействия подразделений'};
    if(p.kind==='logistics'&&/производ|выпуск|завод|больше/i.test(p.title))preset={...base,name:'Поток',type:'программа расширения выпуска техники',purpose:'наращивание выпуска и пополнения средств удара',trials:30,service:90};
    const seed=this.seed([G.id||'',tag,p.kind,p.title,this.side(tag).programs.indexOf(p)].join('|'));
-   const asked=p.kind==='technology'?this.byText(p.title):null;
+   const asked=p.kind==='technology'?this.byText(p.title):preset===base?this.byKind(p.kind,p.title):null;
    if(asked)preset={...base,...asked};
-   else if(preset===base){const pool=this.concepts[p.kind]||[],c=pool[seed%pool.length];if(c)preset={...base,type:c[0],purpose:c[1]};}
+   // Свой приказ без узнаваемого замысла получает общий образец рода, а не
+   // случайный: мобилизация — не «курсы тактической медицины». Технологии и
+   // программы противника остаются разными от партии к партии.
+   else if(preset===base){const pool=this.concepts[p.kind]||[],c=p.kind==='technology'||tag!==G.player?pool[seed%pool.length]:pool[this.DEFAULT[p.kind]||0];if(c)preset={...base,type:c[0],purpose:c[1]};}
    preset={...preset,name:this.quoted(p.title).at(-1)||this.freshName(tag,seed)};
    p.project={...preset,created:date,trialDays:Math.ceil(preset.trials*factor),serviceDays:Math.ceil(preset.service*factor),fictional:true};
   }
@@ -73,26 +84,55 @@ const Military={
   let shown=0;
   for(const [tag,s] of Object.entries(this.ensure().sides))for(const p of s.programs){const q=this.projectState(p,tag,issue.to);if(!q)continue;
    if(q.stage!=='deployed'){
-    if(tag===G.player&&p.project.lastStage!==q.stage&&shown<3){shown++;issue.events.push({date:issue.to,title:({design:'Начата разработка',trials:'Испытания проекта',introduction:'Подготовка к внедрению',paused:'Работы приостановлены'})[q.stage]+': «'+q.name+'»',text:this.stageText(q),tags:[tag],imp:2,developmentVerified:true});}
+    if(tag===G.player&&p.project.lastStage!==q.stage&&shown<3){shown++;issue.events.push({date:issue.to,title:this.words(q.kind).titles[q.stage]+': «'+q.name+'»',text:this.stageText(q),tags:[tag],imp:2,developmentVerified:true});}
     p.project.lastStage=q.stage;continue;
    }
    p.project.lastStage=q.stage;if(p.project.notified)continue;p.project.notified=true;
    // Opponent programmes are visible through the army summary, not as the
    // player's own development news.
    if(tag!==G.player)continue;
-   issue.events.push({date:q.serviceDate>=issue.from?q.serviceDate:issue.to,title:`Принят на вооружение: «${q.name}»`,text:`${q.type} «${q.name}» завершил испытания и поступил на вооружение. Назначение: ${q.purpose}. Освоение войсками идёт постепенно и учитывается в возможностях армии.`,tags:[tag],imp:2,developmentVerified:true});
+   issue.events.push({date:q.serviceDate>=issue.from?q.serviceDate:issue.to,title:this.words(q.kind).titles.deployed+': «'+q.name+'»',text:this.doneText(q),tags:[tag],imp:2,developmentVerified:true});
   }
  },
+ // Слова этапов по роду программы: подготовка резервистов не «проходит
+ // испытания» и не «принимается на вооружение» — это слова разработки.
+ WORDS:{
+  technology:{area:'Разработка',titles:{design:'Начата разработка',trials:'Испытания проекта',introduction:'Подготовка к внедрению',paused:'Работы приостановлены',deployed:'Принят на вооружение'},card:{design:'Подготовка опытного образца',trials:'Проходят испытания',introduction:'Подготовка к принятию',deployed:'Принят на вооружение'},plan:'план принятия'},
+  adaptation:{area:'Внедрение',titles:{design:'Начато внедрение',trials:'Опробование в войсках',introduction:'Внедрение в войсках',paused:'Внедрение приостановлено',deployed:'Внедрение завершено'},card:{design:'Подготовка к опробованию',trials:'Опробуется в первых подразделениях',introduction:'Внедряется во всех войсках',deployed:'Внедрено во всех войсках'},plan:'внедрение во всех войсках'},
+  training:{area:'Подготовка',titles:{design:'Начата подготовка',trials:'Первая очередь подготовки',introduction:'Подготовка в полном объёме',paused:'Подготовка приостановлена',deployed:'Подготовка завершена'},card:{design:'Развёртывание программы',trials:'Идёт первая очередь',introduction:'Подготовка в полном объёме',deployed:'Программа выполнена'},plan:'полный объём'},
+  logistics:{area:'Снабжение',titles:{design:'Начато развёртывание',trials:'Первая очередь',introduction:'Развёртывание в полном объёме',paused:'Работы приостановлены',deployed:'Развёртывание завершено'},card:{design:'Подготовка первой очереди',trials:'Развёртывается первая очередь',introduction:'Развёртывание в полном объёме',deployed:'Работает в полном объёме'},plan:'полный ввод'}
+ },
+ words(kind){return this.WORDS[kind]||this.WORDS.technology;},
+ cap(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1);},
  // Each stage has its own wording: two stage cards are never word-for-word equal.
- stageText(q){const T=String(q.type||'').charAt(0).toUpperCase()+String(q.type||'').slice(1)+' «'+q.name+'»';
-  return q.stage==='design'?`${T}: начата разработка. Назначение: ${q.purpose}. Испытания опытного образца — до ${D.ru(q.trialEnd)}, принятие на вооружение планируется ${D.ru(q.serviceDate)}.`
-   :q.stage==='trials'?`${T}: опытный образец передан на испытания, они продлятся до ${D.ru(q.trialEnd)}. От их итогов зависит решение о принятии на вооружение (план — ${D.ru(q.serviceDate)}).`
-   :q.stage==='introduction'?`${T}: испытания завершены, идёт подготовка серийного выпуска и обучение расчётов. Принятие на вооружение — ${D.ru(q.serviceDate)}.`
-   :`${T}: работы приостановлены. Назначение: ${q.purpose}. Дальнейшие сроки зависят от возобновления работ.`;},
+ stageText(q){const T=this.cap(q.type)+' «'+q.name+'»',a=D.ru(q.trialEnd),b=D.ru(q.serviceDate),k=q.kind;
+  if(q.stage==='paused')return `${T}: ${k==='adaptation'?'внедрение приостановлено':k==='training'?'подготовка приостановлена':'работы приостановлены'}. Назначение: ${q.purpose}. Дальнейшие сроки зависят от возобновления работ.`;
+  if(k==='adaptation')return q.stage==='design'?`${T}: начато внедрение. Назначение: ${q.purpose}. Опробование в первых подразделениях — до ${a}, внедрение во всех войсках — ${b}.`
+   :q.stage==='trials'?`${T}: опробуется в первых подразделениях до ${a}. По итогам опыт переносится во все войска (план — ${b}).`
+   :`${T}: опробование завершено, опыт переносится в остальные подразделения. Внедрение во всех войсках — ${b}.`;
+  if(k==='training')return q.stage==='design'?`${T}: программа запущена. Назначение: ${q.purpose}. Первая очередь — до ${a}, полный объём — ${b}.`
+   :q.stage==='trials'?`${T}: идёт первая очередь, она завершится к ${a}. Полный объём программы — ${b}.`
+   :`${T}: первая очередь завершена, подготовка идёт в полном объёме, подготовленные подразделения поступают в войска. Завершение программы — ${b}.`;
+  if(k==='logistics')return q.stage==='design'?`${T}: начато развёртывание. Назначение: ${q.purpose}. Первая очередь — до ${a}, полный ввод — ${b}.`
+   :q.stage==='trials'?`${T}: развёртывается первая очередь, она будет готова к ${a}. Полный ввод — ${b}.`
+   :`${T}: первая очередь работает, идёт развёртывание в полном объёме. Полный ввод — ${b}.`;
+  return q.stage==='design'?`${T}: начата разработка. Назначение: ${q.purpose}. Испытания опытного образца — до ${a}, принятие на вооружение планируется ${b}.`
+   :q.stage==='trials'?`${T}: опытный образец передан на испытания, они продлятся до ${a}. От их итогов зависит решение о принятии на вооружение (план — ${b}).`
+   :`${T}: испытания завершены, идёт подготовка серийного выпуска и обучение расчётов. Принятие на вооружение — ${b}.`;},
+ doneText(q){const T=this.cap(q.type)+' «'+q.name+'»';
+  return q.kind==='adaptation'?`${T}: внедрение во всех войсках завершено. Назначение: ${q.purpose}. Эффект нарастает по мере освоения и учитывается в возможностях армии.`
+   :q.kind==='training'?`${T}: программа выполнена в полном объёме, подготовленные подразделения переданы в войска. Назначение: ${q.purpose}. Эффект учитывается в возможностях армии.`
+   :q.kind==='logistics'?`${T}: развёртывание завершено, всё работает в полном объёме. Назначение: ${q.purpose}. Эффект учитывается в возможностях армии.`
+   :`${T}: испытания завершены, образец поступил на вооружение. Назначение: ${q.purpose}. Освоение войсками идёт постепенно и учитывается в возможностях армии.`;},
+ // Короткая строка о сроках для ответа на приказ.
+ timeline(p){const a=D.ru(p.trialEnd),b=D.ru(p.serviceDate),k=p.kind;
+  if(p.stage==='deployed')return k==='adaptation'?`внедрение во всех войсках завершено ${b}.`:k==='training'?`программа выполнена в полном объёме ${b}.`:k==='logistics'?`развёртывание завершено ${b}.`:`испытания завершены, принят на вооружение ${b}.`;
+  if(p.stage==='paused')return k==='adaptation'?'внедрение приостановлено; сроки требуют пересмотра.':k==='training'?'подготовка приостановлена; сроки требуют пересмотра.':k==='logistics'?'работы приостановлены; сроки требуют пересмотра.':'работы приостановлены; срок принятия требует пересмотра.';
+  return k==='adaptation'?`опробование в первых подразделениях до ${a}, внедрение во всех войсках — ${b}.`:k==='training'?`первая очередь до ${a}, полный объём программы — ${b}.`:k==='logistics'?`первая очередь до ${a}, полный ввод — ${b}.`:`испытания до ${a}, план принятия на вооружение — ${b}.`;},
  narrative(kinds,issue,order){let rows=(issue.developmentProjects||[]).filter(p=>p.tag===G.player&&kinds.includes(p.kind));
   // Ответ на приказ — о проекте этого приказа, а не о самом свежем.
   const own=order?rows.filter(p=>p.order===String(order).slice(0,240)||this.quoted(order).includes(p.name)):[];if(own.length)rows=own;if(!rows.length)return '';
-  return rows.slice(-2).map(p=>`${String(p.type||'').charAt(0).toUpperCase()+String(p.type||'').slice(1)} «${p.name}»: `+(p.stage==='deployed'?`испытания завершены, принят на вооружение ${D.ru(p.serviceDate)}.`:p.stage==='paused'?'работы приостановлены; срок принятия требует пересмотра.':`испытания до ${D.ru(p.trialEnd)}, план принятия на вооружение — ${D.ru(p.serviceDate)}.`)).join(' ')+(rows.every(p=>p.stage==='paused')?'':' Сроки предполагают продолжение работ.');
+  return rows.slice(-2).map(p=>`${this.cap(p.type)} «${p.name}»: `+this.timeline(p)).join(' ')+(rows.every(p=>p.stage==='paused')?'':' Сроки предполагают продолжение работ.');
  },
  // Program growth IS world favorability, not map math: on normal the world is
  // a little kinder to everyone's development. Sieges, supply and frontage stay
@@ -205,7 +245,7 @@ const Military={
  },
  brief(){
   const tags=new Set([G.player,...Game.enemies(G.player)]);
-  return [...tags].map(tag=>{const p=this.profile(tag);return `${tag}: ${Object.entries(p.values).map(([k,v])=>this.labels[k]+' '+Math.round(v)+'/100').join(', ')}. Действующие программы: ${p.programs.map(x=>x.title+' (с '+x.start+')'+(x.project?' · опытный проект «'+x.project.name+'», '+x.project.type+'; план принятия '+D.add(x.project.created,x.project.serviceDays):'')).join('; ')||'нет'}`;}).join('\n');
+  return [...tags].map(tag=>{const p=this.profile(tag);return `${tag}: ${Object.entries(p.values).map(([k,v])=>this.labels[k]+' '+Math.round(v)+'/100').join(', ')}. Действующие программы: ${p.programs.map(x=>x.title+' (с '+x.start+')'+(x.project?(x.kind==='technology'?' · опытный проект «':' · программа «')+x.project.name+'», '+x.project.type+'; '+this.words(x.kind).plan+' '+D.add(x.project.created,x.project.serviceDays):'')).join('; ')||'нет'}`;}).join('\n');
  },
  changes(from,to){
   const out=[];for(const tag of Object.keys(this.ensure().sides)){

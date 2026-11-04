@@ -179,7 +179,7 @@ const Experience={
    }
    const project=(issue.developmentProjects||[]).find(p=>p.tag===G.player&&p.stage!=='deployed'&&text.includes(p.name));
    // After trials («introduction») a report of completed trials is true; only adoption is premature.
-   if(project&&(/принят.{0,25}вооруж/i.test(text)||project.stage!=='introduction'&&/заверш.{0,20}испытан/i.test(text))){const old=e.title;e.reportedTitle=old;e.title='Разработка: «'+project.name+'»';e.text=typeof Military!=='undefined'&&Military.stageText?Military.stageText(project):project.type+' «'+project.name+'» ещё проходит подготовку и испытания. План принятия — '+D.ru(project.serviceDate)+'.';e.developmentVerified=true;if(issue.head===old)issue.head=e.title;
+   if(project&&(/принят.{0,25}вооруж/i.test(text)||project.stage!=='introduction'&&/заверш.{0,20}испытан/i.test(text))){const old=e.title;e.reportedTitle=old;e.title=(typeof Military!=='undefined'&&Military.words?Military.words(project.kind).area:'Разработка')+': «'+project.name+'»';e.text=typeof Military!=='undefined'&&Military.stageText?Military.stageText(project):project.type+' «'+project.name+'» ещё проходит подготовку и испытания. План принятия — '+D.ru(project.serviceDate)+'.';e.developmentVerified=true;if(issue.head===old)issue.head=e.title;
     if(typeof TurnFlow!=='undefined')TurnFlow.note(issue,{kind:'project',what:project.name,asked:old,applied:'проект ещё не принят на вооружение',reason:'срок испытаний и принятия считает движок: план — '+D.ru(project.serviceDate)});}
   }
  },

@@ -2,6 +2,10 @@
 // billion dollars; inflation/stability changes are percentage/index points.
 const Economy={
  rules:{tax:{title:'Изменение налоговой нагрузки',growth:-.15,inflation:-.04,stability:-.2,revenue:1},welfare:{title:'Поддержка пострадавших граждан',growth:.12,inflation:.025,stability:.5,revenue:-1},industry:{title:'Развитие производства',growth:.25,inflation:.015,stability:.1,revenue:-1},recovery:{title:'Восстановление инфраструктуры',growth:.12,inflation:.015,stability:.35,revenue:-1}},
+ // 2.0 beta 17: одинаковые оценки двух разных мер (продуктовые карточки и
+ // выплаты гражданам, прогон №9) выглядели копией: подпись называет правило и
+ // масштаб, по которым игра считала.
+ scale(p){if(p.kind==='tax')return 'Изменение налоговой ставки на '+(p.amount>0?'+':'')+p.amount+' п.п.';const a=+p.amount||1;return 'Расчёт по правилу «'+this.rules[p.kind].title+'»: '+String(a).replace('.',',')+'% годового ВВП в год'+(a===1?' — стандартный размер меры этого рода':'')+'; расходы ведёт правительство';},
  classify(text){
   const s=String(text||'');const c=typeof Intent==='undefined'?null:Intent.lookup(s);if(c)return Intent.ready(c)&&['tax','industry','recovery','welfare'].includes(c.kind)?{kind:c.kind,amount:Number.isFinite(c.amount)?c.amount:1,text:s}:null;if(typeof Intent!=='undefined'&&(Intent.deferred(s)||Intent.media(s)))return null;if(Operations.offensive(s))return null;
   if(/^\s*(?:как|что если|стоит ли|можно ли|расскажи|обсуди)|не\s+(?:нужно\s+|надо\s+)?(?:увелич|ускор|масштаб|строить|производить|выпускать)/i.test(s))return null;
@@ -46,7 +50,7 @@ const Economy={
    // Repeating a standing order does not stack another identical subsidy/tax.
    const previous=Object.values(policies).find(q=>q.kind===p.kind&&(p.kind==='tax'||Front.norm(q.text||'')===Front.norm(p.text)));
    const id=previous?.id||(previous?Object.keys(policies).find(k=>policies[k]===previous):!policies[p.kind]?p.kind:p.kind+'_'+G.turn+'_'+i);
-   policies[id]={...previous,...p,id,date:previous&&previous.amount===p.amount?previous.date:from,assumption:p.kind==='tax'?'Изменение налоговой ставки':'Расходы на самостоятельную программу учитываются правительством'};
+   policies[id]={...previous,...p,id,date:previous&&previous.amount===p.amount?previous.date:from,assumption:this.scale(p)};
    accepted.push({...policies[id],n:i+1});
   }
   for(const raw of (Array.isArray(data.economic_orders)?data.economic_orders:[]).slice(0,20)){
@@ -137,7 +141,7 @@ const Economy={
    if(a.error){Object.assign(r,{ok:'ошибка',kind:'civilian',text:own?(typeof TurnFlow!=='undefined'?(TurnFlow.informed?own:TurnFlow.amend(own,a.error)):own+' Поправка движка: '+a.error):a.error,error:a.error});if(own&&typeof TurnFlow!=='undefined')TurnFlow.note(issue,{kind:'order',n:a.n,what:'приказ '+a.n,asked:own.slice(0,200),applied:'не исполнен',reason:a.error});continue;}
    const row=rows.find(x=>x.tag===G.player)?.contributions.find(x=>a.id?x.id===a.id:x.kind===a.kind),completed=(issue.economicDone||[]).some(p=>p.tag===G.player&&(a.id?p.id===a.id:p.kind===a.kind));r.ok=own&&r.ok?r.ok:a.cancelled||completed?'успех':'частично';r.kind='civilian';r.reportedText=r.reportedText||r.text;
    const sg=x=>{const v=+(+x||0).toFixed(2);return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2);};
-   r.details=`Оценка за ${days} дн.: `+(row?`ВВП ${sg(row.delta.gdp)} млрд $, инфляция ${sg(row.delta.inf)} п.п., стабильность ${sg(row.delta.st)}; бюджет ${sg(row.fiscal_balance_delta)} млрд $. `:'')+a.assumption+'.';
+   r.details=`Оценка за ${days} дн.: `+(row?`ВВП ${sg(row.delta.gdp)} млрд $, инфляция ${sg(row.delta.inf)} п.п., стабильность ${sg(row.delta.st)}; бюджет ${sg(row.fiscal_balance_delta)} млрд $. `:'')+a.assumption+(/\.$/.test(a.assumption||'')?'':'.');
    // The model's account of the measure stays; a template only fills a gap.
    const template=a.cancelled?`${this.rules[a.kind].title}: программа остановлена.`:completed?'Производственные мощности введены в работу. Строительные расходы завершены; предприятие продолжает поддерживать экономику.':({industry:'Производственная программа запущена. Предприятия расширяют выпуск; новые мощности вводятся постепенно.',recovery:'Восстановительные работы начались. Повреждённые объекты возвращаются в строй постепенно.',welfare:'Поддержка пострадавших граждан действует. Помощь улучшает условия жизни, расходы учитываются правительством.',tax:'Налоговая мера вступила в силу. Правительство учитывает её влияние на доходы, деловую активность и общественную поддержку.'}[a.kind]);
    // If verification later strips the model's text entirely, the template is what is left.

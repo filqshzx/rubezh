@@ -375,6 +375,13 @@ const TurnFlow={
    const agent=new RegExp(V+'\\S*(?:\\s+[^\\s.,;:!?]+){0,2}?\\s+(?:силами\\s+|войсками\\s+|подразделениями\\s+)?'+AG[tag]+'(?![\\p{L}])','iu');
    if(doer.test(s)||holder.test(s)||agent.test(s))out.push(tag);
   }
+  // 2.0 beta 17 (run #9, stop-01): «противник предпринял контратаки, заняв…
+  // Дергачи» — the enemy of the paper's side, not its own troops; «наши
+  // войска» are its own. Named forces of the clause come first.
+  if(!out.length&&G.player){const foe=Game.enemies(G.player)[0],tail='(?![\\p{L}])(?:\\s+[^\\s.,;:!?]+){0,3}?\\s+';
+   if(foe&&new RegExp('(?<![\\p{L}])(?:противник|неприятель|враг)'+tail+'(?:'+V+'|предпринял|контрат|атак)','iu').test(s))out.push(foe);
+   else{const ours='наш(?:и|ими|их)\\s+(?:войск|сил|подразделен|част|бригад|отряд|штурмов|десант|бойц)';
+    if(new RegExp('(?<![\\p{L}])'+ours+'\\S*'+tail+V,'iu').test(s)||new RegExp(V+'\\S*(?:\\s+[^\\s.,;:!?]+){0,2}?\\s+'+ours,'iu').test(s))out.push(G.player);}}
   return out;
  },
  // A force at the head of the sentence is its subject («Российские войска, наступая с севера, взяли…»).
@@ -470,6 +477,19 @@ const TurnFlow={
  unorigin(text){let s=String(text||'').replace(this.ORIGIN,' ');
   if(!/выбил|выбит|вытесн|изгна|выдавил|выгнал|выгон|очистил/i.test(s))s=s.replace(/(?<![\p{L}-])[Ии]з\s+(?:(?:города|посёлка|поселка|села)\s+)?\p{Lu}\p{Ll}[\p{L}-]*(?:\s+\p{Lu}\p{Ll}[\p{L}-]*)?/gu,' ');
   return s;},
+ // 2.0 beta 17: a town that places or holds the towns of a sentence is not
+ // claimed with them: «освобождены Славяносербск и Сартана под Мариуполем»,
+ // «Сартана в предместьях Мариуполя», «на донецком и луганском направлениях
+ // освобождены Волноваха…», «Под контроль Донецка перешли Волноваха…» (run #9:
+ // the claim on Мариуполь, Донецк cut true captures out of the news).
+ NEAR:/(?<![\p{L}-])(?:[Пп]од|[Бб]лиз|[Вв]озле|[Оо]коло|[Вв]близи|[Нн]еподал[её]ку\s+от|[Вв]\s+(?:район[еа]|предместь(?:ях|е|и)|пригород(?:ах|е)|окрестност(?:ях|и))|[Нн]а\s+(?:окраин(?:ах|е)|подступах\s+к|подходах\s+к))\s+(?:(?:города|г\.|посёлка|поселка|села|пгт)\s+)?(\p{Lu}\p{Ll}[\p{L}-]*)(?:\s+(\p{Lu}\p{Ll}[\p{L}-]*))?/gu,
+ SECTOR:/(?<![\p{L}])\p{L}+(?:ск|цк)(?:ом|ой|ая|ую|ого|ому|их|ие|ий|ое|ых|ими|им|ым)(?:\s*(?:,|и)\s*\p{L}+(?:ск|цк)(?:ом|ой|ая|ую|ого|ому|их|ие|ий|ое|ых|ими|им|ым))*\s+(?:направлени|операци|наступательн|оборонительн|участк|район|фронт|фланг|групп)\p{L}*/gu,
+ HOLDER:/(?<![\p{L}])[Пп]од\s+контрол(?:ь|ем)\s+(\p{Lu}\p{Ll}[\p{L}-]*)/gu,
+ unnear(text){let s=String(text||'');
+  s=s.replace(this.NEAR,(m,w1,w2)=>!w2||this.targets(w1+' '+w2).some(t=>/\s/.test(t.name))?' ':' '+w2);
+  s=s.replace(this.SECTOR,' ');
+  if(/переш(?:л|[её]л)|переход|отош(?:л|[её]л)/.test(s))s=s.replace(this.HOLDER,' ');
+  return s;},
  // Territorial claims in a text, each checked against the map at the end of
  // the period. ok:false marks a claim the map does not confirm.
  claimsIn(text,fallback,iss){
@@ -478,7 +498,9 @@ const TurnFlow={
   for(const sentence of text.split(/(?<=[.!?])\s+|\n+/)){
    if(!this.claim(sentence)&&!denial(sentence))continue;if(!this.targets(sentence).length)continue;
    // 2.0 beta 13: a town named only as the starting point is not claimed (unorigin).
-   const free=(x,list)=>{const k=this.targets(this.unorigin(x));return list.filter(t=>k.some(u=>u.name===t.name));};
+   // 2.0 beta 17: …nor a town that only places or holds the others (unnear), while
+   // the sentence still names another town.
+   const free=(x,list)=>{const base=this.unorigin(x);let k=this.targets(base);const near=this.unnear(base);if(near!==base){const k2=this.targets(near);if(k2.length)k=k2;}return list.filter(t=>k.some(u=>u.name===t.name));};
    const lead=this.subjectAt(sentence),seen=new Set(),rows=this.clauses(sentence),lone=free(sentence,this.targets(sentence));let carry=null;
    // 2.0 beta 8: a clause names only towns its sentence names — the sentence knows
    // its capitalisation; a lower-case clause alone took «была» for Біла (corpus #7, ground-09).
@@ -959,6 +981,8 @@ const TurnFlow={
    Intent.applyReviews(req,d.condition_reviews);
    G.drafts=Intent.expand(G.drafts);
    Intent.applyReviews(Intent.reviewRequests(G.drafts.filter(a=>a.promptN&&!a.resumedAssignment),{assignments:false}),d.condition_reviews,{byOrder:true});
+   // 2.0 beta 17: a condition left open with matching records gets one more look.
+   if(Intent.recheck){try{await Intent.recheck(G.drafts.filter(a=>a.promptN));}catch(e){console.warn('Intent.recheck',e);}}
    if(typeof WorldSim!=='undefined')WorldSim.migrate();
    Intent.resume(G.drafts);
    this.renumber(d,numbering);

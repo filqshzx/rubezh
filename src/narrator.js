@@ -46,6 +46,11 @@ const Narrator={
  STUB:/^(Поручение принято к исполнению; итогов за период пока нет|Принято к исполнению; заметных итогов за этот период нет)\.?$/,
  OPEN:'исход решаешь ты — игра эту меру не считает',
  NONE:'без изменений — игра по этому приказу ничего не изменила (нечего менять или отменять): скажи это прямо и назови правдоподобную причину',
+ // 2.0 beta 17: a running programme (mobilisation, training, development) has
+ // no «result» yet; «без заметного итога» made the story write «указ о
+ // мобилизации не развёрнут» (run #9: domestic-01).
+ RUNNING:'исполняется — мера введена и действует, эффект нарастает со временем (этапы и сроки — в фактах)',
+ DEV:['technology','adaptation','training','logistics','military_production'],
  sheet(iss){
   const me=G.player,side=Front.side(me),clip=(s,k=420)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>k?s.slice(0,k-1)+'…':s;},rows=[],short=s=>s?s.slice(8,10)+'.'+s.slice(5,7):'';
   const who=t=>t===me?'ваши войска':({RUS:'ВС РФ',UKR:'ВСУ',DPR:'ДНР',LPR:'ЛНР'})[t]||Game.cn(t);
@@ -71,6 +76,8 @@ const Narrator={
     // A measure of a mechanic with nothing computed (a programme to stop that
     // does not exist, cancel-02) changed nothing: the story says so and why.
     if(!r.error&&!String(r.details||'').trim()&&(!own||this.STUB.test(own))&&!['ground','strike'].includes(d?.kind)&&!notes.length)verdict=!d||d.kind==='initiative'?this.OPEN:this.NONE;
+    else if(!r.error&&(r.kind==='development'||this.DEV.includes(d?.kind))&&!/провал/i.test(String(r.ok||''))){verdict=this.RUNNING;
+     facts=[own&&!this.STUB.test(own)?clip(own,520):'',r.details?clip(r.details,420):''].filter(Boolean).join(' ');}
     else{verdict=r.error?'ошибка — '+clip(r.error,200):r.ok||'без заметного итога';
      facts=[own&&!this.STUB.test(own)&&r.text!==r.error?clip(r.text,520):'',r.details?clip(r.details,420):''].filter(Boolean).join(' ');}}
    rows.push(`${head}${how?' — '+how:''}. Итог: ${verdict}.${facts?' Факты: '+facts:''}${notes.length?' Отказы и поправки: '+notes.join('; '):''}`);
