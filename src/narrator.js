@@ -72,12 +72,15 @@ const Narrator={
  // the real calendar of 2022 crowded out the answers to the player's orders.
  // At most two background stories a period: no cause, not about the player's
  // country or its war.
- background(e){if(!e?.world||e.cause)return false;const me=G.player,side=[me,...Game.enemies(me)];if((e.tags||[]).some(t=>side.includes(t)))return false;
+ // 2.0 beta 19: after the game left real 2022 (RealHistory) a cause does not
+ // save a story about the outside world (Macron's majority «на фоне инфляции»),
+ // and no background story stays at all.
+ background(e,strict){if(!e?.world||e.cause&&!strict)return false;const me=G.player,side=[me,...Game.enemies(me)];if((e.tags||[]).some(t=>side.includes(t)))return false;
   const words=side.flatMap(t=>{const c=G.C[t],n=String(Game.cn(t)||''),L=String(c?.L||'').split(/\s+/).at(-1);return [n.slice(0,Math.max(4,n.length-2)),L.length>3?L.slice(0,L.length-1):''];}).filter(w=>w&&w.length>=4);
   const extra={RUS:['российск','москв','кремл','рубл'],UKR:['украинск','киев','всу'],DPR:['донецк','донбасс'],LPR:['луганск','донбасс']};
-  const s=this.norm(e.title+' '+e.text);return ![...words.map(w=>this.norm(w)),...side.flatMap(t=>extra[t]||[])].some(w=>s.includes(w));},
- trimBackground(iss){const bg=(iss.events||[]).filter(e=>this.background(e));if(bg.length<=2)return 0;
-  const keep=new Set(bg.slice().sort((a,b)=>(b.imp||1)-(a.imp||1)).slice(0,2));const cut=bg.filter(e=>!keep.has(e));
+  const s=this.norm(e.title+' '+e.text+(strict?' '+(e.cause||''):''));return ![...words.map(w=>this.norm(w)),...side.flatMap(t=>extra[t]||[])].some(w=>s.includes(w));},
+ trimBackground(iss){const strict=typeof RealHistory!=='undefined'&&!!RealHistory.active(),limit=strict?0:2,bg=(iss.events||[]).filter(e=>this.background(e,strict));if(bg.length<=limit)return 0;
+  const keep=new Set(bg.slice().sort((a,b)=>(b.imp||1)-(a.imp||1)).slice(0,limit));const cut=bg.filter(e=>!keep.has(e));
   iss.events=iss.events.filter(e=>!cut.includes(e));iss.trimmed=[...(iss.trimmed||[]),...cut.map(e=>e.title)];return cut.length;},
  // 2.0 beta 11: итоги рассчитанного хода для второго шага — выпуска. Строится
  // на копии партии сразу после расчёта (G — состояние на конец периода).

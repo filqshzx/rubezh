@@ -132,7 +132,11 @@ const AI=(()=>{
     for(const m of chain){
       if(left(m)<=0) continue;
       let noThink=!!(cfg.noThink||{})[m];
-      for(let tr=0;tr<2;tr++){
+      // 2.0 beta 20: the main model is waited for. A busy server, a timeout or a
+      // cut answer is retried on it after a pause, a weaker reserve model is the
+      // last resort (the player: «лучше подождать и повторить запрос»).
+      const main=m===chain.find(x=>left(x)>0),tries=main?Math.max(2,+cfg.mainTries||4):2,pause=k=>(window.AI_RETRY_PAUSE||[5000,15000,30000])[Math.min(k,2)];
+      for(let tr=0;tr<tries;tr++){
         const body={systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:temp,maxOutputTokens:max}};
         if(json) body.generationConfig.responseMimeType='application/json';
         if(think&&!noThink) body.generationConfig.thinkingConfig={thinkingLevel:think};
@@ -143,7 +147,7 @@ const AI=(()=>{
           clearInterval(tick);
           if(!json) return {text,model:m};
           try{ return {data:parseJSON(text),model:m}; }
-          catch(e){ try{ const d=parseJSON(repairJSON(text.slice(text.indexOf('{')))); d._repaired=1; return {data:d,model:m}; }catch(e2){} last=new Error('Модель вернула обрезанный ответ'+(fr?' ('+fr+')':'')); onStatus('Ответ обрезан — повторяю…',m); continue; }
+          catch(e){ try{ const d=parseJSON(repairJSON(text.slice(text.indexOf('{')))); d._repaired=1; return {data:d,model:m}; }catch(e2){} last=new Error('Модель вернула обрезанный ответ'+(fr?' ('+fr+')':'')); onStatus('Ответ обрезан — повторяю…',m); if(main&&tr)await sleep(pause(tr-1)); continue; }
         }catch(e){
           clearInterval(tick); last=e;
           if(e.retryNow){ tr--; continue; }
@@ -161,9 +165,9 @@ const AI=(()=>{
           if(e.status===429&&isTH()&&/exhaust|quota|reset|capacity/i.test(e.raw||'')){ unavailable(m); onStatus('Модель временно недоступна — пробую следующую…',m); break; }
           if(e.status===429){ if(/per.?day|PerDay|daily/i.test(e.raw||'')){ unavailable(m); break; } onStatus('Лимит в минуту — ждём 20 с…',m); await sleep(20000); continue; }
           if(e.status===404||(e.status===400&&/not found|not supported|unknown name|invalid model/i.test(e.raw||''))){ unavailable(m); break; }
-          if(e.status===-1){ onStatus(e.message+' — пробую другую модель…',m); break; }
-          if(e.status>=500){ onStatus((isTH()?'Сервер '+PN()+' занят':'Сервер Google занят')+' — повторяю…',m); await sleep(4000); continue; }
-          if(e.status===0){ onStatus(e.message+' — повторяю…',m); continue; }
+          if(e.status===-1){ if(main&&tr<tries-1){ const w=pause(tr); onStatus(e.message+' — жду '+Math.round(w/1000)+' с и повторяю на '+pretty(m)+'…',m); await sleep(w); continue; } onStatus(e.message+' — пробую другую модель…',m); break; }
+          if(e.status>=500){ onStatus((isTH()?'Сервер '+PN()+' занят':'Сервер Google занят')+' — повторяю…',m); await sleep(main?pause(tr):4000); continue; }
+          if(e.status===0){ onStatus(e.message+' — повторяю…',m); if(main&&tr)await sleep(pause(tr-1)); continue; }
           if(e.status===-2) throw e;
           throw e;
         }

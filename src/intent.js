@@ -7,8 +7,11 @@ const Intent={
   t=t.split(/(?<=[.!?;])\s+/)[0].replace(/[.;!?,:\s]+$/,'');
   // 2.0 beta 18 (party 1): «…экономической стабилизации, импортозамещения и…» —
   // a long goal ends at a phrase boundary, not on a dangling «и».
-  if(t.length>80){const cut=t.slice(0,81),b=Math.max(cut.lastIndexOf(', '),cut.lastIndexOf(' и '),cut.lastIndexOf(' — '),cut.lastIndexOf(' а также '));
+  // 2.0 beta 19: «Тайные переговоры и зондаж позиций с лояльными» — an «и»
+  // inside a noun group is not a boundary; the first «и» of a list is.
+  if(t.length>80){const cut=t.slice(0,81),b=Math.max(cut.lastIndexOf(', '),cut.lastIndexOf(' — '),cut.lastIndexOf(' а также ')),i=cut.indexOf(' и ');
    if(b>=35)t=t.slice(0,b).replace(/[,;:\s—-]+$/,'');
+   else if(i>=15)t=t.slice(0,i).replace(/[,;:\s—-]+$/,'');
    else{t=t.slice(0,80);const k=t.lastIndexOf(' ');t=(k>40?t.slice(0,k):t).replace(/[,;:\s—-]+$/,'').replace(/(?:\s+(?:и|а|но|или|для|в|во|на|по|с|со|к|ко|о|об|от|до|за|из|без|при|через|над|под|у))+$/i,'')+'…';}}
   return t?t.charAt(0).toUpperCase()+t.slice(1):'Поручение';
  },
@@ -408,8 +411,10 @@ const Intent={
  // 2.0 beta 5: a cyber attack read as a strike is an initiative — no missiles,
  // no power plant hit for «атаковать банки противника» by hackers (corpus #4).
  cyberKind(c,text,parent){if(c.kind!=='strike'||typeof Intelligence==='undefined'||!Intelligence.cyber)return;if(Intelligence.cyber(text)||parent&&Intelligence.cyber(parent)&&!Intelligence.kinetic(text))c.kind='initiative';},
+ // 2.0 beta 19: a naval blockade is the engine's (Blockade), not a ground defence of the port.
+ navalKind(c,text){if(typeof Blockade==='undefined'||c.mode!=='execute'||!['ground','strike','initiative'].includes(c.kind))return;if(Blockade.order(text)||Blockade.cancel(text)){c.kind='blockade';delete c.plan;}},
  build(a,r,i){
-  const c=this.normalize(a,r,i);this.cyberKind(c,a.t);
+  const c=this.normalize(a,r,i);this.cyberKind(c,a.t);this.navalKind(c,a.t);
   if(r.actions!==undefined&&r.actions!==null&&!(Array.isArray(r.actions)&&!r.actions.length)){
    if(c.kind!=='initiative'||c.mode!=='execute'||c.operation!=='start'||!Array.isArray(r.actions)||r.actions.length<2||r.actions.length>8)throw Error('Некорректное составное поручение '+(i+1));
    const seen=new Set();c.actions=r.actions.map(part=>{
@@ -481,9 +486,33 @@ const Intent={
   return (typeof Operations!=='undefined'&&Operations.offensive(s))
    ||(typeof Economy!=='undefined'&&!!Economy.classify(s))
    ||(typeof Military!=='undefined'&&Military.kinds(s).length>0)
-   ||(typeof Intelligence!=='undefined'&&(Intelligence.strikeOrder(s)||Intelligence.reconOrder(s)));},
+   ||(typeof Intelligence!=='undefined'&&(Intelligence.strikeOrder(s)||Intelligence.reconOrder(s)))
+   ||(typeof Blockade!=='undefined'&&(Blockade.order(s)||Blockade.cancel(s)&&!!Blockade.active()));},
  policy(a){return !this.deferred(a.t)&&!this.media(a.t)&&['industry','recovery','welfare'].includes(a.intent)?{kind:a.intent,amount:1,text:a.t}:null;},
  military(a){return this.deferred(a.t)||this.media(a.t)?null:a.intent==='military_production'?'logistics':['technology','adaptation','training','logistics'].includes(a.intent)?a.intent:null;},
+ // 2.0 beta 19: an initiative has a term. Words of the order set it: an
+ // address is done at once, talks take weeks, a campaign a month or two.
+ term(text){const s=String(text||'');
+  if(/обращени|выступ(?:ить|лени)|заявлени|послани|указ|назнач|отставк|наград|поздрав/i.test(s))return 7;
+  if(/переговор|контакт|зондаж|консультац|посредн|диалог|встреч/i.test(s))return 42;
+  if(/пропаганд|информацион|медиа|сми\b|интернет|блог|телевид|кампани/i.test(s))return 35;
+  return 56;},
+ STEM_STOP:new Set(['украи','росси','росси','стран','работ','прове','орган','обесп','испол','развит','котор','также','други','через','после','всего','своих','этого','чтобы','будет','более','време','услов']),
+ SYNONYMS:[[/переговор|диалог|консульт|зондаж|контакт|посредн/,['перег','конта','консу','встре','диало','посре','делег','собес','канал','зонда']],[/эконом|санкц|финанс|бюджет/,['эконо','рубл','валют','ставк','банк','бюдже','инфля','экспо','импор','креди','рынк','цен']],[/пропаганд|информ|медиа|интернет|сми/,['медиа','телек','блог','сми','интер','кампа','вещан','канал','ролик','публи']],[/полит/,['полит','депут','парти','элит']]],
+ stems(text){return [...new Set((String(text||'').toLowerCase().match(/[а-яё]{5,}/g)||[]).map(w=>w.slice(0,5)).filter(w=>!this.STEM_STOP.has(w)))];},
+ // A report belongs to its assignment when it shares a root with its goal or
+ // the player's order (or a near synonym of the topic).
+ onTopic(record,text){const base=String(record.goal||'')+' '+String(record.source||''),own=new Set(this.stems(base));
+  for(const [re,list] of this.SYNONYMS)if(re.test(base.toLowerCase()))list.forEach(w=>own.add(w.slice(0,5)));
+  // A short goal («Поддержать кино») has too few roots to judge: such a report stands.
+  const words=this.stems(text),core=this.stems(base);if(core.length<3||words.length<4)return true;return words.some(w=>[...own].some(o=>w.startsWith(o)));},
+ // «Документ передан на утверждение главе государства» — the head of state's
+ // decision is the approval; nothing waits unless the advisor asked for it.
+ PENDING:/(?:передан[аоы]?|направлен[аоы]?|представлен[аоы]?|внесен[аоы]?|отправлен[аоы]?)\s+(?:\S+\s+){0,3}?на\s+(?:утверждени|согласовани|рассмотрени|подпись)\p{L}*|(?:ждёт|ждет|ожидает|ожидают|ждут)\s+(?:\S+\s+){0,2}?(?:утверждени|согласовани|одобрени)\p{L}*|находится\s+на\s+(?:утверждении|согласовании)/iu,
+ unpending(text,fallback){const s=String(text||'');if(!this.PENDING.test(s))return s;const kept=s.split(/(?<=[.!?])\s+/).filter(x=>!this.PENDING.test(x)).join(' ').trim();return kept||String(fallback||'').trim()||'Поручение исполнено.';},
+ // The final texts of an executed order never say it waits for approval.
+ finalTexts(iss){for(const r of iss?.results||[]){const d=(iss.orderDecisions||[])[r.n-1];if(!d||d.mode!=='execute'||!r.text)continue;const t=this.unpending(r.text,r.details);if(t!==r.text){r.text=t;}}
+  for(const e of iss?.events||[])if(e.assignmentId&&e.text){const rec=(G.assignments||[]).find(a=>a.id===e.assignmentId);if(rec?.mode==='execute')e.text=this.unpending(e.text,rec.facts?.at(-1)?.text);}},
  // Qualitative initiatives are durable world facts, not industrial bonuses.
  commit(issue,data,orders=[]){
   G.assignments=G.assignments||[];issue.assignmentChanges=[];issue.assignmentRejected=[];
@@ -503,7 +532,7 @@ const Intent={
    let id='assignment_'+issue.n+'_'+i;const collision=G.assignments.find(r=>r.id===id);if(collision&&collision.created!==issue.from)id+='_'+issue.from;
    let record=c?.operation!=='cancel'&&c?.assignmentId?G.assignments.find(r=>r.id===c.assignmentId&&r.mode==='execute'):null;
    record=record||G.assignments.find(r=>r.id===id);
-   if(!record){record={id,source:text,mode,kind:c?.kind||'analysis',goal:c?.goal||text,actors:c?.actors||[],conditions:c?.conditions||[],next:c?.next||'',created:issue.from,date:issue.to,status:'pending',report:'',history:[],facts:[],...(c?{authorization:JSON.parse(JSON.stringify(c))}:{})};G.assignments.push(record);}
+   if(!record){record={id,source:text,mode,kind:c?.kind||'analysis',goal:c?.goal||text,actors:c?.actors||[],conditions:c?.conditions||[],next:c?.next||'',created:issue.from,date:issue.to,status:'pending',report:'',history:[],facts:[],...(c?{authorization:JSON.parse(JSON.stringify(c))}:{})};if(mode==='execute'&&record.kind==='initiative')record.due=D.add(issue.from,this.term(text+' '+record.goal));G.assignments.push(record);}
    created.set(i+1,record);
    if(mode==='execute'&&(record.conditions||[]).length&&!record.report)record.report='Поручение сохранено и ожидает подтверждения условий: '+record.conditions.join('; ')+'. Действие пока не выполнялось.';
    if(this.ready(c)&&c.operation==='cancel'){
@@ -523,9 +552,12 @@ const Intent={
     // Evidence refers to previously committed facts, not prose invented in this report.
     const authorized=record.kind==='initiative'&&(this.ready(record.authorization)||this.started(record));
     const valid=typeof supplied.text==='string'&&supplied.text.trim()&&states.includes(status)&&(!(record.conditions||[]).length||authorized||['pending','blocked'].includes(status));
+    const offtopic=valid&&record.kind==='initiative'&&!this.onTopic(record,supplied.text+' '+(supplied.title||''));
     if(!valid)issue.assignmentRejected.push({id:record.id,reason:'Некорректный переход или нет подтверждения условий'});
+    else if(offtopic){record.offtopic=true;record.history=record.history||[];record.history.push({issue:issue.n,token:issue.n+'|'+issue.from+'|'+issue.to,date:issue.to,status:record.status,text:WarReport.clean(supplied.text).slice(0,600),offtopic:true});issue.assignmentRejected.push({id:record.id,reason:'Доклад не о цели поручения'});}
     else{
-     record.report=WarReport.clean(supplied.text).slice(0,1800);record.date=issue.to;record.status=record.mode==='plan'&&status==='completed'?'ready':status;
+     delete record.offtopic;
+     record.report=this.unpending(WarReport.clean(supplied.text),(Array.isArray(supplied.facts)?supplied.facts:[]).map(f=>f?.text).filter(Boolean)[0]).slice(0,1800);record.date=issue.to;record.status=record.mode==='plan'&&status==='completed'?'ready':status;
      record.next=typeof supplied.next==='string'?supplied.next.slice(0,600):record.next;
      record.history=record.history||[];const previous=record.history.at(-1);record.history.push({issue:issue.n,token:issue.n+'|'+issue.from+'|'+issue.to,date:issue.to,status:record.status,text:record.report,evidence,...((record.conditions||[]).length&&authorized?{authorized:true}:{})});
      record.facts=record.facts||[];
@@ -534,7 +566,8 @@ const Intent={
       const id=record.id+':'+issue.to+':'+i;if(!record.facts.some(q=>q.id===id))record.facts.push({id,domain:f.domain,actor:f.actor,text:WarReport.clean(f.text).slice(0,600),date:issue.to});
      }
      issue.assignmentChanges.push({id:record.id,status:record.status,text:record.report});
-     if(!n&&(!previous||previous.status!==record.status||supplied.facts?.length))issue.events.push({date:issue.to,title:Intent.eventTitle(record.goal),text:record.report,tags:[G.player],imp:2,assignmentId:record.id});
+     const title=typeof supplied.title==='string'&&supplied.title.trim().length>=8&&supplied.title.trim().length<=90?supplied.title.trim().replace(/[.\s]+$/,''):Intent.eventTitle(record.goal);
+     if(!n&&(!previous||previous.status!==record.status||supplied.facts?.length))issue.events.push({date:issue.to,title,text:record.report,tags:[G.player],imp:2,assignmentId:record.id});
     }
    }
    if(n){let r=issue.results.find(r=>r.n===n);if(!r){r={n};issue.results.push(r);}
@@ -549,6 +582,19 @@ const Intent={
      if(own&&r.ok==='успех'&&!supplied&&!terminal&&typeof TurnFlow!=='undefined'&&TurnFlow.informed&&record.mode==='execute'&&record.kind==='initiative'&&!(record.conditions||[]).length){
       record.status='completed';record.report=WarReport.clean(r.text).slice(0,1800);record.date=issue.to;record.history=record.history||[];
       record.history.push({issue:issue.n,token:issue.n+'|'+issue.from+'|'+issue.to,date:issue.to,status:'completed',text:record.report});issue.assignmentChanges.push({id:record.id,status:'completed',text:record.report});}}}
+  }
+  // 2.0 beta 19: an initiative past its term is closed with its last report on
+  // the goal; it does not hang as «исполняется» for months.
+  for(const record of G.assignments){
+   if(record.mode!=='execute'||record.kind!=='initiative'||record.projectId||record.dispatched||(record.conditions||[]).length)continue;
+   if(['completed','ready','cancelled','blocked'].includes(record.status))continue;
+   if(!record.due)record.due=D.add(record.created||issue.from,this.term(String(record.source||'')+' '+String(record.goal||'')));
+   if(issue.from<record.due)continue;
+   const last=(record.history||[]).filter(h=>!h.offtopic&&String(h.text||'').trim()).at(-1),text=last?String(last.text):'';
+   record.status='completed';record.date=issue.to;record.closedByTerm=true;if(text)record.report=text;delete record.offtopic;
+   record.history=record.history||[];record.history.push({issue:issue.n,token:issue.n+'|'+issue.from+'|'+issue.to,date:issue.to,status:'completed',text:text||'Поручение закрыто к сроку.',closed:'term'});
+   issue.assignmentChanges.push({id:record.id,status:'completed',text:record.report||'Поручение закрыто к сроку.'});
+   if(text)issue.events.push({date:issue.to,title:Intent.eventTitle(record.goal)+': итог',text,tags:[G.player],imp:2,assignmentId:record.id});
   }
   // 2.0 beta 9: a question is answered in its own turn; its record does not hang
   // as «ждёт» or «исполняется» (scenario run #1: news-01, project-01).
@@ -572,5 +618,13 @@ const Intent={
    if(!issue.debrief.questions.some(q=>q.key==='cond_'+record.id))issue.debrief.questions.push({key:'cond_'+record.id,text:'Условие «'+record.conditions[0]+'» описывает ваши действия, а не состояние мира, и пока не подтверждено. Отдайте отдельный приказ (обстрел/удар) или перепишите приказ без условия.',tab:'operations'});
   }
  },
- brief(){return 'ПОСТОЯННЫЕ ИНИЦИАТИВЫ И ПРИНЯТЫЕ КАЧЕСТВЕННЫЕ ФАКТЫ: '+JSON.stringify(G.assignments||[])+'\nВерни assignment_reports:[{n:номер нового поручения ИЛИ id:идентификатор прежнего,text:краткий доклад,status:pending|in_progress|completed|blocked,next:следующий шаг,evidence:[id ранее принятых фактов, подтверждающих условия],facts:[{domain:social|diplomatic|cultural|administrative|military|economic,actor:тег страны,text:качественное последствие}]}]. Продолжай незавершённые инициативы без повторного приказа, учитывай накопленные последствия в реакциях стран. Не повторяй завершённые. Территорию, потери, повреждения, деньги и выпуск подтверждает движок — не заявляй их фактами или текстом. Всё остальное — законный результат поручения: опиши его в докладе и в events (награда, назначение, отставка, поимка или судьба человека без территориальных утверждений, культура, сделки, реорганизации). Вопрос даёт только ответ. План («продумать/подготовить план…») — готовый план (для этапной программы — project_plans с n этого приказа, его утвердит игрок) и неотложные меры, прямо названные в приказе; остальное исполняется после утверждения. Составные поручения сохраняй целиком; недоступную часть явно обозначай как неисполненную. Условные поручения без authorization.release текущего хода остаются pending или blocked: не заявляй их исполнение и не создавай для них факты. Условное поручение, уже начатое (in_progress) после подтверждения условий, продолжается без нового подтверждения. Если арбитр до хода подтвердил условия (release), инициативу можно продолжить. Произвольное evidence в твоём докладе не разрешает действие. Не дублируй assignment_reports в events. Новые processes игрока связывай с исполняемым приказом через order_n.';}
+ // 2.0 beta 19 (партия на beta 18): «Тайные переговоры с лояльными политиками»
+ // за четыре месяца превратились в доклады о рублях в Мелитополе — модель
+ // продолжала прошлый доклад, а не цель. Теперь в запросе — цель, приказ,
+ // срок и два последних доклада; вся история не нужна.
+ view(r){const live=!['completed','ready','cancelled'].includes(r.status),due=live&&r.due&&r.due<=D.add(G.date,7);
+  return {id:r.id,goal:r.goal,order:String(r.source||'').slice(0,500),mode:r.mode,kind:r.kind,status:r.status,since:r.created,...(r.due?{due:r.due}:{}),...(due?{finish:'СРОК: заверши в этом выпуске — completed (чего добились) или blocked (почему сорвано)'}:{}),...(r.offtopic?{warning:'прошлый доклад ушёл от цели поручения и не опубликован — докладывай о цели'}:{}),...(r.conditions?.length?{conditions:r.conditions,authorization:r.authorization?{release:r.authorization.release||null,conditions:r.authorization.conditions||[]}:null}:{}),...(r.projectId?{projectId:r.projectId}:{}),
+   ...(live?{next:r.next||'',reports:(r.history||[]).filter(h=>!h.offtopic).slice(-2).map(h=>h.date+': '+String(h.text||'').slice(0,300)),facts:(r.facts||[]).slice(-4).map(f=>({id:f.id,text:String(f.text).slice(0,200)}))}:{report:String(r.report||'').slice(0,240),...((r.facts||[]).length?{facts:(r.facts||[]).slice(-2).map(f=>String(f.text).slice(0,160))}:{})})};},
+ brief(){const rows=G.assignments||[],live=rows.filter(r=>!['completed','ready','cancelled'].includes(r.status)),done=rows.filter(r=>!live.includes(r)).slice(-12);
+  return 'ПОСТОЯННЫЕ ИНИЦИАТИВЫ (действующие): '+JSON.stringify(live.map(r=>this.view(r)))+'\nЗАВЕРШЁННЫЕ ПОРУЧЕНИЯ (не повторяй): '+JSON.stringify(done.map(r=>this.view(r)))+'\nКАЖДЫЙ ДОКЛАД — О ЦЕЛИ ПОРУЧЕНИЯ (goal) И ПРИКАЗЕ ИГРОКА (order), а не продолжение прошлого доклада: что сделано именно для этой цели, с кем, чего добились. Тема не меняется: доклад о тайных переговорах — о переговорах, а не об администрациях и рублях. Поручение конечно: у него есть срок (due); к сроку — итог: completed (чего добились) или blocked (почему сорвано). Если прибавить к цели нечего — не присылай доклад.\nВерни assignment_reports:[{n:номер нового поручения ИЛИ id:идентификатор прежнего,title:короткий живой заголовок карточки о сути доклада (до 60 знаков),text:краткий доклад,status:pending|in_progress|completed|blocked,next:следующий шаг,evidence:[id ранее принятых фактов, подтверждающих условия],facts:[{domain:social|diplomatic|cultural|administrative|military|economic,actor:тег страны,text:качественное последствие}]}]. Продолжай незавершённые инициативы без повторного приказа, учитывай накопленные последствия в реакциях стран. Не повторяй завершённые. Территорию, потери, повреждения, деньги и выпуск подтверждает движок — не заявляй их фактами или текстом. Всё остальное — законный результат поручения: опиши его в докладе и в events (награда, назначение, отставка, поимка или судьба человека без территориальных утверждений, культура, сделки, реорганизации). Вопрос даёт только ответ. План («продумать/подготовить план…») — готовый план (для этапной программы — project_plans с n этого приказа, его утвердит игрок) и неотложные меры, прямо названные в приказе; остальное исполняется после утверждения. Составные поручения сохраняй целиком; недоступную часть явно обозначай как неисполненную. Условные поручения без authorization.release текущего хода остаются pending или blocked: не заявляй их исполнение и не создавай для них факты. Условное поручение, уже начатое (in_progress) после подтверждения условий, продолжается без нового подтверждения. Если арбитр до хода подтвердил условия (release), инициативу можно продолжить. Произвольное evidence в твоём докладе не разрешает действие. Не дублируй assignment_reports в events. Новые processes игрока связывай с исполняемым приказом через order_n.';}
 };

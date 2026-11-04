@@ -173,7 +173,7 @@ const TurnFlow={
  setTwoStep(v){this._two=!!v;try{KV.setItem('rubezh_turn',JSON.stringify({twoStep:this._two}));}catch(_){}},
  // True while the engine applies a turn whose story was written after the dry run.
  informed:false,
- STORY:['headline','photo','results','events','messages','conferences','markers','remove_markers','memory','assignment_reports','intelligence','rewrites'],
+ STORY:['headline','photo','results','events','messages','conferences','markers','remove_markers','memory','assignment_reports','intelligence','rewrites','advisor_report','ledger'],
  // The story fields of a decision answer: taken out before the engine runs.
  split(d){const out={};for(const k of this.STORY)if(d&&k in d){if(d[k]!=null)out[k]=d[k];delete d[k];}return out;},
  // Module caches are keyed by date, turn or save identity. The dry run and the
@@ -456,7 +456,10 @@ const TurnFlow={
   const list=a=>a.length===1?a[0]:a.slice(0,-1).join(', ')+' и '+a.at(-1);
   // One sentence per direction: several sides or states share it («Юг» once).
   const sectors=new Map();for(const g of [...groups.values()].sort((a,b)=>b.pop-a.pop)){if(!sectors.has(g.sector))sectors.set(g.sector,[]);sectors.get(g.sector).push(g);}
+  // 2.0 beta 20: a town the enemy took reads as the player's loss, not as «украинские войска установили контроль».
+  const mine=typeof G!=='undefined'&&G.player?Front.side(G.player):new Set();
   return [...sectors].map(([sector,gs])=>sector+': '+gs.map(g=>{const names=list(g.names.sort((a,b)=>b.pop-a.pop).map(x=>x.name)),who=gen[g.by]||('войск государства «'+Game.cn(g.by)+'»');
+   if(mine.size&&!mine.has(g.by))return (g.status==='encircled'?'противник окружил ':'оставлены ')+names+(g.status==='encircled'?'':' — теперь под контролем '+who);
    return (g.status==='encircled'?'в окружении ':'под контролем ')+who+' — '+names;}).join('; ')+'.').join(' ');
  },
  corrections(){
@@ -780,7 +783,7 @@ const TurnFlow={
   const scan=(where,ref,text,fallback)=>{for(const x of this.claimsIn(text,fallback,iss)){if(x.ok)covered.add(key(x.t,x.by));else if(x.stale&&this.pastRef(x.sentence))stale.push({where,ref,...x});else found.push({where,ref,...x,silent:!!x.stale});}};
   (iss.events||[]).forEach((e,i)=>{
    e.title=WarReport.clean(e.title);e.text=WarReport.clean(e.text);
-   if(e.maneuverVerified||e.strikeVerified||e.developmentVerified||e.frontSummary)return;
+   if(e.maneuverVerified||e.strikeVerified||e.developmentVerified||e.frontSummary||e.blockade||e.dealId)return;
    const by=(e.tags||[]).find(t=>Game.enemies(t).length)||G.player,n0=found.length;
    scan('title',i,e.title,by);scan('text',i,e.text,by);
    // A sentence without a town («Кольцо сомкнуто») speaks of the refuted title's town.
@@ -852,9 +855,9 @@ const TurnFlow={
    if(this.informed&&status==='captured'&&(t.pop||0)<15000)continue;
    notes.push({date,title:WarReport.title(c.n,status),text:WarReport.describe(t,c.by,status),tags:[c.by],imp:2,frontVerified:true,pop:t.pop||0,name:c.n});covered.add(k);
   }
-  if(notes.length<3)iss.events.push(...notes.map(({pop,name,...e})=>e));
-  else{const top=notes.slice().sort((a,b)=>b.pop-a.pop),names=notes.length===3?top.map(n=>n.name).join(', '):top.slice(0,2).map(n=>n.name).join(', ')+` и ещё ${notes.length-2}`;
-   iss.events.push({date:notes.reduce((m,n)=>n.date>m?n.date:m,notes[0].date),title:`Изменения на фронте: ${names}`,text:this.summaryText(notes),details:notes.map(n=>n.text).join('\n'),tags:[...new Set(notes.map(n=>n.tags[0]))],imp:2,frontVerified:true,frontSummary:true});}
+  // 2.0 beta 20: one front card even for one town (no «Установлен контроль: Славутич»).
+  if(notes.length){const top=notes.slice().sort((a,b)=>b.pop-a.pop),names=notes.length<=3?top.map(n=>n.name).join(', '):top.slice(0,2).map(n=>n.name).join(', ')+` и ещё ${notes.length-2}`,mine=Front.side(G.player),lost=notes.every(n=>!mine.has(n.tags[0]));
+   iss.events.push({date:notes.reduce((m,n)=>n.date>m?n.date:m,notes[0].date),title:`${lost?'Потери на фронте':'Изменения на фронте'}: ${names}`,...(notes.length===1&&!lost?{text:notes[0].text}:{text:this.summaryText(notes),details:notes.map(n=>n.text).join('\n')}),tags:[...new Set(notes.map(n=>n.tags[0]))],imp:2,frontVerified:true,frontSummary:true});}
   iss.events=(iss.events||[]).sort((a,b)=>a.date.localeCompare(b.date));
   iss.head=WarReport.clean(iss.head);
   for(const s of iss.stats||[]){const bad=this.claimsIn(s.why,s.tag,iss).filter(x=>!x.ok);s.why=WarReport.clean(bad.length?this.strip(s.why,bad):s.why);}
@@ -956,6 +959,8 @@ const TurnFlow={
   const step=(n,text)=>{if(progress)progress(`${n}/${steps} · ${text}`);};
   try{
    this.reconcile();
+   // 2.0 beta 19: the turn starts knowing whether the game already left real 2022.
+   if(typeof RealHistory!=='undefined')RealHistory.check(null);
    if(typeof Maneuvers!=='undefined')G.front.campaignSimulation=true;
    step(1,`Готовлю ход: ${D.ru(G.date)} — ${D.ru(end)}`);
    // Deterministic intake: program commands, released deferred orders.
@@ -1010,8 +1015,13 @@ const TurnFlow={
    const iss=this.merge([part],base);
    if(typeof WorldSim!=='undefined')WorldSim.dedupe(iss);
    // 2.0 beta 18: the engine's cards in the story's words; little background.
+   if(typeof RealHistory!=='undefined')RealHistory.check(iss);
+   if(typeof Intent!=='undefined'&&Intent.finalTexts)Intent.finalTexts(iss);
    if(typeof Narrator!=='undefined'&&Narrator.rewrite){try{if(dry&&story&&!story.fallback)Narrator.rewrite(iss,story.data.rewrites,dry.cards);Narrator.trimBackground(iss);}catch(e){console.warn('rewrite',e);}}
    if(typeof Narrator!=='undefined'){try{iss.narration=await Narrator.write(iss,progress);}catch(e){console.warn('Narrator',e);}}
+   // 2.0 beta 20: no repeated world topics; every order answered in the
+   // chronicle and in the advisor's report; the hidden ledger remembers.
+   if(typeof Ledger!=='undefined'){try{Ledger.dedupe(iss);Answers.cards(iss);Ledger.apply(d.ledger,iss);Ledger.orders(iss);Ledger.remember(iss);Answers.report(iss,d.advisor_report);}catch(e){console.warn('Ledger',e);}}
    // 2.0 beta 18: a plan the player asked for waits for his word in the advisor's chat.
    if(typeof WorldSim!=='undefined'&&WorldSim.requestApprovals){try{WorldSim.requestApprovals(iss);}catch(e){console.warn('approvals',e);}}
    iss.requestedTo=end;iss.stoppedForDiplomacy=jumpK==='e'&&!!((iss.msgs||[]).length||(iss.confs||[]).length);iss.stoppedForEvent=jumpK==='e'&&G.date<end;

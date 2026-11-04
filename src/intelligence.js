@@ -57,7 +57,7 @@ const Intelligence={
   return null;},
  mass(text){const s=String(text||'');return /масс(?:ирован|ов)|масштабн/i.test(s)&&/удар|ракет|дрон|беспилотн|бомбардиров|авиаудар|обстрел/i.test(s)
   // «Разбомбить все мосты», «удар по энергосистеме, чтобы обесточить города» — many objects at once.
-  ||/(?<![\p{L}])(?:все|всем|всех|всю)\s+(?:\S+\s+)?(?:мост|подстанц|тэц|гэс|нпз|нефтебаз|аэродром|порт|склад|узл|объект|электростанц|переправ)/iu.test(s)||/энергосистем|энергосет|обесточ|блэкаут/i.test(s);},
+  ||/(?<![\p{L}])(?:все|всем|всех|всю|всей)\s+(?:\S+\s+){0,2}(?:мост|подстанц|тэц|гэс|нпз|нефтебаз|аэродром|порт|склад|узл|объект|электростанц|переправ|пут[иеья]|ж\.?\s?\/?\s?д(?![\p{L}])|железнодорож|станц|депо|тягов|магистрал|инфраструктур)/iu.test(s)||/энергосистем|энергосет|обесточ|блэкаут/i.test(s);},
  targetLabels:{port:'Военная портовая инфраструктура',airbase:'Военная аэродромная инфраструктура',air_defense:'Узел противовоздушной обороны',logistics:'Военный узел снабжения',command:'Военный узел управления'},
  keyTargets(order,n,data,named,mass){
   const country=/украин/i.test(order)?'UKR':/росси|\bРФ\b/i.test(order)?'RUS':null,enemies=Game.enemies(G.player),limit=mass?3:1,rows=[],roles=[];
@@ -84,7 +84,7 @@ const Intelligence={
   // claim about damage — Strategy.strikes resolves that separately.
   infraTargets(order,doctrine,n,country){
    if(typeof Infra==='undefined'||!country||!Game.enemies(G.player).includes(country))return [];
-   const picked=Infra.pick(country,{n,doctrine,seed:G.date+'|'+country+'|'+doctrine+'|'+G.turn});
+   const picked=Infra.pick(country,{n,doctrine,npp:/аэс|атомн/i.test(String(order?.t??order??'')),seed:G.date+'|'+country+'|'+doctrine+'|'+G.turn});
    const rows=[];
    for(const o of picked){
     const t=Front.find(o.city,null,o.lat,o.lon)||{name:o.city,lon:o.lon,lat:o.lat,pop:0};
@@ -97,9 +97,14 @@ const Intelligence={
  // Разведка как действие: приказ «провести разведку у X» даёт донесение
  // по фактам карты — с датой, источником и достоверностью, без цифр.
  reconOrder(text){const s=String(text||'');const c=Intent.lookup(s);if(c)return Intent.ready(c)&&c.operation!=='cancel'&&c.kind==='recon';if(Intent.deferred(s)||Intent.media(s))return false;return /(?:провести|вести|организовать|усилить|начать)\s+(?:\p{L}+\s+)?разведк|разведать|доразведк|выяснить.{0,40}(?:сил|состав|намерен|позиц)|наблюдени[ея]\s+за/iu.test(s)&&!this.strikeOrder(s);},
+ personTarget(text){return /местоположени|местонахожд|где\s+(?:находит|скрывает|прячет)|президент|зеленск|залужн|буданов|резников|кулеб|подоляк|ермак|руководств\S*\s+(?:стран|украин|всу|сбу|гур)|командующ|генштаб|ставк[аиу]\s+(?:всу|верховн)|лидер|министр|генерал|резиденци|бункер|агентурн\S*\s+сет|вербов/i.test(String(text||''));},
  recon(acts,to){
   const out=[],me=G.player,en=new Set(Game.enemies(me));
   for(const a of acts||[]){if(a.k==='ev'||!this.reconOrder(a.t))continue;
+   // 2.0 beta 20 (party on beta 19): the search for Zelensky in Kyiv got «Район
+   // Киев: противник удерживает оборону». A person, a headquarters or a network
+   // is the host's report (results, ledger), not a survey of the district.
+   if(this.personTarget(a.t))continue;
    const named=TurnFlow.targets(a.t).filter(t=>en.has(Operations.owner(t)));
    let t=named[0];if(!t&&typeof Formations!=='undefined'){const f=Formations.find(a.t,me);if(f)t=Front.find(Formations.frontTargets(f,1)[0]);}
    if(!t)continue;const owner=Operations.owner(t),tech=/дрон|беспилот|спутник|бпла|авиаразвед/i.test(a.t),deep=/ДРГ|агентур|диверс/i.test(a.t);
@@ -193,9 +198,9 @@ const Intelligence={
    const pinnedN=targets.length;
    if(!pinnedN&&typeof Infra!=='undefined'&&country){
     const hint=Infra.typeHint(a.t),enemies=Game.enemies(G.player);
-    const eligible=o=>o.side===country&&Infra.onMap(o)&&Infra.eff(o)<.75&&(!hint||hint.includes(o.type))&&enemies.includes(Operations.owner({lon:o.lon,lat:o.lat}));
+    const eligible=o=>o.side===country&&Infra.onMap(o)&&Infra.eff(o)<.75&&(!hint||hint.includes(o.type))&&(o.type!=='npp'||/аэс|атомн/i.test(a.t))&&enemies.includes(Operations.owner({lon:o.lon,lat:o.lat}));
     const exact=matched.filter(o=>Front.norm(a.t).includes(Front.norm(o.name))).filter(eligible);
-    let pool=exact.length?exact:named.length?named.flatMap(t=>Infra.at(country,t.name)).filter(eligible):Infra.pick(country,{n:12,doctrine:hint?'all':doctrine,eligible,seed:from+'|'+G.turn+'|'+i});
+    let pool=exact.length?exact:named.length?named.flatMap(t=>Infra.at(country,t.name)).filter(eligible):Infra.pick(country,{n:12,doctrine:hint?'all':doctrine,eligible,npp:/аэс|атомн/i.test(a.t),seed:from+'|'+G.turn+'|'+i});
     // Suggestions are preferences within the authorized object pool, never a
     // switch back to regional damage or permission to strike another country.
     const suggestions=(Array.isArray(data.strike_targets)?data.strike_targets:[]).filter(s=>s&&+s.n===i+1).map(s=>Front.find(s.place)?.name).filter(Boolean).map(Front.norm);
@@ -276,6 +281,18 @@ const Intelligence={
    G.marks.push({id,title,text:s.text+(s.area?' Игровой объект показан в районе города; метка не задаёт точные координаты реального объекта.':''),lat:s.lat,lon:s.lon,icon:'war',tag:s.by,date:s.date,issue:issue.n,tie:'turns:2',until:G.turn+3,engine:'strike',strikeRef:i});issue.marks.push(id);
   }
   for(const by of new Set(launched.map(s=>s.by))){const rows=launched.filter(s=>s.by===by);
+   // 2.0 beta 19: an enemy strike that hit nothing is news of a repelled
+   // attack, not «Удар: Белгород. Данных о поражении целей пока нет».
+   if(by!==G.player&&!rows.some(s=>s.success)){const places=[...new Set(rows.map(s=>s.place).filter(Boolean))];if(!places.length)continue;
+    // 2.0 beta 20 (party on beta 19): «Атака на Донецк отражена» in six issues
+    // of thirteen. A repelled attack on a place already told of in the last
+    // three issues stays out of the chronicle.
+    if((G.issues||[]).slice(-3).some(p=>(p.events||[]).some(e=>e.tags?.[0]===by&&/^Атака на .* отражена$/.test(e.title||'')&&places.some(x=>(e.title||'').includes(x))))){(issue.quietStrikes=issue.quietStrikes||[]).push({by,places});continue;}
+    issue.events.push({date:rows[0].date,title:`Атака на ${places.slice(0,2).join(' и ')} отражена`,text:`${Game.cn(by)} пыталась нанести удар по ${places.length===1?'городу '+places[0]:'городам: '+places.join(', ')}. ПВО отразила атаку, серьёзных разрушений нет.`,tags:[by],imp:1,strikeVerified:true,strikeObjects:[]});continue;}
+   // 2.0 beta 19: the same object hit again a turn later is a new strike, not a copy of last month's card.
+   const ids=rows.filter(s=>s.success&&s.objectId).map(s=>s.objectId).sort(),prev=ids.length?(G.issues||[]).slice(-2).some(p=>(p.events||[]).some(e=>e.strikeVerified&&e.tags?.[0]===by&&Array.isArray(e.strikeObjects)&&e.strikeObjects.join()===ids.join())||(p.strikes||[]).filter(s=>s.by===by&&s.success&&s.objectId).map(s=>s.objectId).sort().join()===ids.join()):false;
+   if(prev&&by!==G.player&&rows.length===ids.length){const name=(typeof Infra!=='undefined'&&Infra.byId(ids[0])?.name)||rows[0].targetName||rows[0].place,digest=typeof Infra==='undefined'?null:Infra.digest(rows,by);
+    issue.events.push({date:rows[0].date,title:ids.length===1?`Повторный удар: ${name}`:'Повторные удары по тем же объектам',text:`${Game.cn(by)} снова ударила по ${ids.length===1?'объекту «'+String(name).replace(/[«»]/g,'')+'»':'уже поражённым объектам'}: восстановление откладывается.`,details:digest?[digest.text,digest.detail].filter(Boolean).join('\n'):'',tags:[by],imp:1,strikeVerified:true,strikeObjects:ids});continue;}
    // Three text formats: a single object, a group, or a news digest.
    const digest=typeof Infra==='undefined'?null:Infra.digest(rows,by);
    const story=by===G.player?this.story(rows,issue,aiStories):null;
@@ -290,7 +307,7 @@ const Intelligence={
  // as an engine log («Украина: удары выполнены по целям: Донецк. Результаты
  // поражения целей уточняются» — scenario run #4, most turns).
  plainStrike(by,rows){const places=[...new Set(rows.map(s=>s.place).filter(Boolean))];
-  return `${Game.cn(by)}: ${rows.length===1||places.length===1?'нанесён удар по городу '+places[0]:'нанесены удары по городам: '+places.join(', ')}. ${rows.every(s=>s.success)?'Цели поражены.':rows.some(s=>s.success)?'Часть целей поражена, по остальным данные уточняются.':'Данных о поражении целей пока нет.'}`;},
+  return `${Game.cn(by)}: ${rows.length===1||places.length===1?'нанесён удар по городу '+places[0]:'нанесены удары по городам: '+places.join(', ')}. ${rows.every(s=>s.success)?'Цели поражены.':rows.some(s=>s.success)?'Часть целей поражена, по остальным данные уточняются.':'Поражение целей не подтверждено.'}`;},
  // A damage claim that is not negated or hedged in its own sentence.
  damageClaim(s){s=String(s||'');return /уничтож|поражен|пораж[её]н|порази|разруш|выведен.{0,6}из строя|сожж|подорва|горит|пожар|детонац|попадани|обесточ|парализ/i.test(s)&&!/не\s+(?:удалось|подтвержд|поражен|пораж|уничтож|достиг|зафиксир|установлен|дал[аио]?|дали|принес|принёс|привел|привёл|привели|позволил\p{L}*|нанес\p{L}*\s+(?:\p{L}+\s+)?(?:ущерб|урон|повреждени))|без\s+подтвержд|уточня|перехвач|сбит|отраж[её]н|отразил|сорван|сорвал|промах|неизвестн|неясн/iu.test(s);},
  // The story says a strike took place at all («удар нанесён», «ракеты выпущены»).

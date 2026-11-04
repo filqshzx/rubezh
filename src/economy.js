@@ -66,6 +66,8 @@ const Economy={
   // recomputed each turn and never written into G.economy.policies.
   let war={};
   if(typeof WarEconomy!=='undefined'){WarEconomy.deliver(from,to);war=WarEconomy.policies(from,to);}
+  if(typeof Deals!=='undefined')war=Deals.policies(from,to,war);
+  if(typeof Blockade!=='undefined')war=Blockade.policies(from,to,war);
   const tags=new Set([...Object.keys(state.policies),...Object.keys(state.assets||{}),...Object.keys(war)]);
   for(const tag of tags){
    const policies={...(state.policies[tag]||{}),...(war[tag]||{})},assets=Number(state.assets?.[tag]||0);
@@ -96,6 +98,9 @@ const Economy={
    // the next turn.
    const structural=atWar?(Number.isFinite(base.grStructural)?base.grStructural:Math.min(Number(base.gr)||0,1.5)):(base.gr||0);
    if(Number.isFinite(base.gdp))values.gdp=Math.max(.01,+(base.gdp*Math.exp(((structural)+growth)/100*days/365)).toFixed(2));
+   // 2.0 beta 19: towns lost to the enemy take their part of GDP with them.
+   const occ=atWar&&Number.isFinite(values.gdp)&&typeof WarEconomy!=='undefined'&&WarEconomy.occupation?WarEconomy.occupation(tag):null;
+   if(occ){const was=values.gdp;values.gdp=Math.max(.01,+(was*occ.k).toFixed(2));contributions.push({kind:'occupation',share:occ.share,delta:{gdp:+(values.gdp-was).toFixed(3),inf:0,st:0},fiscal_balance_delta:0});}
    if(Number.isFinite(base.inf))values.inf=Math.max(-10,Math.min(5000,+(base.inf+inflation*days/30).toFixed(2)));
    if(Number.isFinite(base.st))values.st=Math.max(0,Math.min(100,+(base.st+stability*days/30).toFixed(2)));
    if(atWar){

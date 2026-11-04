@@ -170,6 +170,7 @@ textarea{width:100%;resize:none;padding:11px 13px;border-radius:14px;background:
 #toasts{transition:right .55s var(--ease)}body.frt #toasts{right:24px}
 #tourBox{transition:all .5s var(--ease)}
 
+.dealbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px 0;font-size:12px;color:var(--mut);flex:none}.dealbar>span{flex:1;min-width:140px}.dealbar.hint>span{color:var(--fg,#fff)}
 .floor{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 12px 0;font-size:12px;color:var(--mut)}
 .floor>span{margin-right:2px}.floor b{color:var(--fg,#fff);font-weight:600}
 .floor .fl{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:inherit;font:inherit;cursor:pointer}

@@ -75,7 +75,7 @@ await test('Список городов без двойников и район�
  const names=J('Operations.towns().map(t=>t.name)');
  for(const n of ['Мілове','Город Шебекино','Ханжонківський район'])assert(!names.includes(n),n);
  assert(!names.some(n=>/(?:^|\s)район$/.test(n)));
- for(const n of ['Меловое','Шебекино','Ківшарівка','Купянск-Узловой'])assert(names.includes(n),n);
+ for(const n of ['Меловое','Шебекино','Ковшаровка','Купянск-Узловой'])assert(names.includes(n),n);
 });
 await test('«Переброшенные из-под Мелитополя части овладели…»: исходный пункт — не заявление о взятии',async()=>{
  run(`(()=>{const F=Front;for(const [n,by] of [['Мелитополь','RUS'],['Энергодар','RUS']]){const t=F.find(n),a=Combat.anchor(t),k=F.ti(by);for(const i of Combat.disk(a,10))if(F.pass(i))F.own[i]=k;}Combat.invalidate();})()`);

@@ -52,7 +52,8 @@ const Tempo={
  setPlan(rows,from,to){
   if(!G.front)return null;const out=[];
   for(const x of Array.isArray(rows)?rows.slice(0,8):[]){const by=x&&Game.tag(x.by),t=by&&x.target?Front.find(String(x.target)):null;if(!t||!G.C[by])continue;if(!out.some(o=>o.by===by&&o.target===t.name))out.push({by,target:t.name,lon:t.lon,lat:t.lat,axis:String(x.axis||'').slice(0,80)});}
-  if(out.length)G.front.weekPlan={from,to,rows:out};else delete G.front.weekPlan;return G.front.weekPlan||null;
+  // 2.0 beta 20: an answer with a plan means the host decided for every side (EnemyAI.hostLeads).
+  if(out.length||Array.isArray(rows)&&rows.length)G.front.weekPlan={from,to,rows:out,host:true};else delete G.front.weekPlan;return G.front.weekPlan||null;
  },
  focus(by,date){const w=G.front?.weekPlan;if(!w||!(date>w.from&&date<=w.to))return null;const rows=w.rows.filter(r=>r.by===by).slice(0,3);return rows.length?rows:null;},
  // Per-order engine precheck for the prompt: what the engine will refuse or

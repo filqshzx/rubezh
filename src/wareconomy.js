@@ -7,6 +7,10 @@ const WarEconomy = {
     war:       {title: 'Военные расходы и мобилизация', growth: -1.35, inflation: 0.05, stability: -0.30, revenue: -1.15},
     sanctions: {title: 'Санкционное давление',          growth: -0.55, inflation: 0.04, stability: -0.08, revenue: -0.15},
     aid:       {title: 'Внешняя помощь',                growth: 1.05,  inflation: 0.02, stability: 0.22,  revenue: 1.10},
+    blockade:  {title: 'Морская блокада портов',        growth: -6,    inflation: 0.15, stability: -0.05, revenue: -0.8},
+    homefront: {title: 'Война на своей территории',     growth: -18,   inflation: 0.6,  stability: -0.10, revenue: -0.5},
+    occupation:{title: 'Потеря занятых противником территорий', growth: 0, inflation: 0, stability: 0, revenue: 0},
+    trade:     {title: 'Внешнеторговые договорённости', growth: 0.3,   inflation: -0.01, stability: 0.03, revenue: 0.15},
   },
   ensure() {
     if (!G.warEconomy || G.warEconomy.v !== 1) {
@@ -75,7 +79,7 @@ const WarEconomy = {
     while (a.next > from && a.next <= to && guard++ < 40) {
       const amount = this.aidAmount(a.next);
       const delayed = amount < 1.6;
-      const record = {date: a.next, amount, delayed, routes:typeof Routes==='undefined'?null:Routes.inspect('UKR')};
+      const record = {date: a.next, amount, delayed, routes:typeof Routes==='undefined'?null:Routes.inspect('UKR'), rail: typeof Infra === 'undefined' ? 1 : +Infra.availability('UKR', 'rail').toFixed(2), port: typeof Infra === 'undefined' ? 1 : +Infra.availability('UKR', 'export').toFixed(2)};
       a.delivered = [...(a.delivered || []), record].slice(-40);
       a.total = +(Number(a.total || 0) + amount * 1.8).toFixed(2);
       a.next = D.add(a.next, delayed ? 35 : 28);
@@ -98,6 +102,13 @@ const WarEconomy = {
         const level = this.sanctionLevel(from);
         if (level > 0) list.sanctions = {kind: 'sanctions', amount: level, date: from, assumption: 'Санкции действуют, пока идёт война.'};
       }
+      // 2.0 beta 19: a war on one's own land stops plants, ports and fields far
+      // from the front too (Ukraine 2022: about −30 % of GDP). The shock is
+      // strongest in the first months and fades as the economy adapts.
+      if (tag === 'UKR' && w.b.includes(tag)) {
+        const days = Math.max(0, D.diff(w.start, from));
+        list.homefront = {kind: 'homefront', amount: +Math.max(0.25, 1 - days / 365).toFixed(2), date: from, assumption: 'Боевые действия идут на территории страны.'};
+      }
       if (tag === 'UKR') {
         const delivered = (this.ensure().aid.UKR.delivered || []).filter(r => r.date > D.add(from, -35) && r.date <= to);
         const amount = delivered.reduce((n, r) => n + r.amount, 0) / 4;
@@ -106,6 +117,35 @@ const WarEconomy = {
       if (Object.keys(list).length) out[tag] = list;
     }
     return out;
+  },
+  // 2.0 beta 19: the share of the country's town population held by the enemy.
+  // A level shock for Economy.apply: GDP × (1 − 0.9·share) against the share
+  // already counted; a liberated town gives its share back. Ukraine only: its
+  // whole prewar territory is on the map.
+  occupiedShare(tag) {
+    if (typeof Front === 'undefined' || !G.front) return 0;
+    Front.ensure();
+    const F = Front, en = new Set(Game.enemies(tag));
+    let total = 0, lost = 0;
+    for (const t of F.F.towns) {
+      const pop = +t[3] || 0; if (pop <= 0) continue;
+      const i = Combat.anchor({lon: t[1], lat: t[2]}); if (i < 0 || F.reg[i] < 0) continue;
+      const id = F.F.regs[F.reg[i]], init = START_OWN[id] || Game.regById[id]?.c;
+      if (init !== tag) continue;
+      total += pop;
+      if (en.has(G.front.tags[F.own[i]])) lost += pop;
+    }
+    return total ? lost / total : 0;
+  },
+  occupation(tag) {
+    const w = this.war();
+    if (tag !== 'UKR' || !w || ![...w.a, ...w.b].includes(tag)) return null;
+    const st = this.ensure(), share = +this.occupiedShare(tag).toFixed(4);
+    st.occupied = st.occupied || {};
+    const prev = Number(st.occupied[tag] || 0);
+    st.occupied[tag] = share;
+    const k = (1 - 0.9 * share) / (1 - 0.9 * prev);
+    return Math.abs(k - 1) < 1e-4 ? null : {k, share, prev};
   },
   // Newspaper events for the war economy: an aid package arriving or a new
   // round of sanctions. Thresholds are announced once, not every turn.
@@ -118,7 +158,7 @@ const WarEconomy = {
       out.push({
         date: last.date,
         title: last.amount===0?'Сухопутная доставка не состоялась':last.delayed ? 'Доставка помощи ограничена' : 'Западная помощь',
-        text: (last.amount===0?'Проверенные сухопутные связи или инфраструктура не позволяют доставить материальную помощь получателям.':last.delayed?'Объём материальной помощи ограничен связностью территории и состоянием инфраструктуры.':'Материальная помощь поступила в районы с доступной сухопутной связью.')+(last.routes?' '+last.routes.rows.filter(r=>r.status==='cut').map(r=>r.place+': связь с внешней границей перекрыта.').join(' '):''),
+        text: (last.amount===0?'Проверенные сухопутные связи или инфраструктура не позволяют доставить материальную помощь получателям.':last.delayed?'Объём материальной помощи ограничен связностью территории и состоянием инфраструктуры.':'Материальная помощь поступила в районы с доступной сухопутной связью.')+(last.rail<.85?' Удары по железной дороге задерживают эшелоны: '+(last.rail<.5?'большая часть грузов идёт в обход или стоит на станциях.':'часть грузов идёт в обход.'):'')+(last.port<.6?' Морские порты почти не работают, грузы идут только по суше.':'')+(last.routes?' '+last.routes.rows.filter(r=>r.status==='cut').map(r=>r.place+': связь с внешней границей перекрыта.').join(' '):''),
         // 2.0 beta 12: the rule of the count is a detail, not the news.
         details: 'Учтены только поставки по проверенным сухопутным маршрутам; финансовые переводы и неподтверждённые воздушные или морские маршруты сюда не входят.',
         tags: ['UKR'], imp: 2,

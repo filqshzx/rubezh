@@ -133,6 +133,11 @@ const EnemyAI={
       if(!enemies.length)continue;
       const intent=this.intent(by,date);
       if(intent==='hold')continue;
+      // 2.0 beta 20: the host leads the enemy. When the period has the model's
+      // concept (Tempo.setPlan), the enemy pushes only where it planned them
+      // (claimsToOps turns those targets into operations); the engine's staff
+      // plans only when no concept came back at all.
+      if(this.hostLeads(date))continue;
       // 2.0 beta 18: on normal the enemy bites the player's side on one narrow sector.
       const gentle=typeof Front.gentle==='function'&&Front.gentle(by);
       // The player's stand-down binds the coalition's junior partners.
@@ -179,6 +184,7 @@ const EnemyAI={
     }
     return out;
   },
+  hostLeads(date){const w=G.front?.weekPlan;return !!(w&&w.host&&date>w.from&&date<=w.to);},
   // Short line for the prompt and the war-phase panel.
   brief(date=G.date){
     const rows=[];

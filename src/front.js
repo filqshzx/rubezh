@@ -4,7 +4,31 @@ const Front={
   norm(s){ return String(s||'').toLowerCase().replace(/\u0301/g,'').replace(/ё/g,'е').replace(/[іїй]/g,'и').replace(/є/g,'е').replace(/ґ/g,'г').replace(/ы/g,'и').replace(/э/g,'е').replace(/[ьъ'’ʼ`\-\s.]/g,''); },
   // пункты, которых нет в GeoNames с населением (зона отчуждения, аэродромы)
   EXTRA_TOWNS:[['ЗАЭС',34.585,47.511,0,'заэс|запорожскаяаэс|запорожскаяатомнаяэлектростанция|запорізькааес'],['Чернобыль',30.222,51.274,500,'чернобиль|чорнобиль'],['Припять',30.057,51.405,0,'припять|прип\'ять'],['Аэропорт Антонов',30.191,50.604,0,'аэропортантонов|антонов|гостомельскийаэропорт'],['Чонгар',34.48,46.0,1000,'чонгар'],['Армянск',33.69,46.106,21000,'армянск|армянськ'],['Перекоп',33.70,46.155,0,'перекоп']],
-  init(){ const F=this.F=window.FRONT; if(!F.accentsStripped){F.accentsStripped=true;for(const q of F.towns){q[0]=String(q[0]).replace(/\u0301/g,'');if(typeof q[4]==='string')q[4]=q[4].replace(/\u0301/g,'');}} this.EXTRA_TOWNS.forEach(t=>{ if(!F.towns.some(q=>q[0]===t[0])) F.towns.push([t[0],t[1],t[2],t[3],[t[0],...t[4].split('|')].map(a=>this.norm(a)).join('|')]); }); this.W=F.W; this.H=F.H; const n=F.W*F.H; this.reg=new Int16Array(n).fill(-1);
+  // 2.0 beta 19: names shown in the paper are Russian, as in 2022. «Південне»
+  // came into a headline, «Самар» is the 2024 name of Новомосковск. The old
+  // name stays an alias, so orders and saves that use it still find the town.
+  RENAME:{'Самар':'Новомосковск','Звягель':'Новоград-Волынский','Багачево':'Ватутино','Ківшарівка':'Ковшаровка','Чорнобаївка':'Чернобаевка','Білки':'Белки','Біле':'Белое','Ріпки':'Репки','Мілове':'Меловое','Пісківка':'Песковка','Розкішне':'Роскошное','Новий Світ':'Новый Свет','Пасічна':'Пасечная','Сваричів':'Сваричев','Кегичівка':'Кегичевка','Пнів':'Пнев','Якимівка':'Акимовка','Ханжонківський район':'Ханженковский район','Війтівка':'Войтовка','Черніїв':'Черниев','Козачі Лагері':'Казачьи Лагеря','Сімейкине':'Семейкино','Авдіївське':'Авдеевское','Мізоч':'Мизоч','Нове Місто':'Новое Место','Belaya Tserkov’':'Белая Церковь (село)','Hresivs’kyy':'Гресовский','Dzerzhyns’ke':'Дзержинское','Курахівка':'Кураховка','Бірюкове':'Бирюково'},
+  ADJ:{'Нова':'Новая','Новий':'Новый','Нове':'Новое','Нові':'Новые','Мала':'Малая','Малий':'Малый','Мале':'Малое','Малі':'Малые','Велика':'Великая','Великий':'Великий','Велике':'Великое','Великі':'Великие','Старі':'Старые','Стара':'Старая','Старий':'Старый','Старе':'Старое','Верхня':'Верхняя','Нижня':'Нижняя','Червона':'Красная','Червоний':'Красный','Біла':'Белая','Білі':'Белые','Чорна':'Черная','Поляна':'Поляна'},
+  LAT:[['’ye','ье'],['’ya','ья'],['’yu','ью'],['’o','ё'],['’i','ьи'],['iya','ия'],['shch','щ'],['kh','х'],['ts','ц'],['zh','ж'],['sh','ш'],['ch','ч'],['ya','я'],['yu','ю'],['yo','ё'],['ye','ье'],['iy','ий'],['yy','ый'],['a','а'],['b','б'],['v','в'],['g','г'],['h','г'],['d','д'],['e','е'],['z','з'],['i','и'],['y','ы'],['k','к'],['l','л'],['m','м'],['n','н'],['o','о'],['p','п'],['r','р'],['s','с'],['t','т'],['u','у'],['f','ф'],['’','ь'],["'",'ь']],
+  ruName(name){const s0=String(name||'');if(this.RENAME[s0])return this.RENAME[s0];
+   if(/[a-z]/i.test(s0)&&!/[а-яё]/i.test(s0)){let out='',s=s0.toLowerCase(),k=0;const up=new Set();s0.split('').forEach((c,j)=>{if(c!==c.toLowerCase())up.add(j);});
+    const words=[];for(const w of s.split(/(\s+|-)/)){let r='',i=0;while(i<w.length){const p=this.LAT.find(([a])=>w.startsWith(a,i));if(p){r+=(i===0&&p[0]==='ye'?'е':p[1]);i+=p[0].length;}else{r+=w[i];i++;}}
+     r=r.replace(/ыье$/,'ье').replace(/ыы$/,'ый').replace(/ивське$/,'овское').replace(/ське$/,'ское').replace(/цьке$/,'цкое').replace(/ьке$/,'кое').replace(/ивка$/,'овка');words.push(r);}
+    out=words.map(w=>w&&!/^\s+$|^-$/.test(w)?w[0].toUpperCase()+w.slice(1):w).join('');return out;}
+   // 2.0 beta 20: «Саперна Слобидка» came half-transliterated, with no Ukrainian letter.
+   if(/Слобидк/.test(s0)&&!/[іїєґІЇЄҐ’]/.test(s0))return s0.replace(/Слобидк/g,'Слободк').replace(/(\p{L}+[^а])на(?=\s+Слободк)/u,'$1ная');
+   if(!/[іїєґІЇЄҐ’]/.test(s0))return s0;
+   return s0.split(/(\s+|-)/).map(w=>{if(this.ADJ[w])return this.ADJ[w];if(/^\s+$|^-$/.test(w)||!w)return w;let s=w;
+    s=s.replace(/^Слобідк/,'Слободк').replace(/^Під/,'Под').replace(/^Біл/,'Бел').replace(/^Дніпр/,'Днепр').replace(/^Чорн/,'Черн');
+    s=s.replace(/ський$/,'ский').replace(/цький$/,'цкий').replace(/ївське$/,'евское').replace(/івське$/,'овское').replace(/ське$/,'ское').replace(/цьке$/,'цкое').replace(/івська$/,'овская').replace(/ська$/,'ская').replace(/цька$/,'цкая');
+    s=s.replace(/іївка$/,'еевка').replace(/ївка$/,'евка').replace(/івка$/,'овка').replace(/івці$/,'овцы').replace(/ів$/,'ов').replace(/їв$/,'ев');
+    s=s.replace(/(ин|ев|єв|ов)е$/,(m,a)=>a==='ов'?'ово':a.replace('є','е')+'о');
+    s=s.replace(/іння$/,'ение').replace(/ілля$/,'олье').replace(/іччя$/,'ечье').replace(/([нвлш])е$/,'$1ое').replace(/на$/,'ная').replace(/([^и])ці$/,'$1цы').replace(/лля$/,'лье').replace(/ння$/,'ние');
+    s=s.replace(/ий$/,'ый').replace(/([кгхжшчщц])ый$/,'$1ий');
+    s=s.replace(/’ї/g,'ьи').replace(/’/g,'ь').replace(/ї/g,'и').replace(/і/g,'и').replace(/І/g,'И').replace(/є/g,'е').replace(/Є/g,'Е').replace(/ґ/g,'г').replace(/Ґ/g,'Г').replace(/ьо/g,'ё').replace(/э/g,'е');
+    return s;}).join('');},
+  init(){ const F=this.F=window.FRONT; if(!F.accentsStripped){F.accentsStripped=true;for(const q of F.towns){q[0]=String(q[0]).replace(/\u0301/g,'');if(typeof q[4]==='string')q[4]=q[4].replace(/\u0301/g,'');}}
+    if(!F.russified){F.russified=true;for(const q of F.towns){const old=String(q[0]);if(old==='Багачево'&&q[3]!==15763)continue;const ru=this.ruName(old);if(ru===old)continue;q[0]=ru;const al=String(q[4]||'').split('|').filter(Boolean);for(const a of [old,ru.replace(/\s*\(.*\)$/,'')].map(x=>this.norm(x)))if(!al.includes(a))al.push(a);q[4]=al.join('|');}} this.EXTRA_TOWNS.forEach(t=>{ if(!F.towns.some(q=>q[0]===t[0])) F.towns.push([t[0],t[1],t[2],t[3],[t[0],...t[4].split('|')].map(a=>this.norm(a)).join('|')]); }); this.W=F.W; this.H=F.H; const n=F.W*F.H; this.reg=new Int16Array(n).fill(-1);
     for(let i=0;i<n;i++){ const ch=F.grid.charCodeAt(i); if(ch!==32) this.reg[i]=ch-48; }
     this.ridx={}; F.regs.forEach((id,j)=>this.ridx[id]=j);
     this.base=F.regs.map(id=>Game.regById[id]?Game.regById[id].c:'UKR');

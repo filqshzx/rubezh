@@ -45,5 +45,14 @@ const request=ai=>ai.call('smart',{system:'test',prompt:'test'});
   const missing=harness({responses:[{status:404,error:'model not found'}]});
   assert.equal((await request(missing.ai)).model,'b');
   assert.equal((await request(missing.ai)).model,'a');
+  // 2.0 beta 20: a busy main model is waited for and asked again before the reserve.
+  const busy=harness({responses:[{status:503,error:'overloaded'},{status:503,error:'overloaded'},{status:500,error:'internal'}]});
+  busy.ctx.window.AI_RETRY_PAUSE=[0,0,0];
+  assert.equal((await request(busy.ai)).model,'a');
+  assert.deepEqual(busy.calls,['a','a','a','a']);
+  const down=harness({responses:[1,2,3,4].map(()=>({status:503,error:'overloaded'}))});
+  down.ctx.window.AI_RETRY_PAUSE=[0,0,0];
+  assert.equal((await request(down.ai)).model,'b');
+  assert.deepEqual(down.calls,['a','a','a','a','b']);
   console.log('AI recovery: legacy blocks, region errors, capacity recovery and fallback passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});

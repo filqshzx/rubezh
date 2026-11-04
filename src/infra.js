@@ -107,7 +107,7 @@ const Infra = {
     report.objectId=id;return o;
   },
   operational(o) { return !o.construction; },
-  output(o) { return !this.operational(o)?0:o.type==='unit'?this.unitStrength(o):this.eff(o)>=.7?0:1-this.eff(o); },
+  output(o) { const v=!this.operational(o)?0:o.type==='unit'?this.unitStrength(o):this.eff(o)>=.7?0:1-this.eff(o); return o.type==='port'&&typeof Blockade!=='undefined'?v*Blockade.factor(o):v; },
   unitStrength(o) { return Math.max(0,Math.min(1,(o.personnel||0)/(o.initialPersonnel||1)*.7+(o.equipment||0)/(o.initialEquipment||1)*.3)); },
   force(side,t) {
     const units=this.all(side).filter(o=>o.type==='unit'&&Front.norm(o.city)===Front.norm(t.name)&&Operations.owner(o)===side);
@@ -251,7 +251,7 @@ const Infra = {
     const s = String(text || '');
     if (/энергет|тэц|гэс|аэс|подстанц|электр|блэкаут|свет/i.test(s)) return 'energy';
     if (/нпз|нефтеперераб|нефтебаз|топлив|бензин|дизел|горюч/i.test(s)) return 'fuel';
-    if (/железнодорож|ж\/д|вокзал|мост|эшелон|логистик|снабжен/i.test(s)) return 'rail';
+    if (/железнодорож|ж\/д|(?<![\p{L}])жд(?![\p{L}])|вокзал|мост|эшелон|логистик|снабжен|тягов|депо|(?:жд|ж\/д|рельсов\S*)\s+пут/iu.test(s)) return 'rail';
     if (/порт|гаван|причал|зернов|морск/i.test(s)) return 'port';
     if (/аэродром|авиабаз|пво|штаб|связ|завод|оборонн/i.test(s)) return 'military';
     return 'all';
@@ -273,6 +273,9 @@ const Infra = {
     for (const o of pool) {
       let w = (weights[o.type] || 0);
       if (!w) continue;
+      // 2.0 beta 20: a nuclear plant is a target only when the order names it
+      // (party on beta 19: «удар по украинским городам» hit the Zaporizhzhia NPP).
+      if (o.type === 'npp' && !opts.npp) continue;
       if (city && Front.norm(o.city).includes(city)) w *= 6;
       else if (city) continue;
       // Big plants matter more than small ones, both to the country and to a
