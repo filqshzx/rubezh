@@ -258,7 +258,7 @@ const Intelligence={
    // Discard provider-authored strike markers for these orders: their damage
    // claims may disagree with the resolved record used in the newspaper.
    const removed=new Set();G.marks=G.marks.filter(m=>{
-    const replace=m.issue===issue.n&&(!m.tag||m.tag===G.player)&&m.engine!=='combat'&&m.engine!=='strike'&&/ракет|авиаудар|обстрел|бомбард|нанес.{0,12}удар|удар (?:по|нанес)/i.test(m.title+' '+m.text);
+    const replace=!G.aiMarks&&m.issue===issue.n&&(!m.tag||m.tag===G.player)&&m.engine!=='combat'&&m.engine!=='strike'&&/ракет|авиаудар|обстрел|бомбард|нанес.{0,12}удар|удар (?:по|нанес)/i.test(m.title+' '+m.text);
     if(replace)removed.add(m.id);return !replace;
    });issue.marks=issue.marks.filter(id=>!removed.has(id));
    if(issue.acts.some(a=>this.strikeOnly(a)))issue.events=issue.events.filter(e=>{const drop=(e.tags||[])[0]===G.player&&/ракет|авиаудар|обстрел|бомбард|нанес.{0,12}удар|удар по/i.test(e.title+' '+e.text);if(drop&&e.world)aiStories.push(e);return !drop;});
@@ -274,7 +274,13 @@ const Intelligence={
     return !(about&&/удар|ракет|нападен|агресс|атак|бомб|обстрел|взрыв/i.test(text));});
    if(issue.events.length<before)TurnFlow.note(issue,{kind:'strike',n:s.n,what:s.place||'удар',asked:'новости об ударе',applied:'убраны',reason:`удар по государству «${Game.cn(s.thirdParty)}» не наносился — новости о нём и реакции на него убраны`});
   }
+  // 2.0 beta 21: the AI's marker of a strike gets the salvo scheme of the
+  // engine's record; the engine adds no marker of its own.
+  if(G.aiMarks){const used=new Set();for(const [i,s] of (issue.strikes||[]).entries()){if(!s.attempted||s.error||!Number.isFinite(s.lon)||!Number.isFinite(s.lat))continue;
+    const m=(G.marks||[]).filter(m=>m.issue===issue.n&&!m.engine&&!used.has(m.id)&&Number.isFinite(+m.lat)&&Number.isFinite(+m.lon)&&Front.km([+m.lon,+m.lat],[s.lon,s.lat])<=15).sort((a,b)=>Front.km([+a.lon,+a.lat],[s.lon,s.lat])-Front.km([+b.lon,+b.lat],[s.lon,s.lat]))[0];
+    if(m){used.add(m.id);Object.assign(m,{engine:'strike',strikeRef:i,lat:s.lat,lon:s.lon,tag:s.by});}}}
   for(const [i,s] of (issue.strikes||[]).entries()){
+   if(G.aiMarks)break;
    if(!s.attempted||s.error||!Number.isFinite(s.lon)||!Number.isFinite(s.lat))continue;
    const title=(s.success?'Попадание: ':s.attempted?'Удар: ':'Цель: ')+(s.targetName?s.targetName+' · ':'')+s.place;
    const id='strike_'+issue.n+'_'+i;
@@ -296,10 +302,10 @@ const Intelligence={
    // Three text formats: a single object, a group, or a news digest.
    const digest=typeof Infra==='undefined'?null:Infra.digest(rows,by);
    const story=by===G.player?this.story(rows,issue,aiStories):null;
-   if(digest&&story)issue.events.push({date:rows[0].date,title:story.title||digest.title,text:story.text,details:[digest.text,digest.detail].filter(Boolean).join('\n'),tags:[by],imp:rows.length>=4?3:2,strikeVerified:true,strikeNarrated:true});
+   if(digest&&story)issue.events.push({date:rows[0].date,title:story.title||digest.title,text:story.text,details:[digest.text,digest.detail].filter(Boolean).join('\n'),tags:[by],imp:rows.length>=4?3:2,strikeVerified:true,strikeNarrated:true,...(story.title?{strikeTitled:true}:{})});
    else if(digest)issue.events.push({date:rows[0].date,title:digest.title,text:digest.text,details:digest.detail,tags:[by],imp:rows.length>=4?3:2,strikeVerified:true});
    else if(story){const sum=`${Game.cn(by)}: удары выполнены по целям: ${rows.map(s=>s.place).join(', ')}. ${rows.every(s=>s.success)?'Поражение целей подтверждено.':'Часть целей поражена, остальные результаты уточняются.'}`;
-    issue.events.push({date:rows[0].date,title:story.title||(rows.length===1?`Удар: ${(rows[0].objectId&&typeof Infra!=='undefined'&&Infra.byId(rows[0].objectId)?.name)||rows[0].targetName||rows[0].place}`:rows.some(s=>s.mass)?'Массированная воздушная атака':'Удары по целям противника'),text:story.text,details:sum,tags:[by],imp:2,strikeVerified:true,strikeNarrated:true});}
+    issue.events.push({date:rows[0].date,title:story.title||(rows.length===1?`Удар: ${(rows[0].objectId&&typeof Infra!=='undefined'&&Infra.byId(rows[0].objectId)?.name)||rows[0].targetName||rows[0].place}`:rows.some(s=>s.mass)?'Массированная воздушная атака':'Удары по целям противника'),text:story.text,details:sum,tags:[by],imp:2,strikeVerified:true,strikeNarrated:true,...(story.title?{strikeTitled:true}:{})});}
    else issue.events.push({date:rows[0].date,title:rows.length===1?`Удар: ${(rows[0].objectId&&typeof Infra!=='undefined'&&Infra.byId(rows[0].objectId)?.name)||rows[0].targetName||rows[0].place}`:rows.some(s=>s.mass)?'Массированная воздушная атака':'Удары по целям противника',text:this.plainStrike(by,rows),tags:[by],imp:2,strikeVerified:true});}
   for(let n=1;n<=issue.acts.length;n++)if(this.strikeOnly(issue.acts[n-1])){let r=issue.results.find(r=>r.n===n);if(!r){r={n};issue.results.push(r);}}
  },

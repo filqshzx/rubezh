@@ -37,7 +37,10 @@ await test('Ход в два шага: штаб решает, движок сч�
  assert(iss.twoStep&&!iss.twoStep.mismatch&&!iss.twoStep.fallback,JSON.stringify(iss.twoStep));
  // Villages the story left out get no engine note; a town of the order does.
  assert(iss.front.some(f=>f.n==='Циркуны'&&f.state==='captured'));assert(!iss.events.some(e=>/Циркуны|Подвирки/.test(e.title+' '+e.text)),JSON.stringify(iss.events.map(e=>e.title)));
- assert(iss.events.some(e=>/Купянск/.test(e.title+' '+e.text)),JSON.stringify(iss.events.map(e=>e.title)));
+ // 2.0 beta 21: the engine's front card leaves the chronicle (the AI writes the
+ // texts); the map of the period goes to the advisor's report.
+ assert(!iss.events.some(e=>e.frontSummary),JSON.stringify(iss.events.map(e=>e.title)));assert.match(iss.frontDigest||'',/Купянск/);
+ assert((iss.engineCards||[]).some(e=>e.front&&/Купянск/.test(e.title+' '+e.text)),JSON.stringify(iss.engineCards));
  assert.equal(J('Operations.owner(Front.find("Купянск"))'),'RUS');assert.equal(J('TurnFlow.informed'),false);
 });
 await test('Расчёт идёт на копии: партия не меняется, итог хода совпадает с расчётом',async()=>{

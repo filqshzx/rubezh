@@ -216,12 +216,16 @@ const TurnFlow={
   const list=iss.contradictions||(iss.contradictions=[]),label=/\s*Поправка движка:\s*/;
   for(const r of iss.results||[]){const text=String(r.text||'');if(!label.test(text)||list.some(x=>x.id==='r'+r.n))continue;
    const [body,...why]=text.split(label),original=String(r.reportedText||body).trim(),cut=this.sentences(original).filter(s=>!body.includes(s.trim()));
+   // 2.0 beta 21: nothing of the story was refuted — the engine's remark is dropped, no editor needed.
+   if(!cut.length&&body.trim())continue;
    list.push({id:'r'+r.n,original:{text:original},why:why.join(' ').trim(),claims:cut.slice(0,6)});}
   return list.length;
  },
- unlabel(iss){
+ unlabel(iss,quiet){
+  // 2.0 beta 21: in a story written from the computed facts the engine's
+  // reason stays in the journal; the card keeps the AI's words only.
   const fix=s=>{const parts=String(s||'').split(/\s*Поправка движка:\s*/);if(parts.length<2)return s;
-   const body=parts[0].trim(),why=parts.slice(1).join(' ').replace(/\s+/g,' ').trim();return [body,why?why.charAt(0).toUpperCase()+why.slice(1):''].filter(Boolean).join(' ');};
+   const body=parts[0].trim(),why=parts.slice(1).join(' ').replace(/\s+/g,' ').trim();if(quiet&&body)return body;return [body,why?why.charAt(0).toUpperCase()+why.slice(1):''].filter(Boolean).join(' ');};
   for(const r of iss.results||[])if(r.text&&/Поправка движка:/.test(r.text))r.text=fix(r.text);
   for(const e of iss.events||[])if(e.text&&/Поправка движка:/.test(e.text))e.text=fix(e.text);
  },
@@ -850,6 +854,8 @@ const TurnFlow={
    const prior=this.statusAt(Front.find(c.n)||{name:c.n},c.by,iss.from);
    if(prior.status===status)continue;
    const t=Front.find(c.n)||{name:c.n};
+   // 2.0 beta 21: a town taken and lost again within the period is no change of hands.
+   if(status==='captured'&&t.lon!=null&&this.status(t,c.by).status!=='captured')continue;
    // 2.0 beta 11: a story written from the computed period names the main
    // points itself; the engine adds no note for the villages it left out.
    if(this.informed&&status==='captured'&&(t.pop||0)<15000)continue;
@@ -897,7 +903,7 @@ const TurnFlow={
    x.distance?'расстояния до городов — только из фактов':''].filter(Boolean).join('; ');
   const items=list.map(x=>({id:x.id,...x.original,refuted:x.claims,facts:x.why,...(rule(x)?{rule:rule(x)}:{})}));
   let rows=null;
-  try{const r=await AI.call('lite',{system:'Ты редактор газеты в игре-песочнице альтернативной истории. Исправь ТОЛЬКО перечисленные тексты так, чтобы они не противоречили фактам (facts — истина на конец периода; rule — что из них следует для этого текста): убери или переформулируй опровергнутые утверждения (refuted) и напиши по фактам именно этого текста, а не по шаблону. Что подтверждено, оставь как есть. Сохрани стиль, конкретику и всё остальное содержание. Не добавляй новых событий, расстояний и цифр, которых нет в тексте или фактах, и не упоминай движок, карту или проверку. Верни JSON {"items":[{"id":"e3","title":"заголовок или null","text":"текст"}]}.',prompt:`ДАТА КОНЦА ПЕРИОДА: ${iss.to}\nТЕКСТЫ И ФАКТЫ:\n${JSON.stringify(items)}`,temp:.3,max:5000,think:'low',timeout:45000});rows=r?.data?.items;}
+  try{const r=await AI.call('lite',{system:'Ты редактор газеты в игре-песочнице альтернативной истории. Исправь ТОЛЬКО перечисленные тексты так, чтобы они не противоречили фактам (facts — истина на конец периода; rule — что из них следует для этого текста): убери или переформулируй опровергнутые утверждения (refuted) и напиши по фактам именно этого текста, а не по шаблону. Что подтверждено, оставь как есть. Сохрани стиль, конкретику и всё остальное содержание. Пиши своими словами, как журналист: не переписывай дословно формулировки facts и rule (никаких «в районе нет подходящего объекта», «уточните цель», «поражение не подтверждено» как канцелярита). Не добавляй новых событий, расстояний и цифр, которых нет в тексте или фактах, и не упоминай движок, карту или проверку. Верни JSON {"items":[{"id":"e3","title":"заголовок или null","text":"текст"}]}.',prompt:`ДАТА КОНЦА ПЕРИОДА: ${iss.to}\nТЕКСТЫ И ФАКТЫ:\n${JSON.stringify(items)}`,temp:.3,max:5000,think:'low',timeout:45000});rows=r?.data?.items;}
   catch(e){console.warn('fixTexts',e);return 0;}
   if(!Array.isArray(rows))return 0;let fixed=0;
   for(const row of rows){
@@ -958,6 +964,8 @@ const TurnFlow={
   const two=this.twoStep!==false,steps=two?5:4;
   const step=(n,text)=>{if(progress)progress(`${n}/${steps} · ${text}`);};
   try{
+   // 2.0 beta 21: from the first turn written by the AI-host on, map markers are the AI's only.
+   if(two)G.aiMarks=true;
    this.reconcile();
    // 2.0 beta 19: the turn starts knowing whether the game already left real 2022.
    if(typeof RealHistory!=='undefined')RealHistory.check(null);
@@ -1011,13 +1019,15 @@ const TurnFlow={
    if(dry){part.twoStep={ms:dry.ms,...(story.fallback?{fallback:true}:{})};if(this.capKey(part)!==dry.caps){part.twoStep.mismatch=true;console.warn('TurnFlow: итоги хода разошлись с расчётом');}}
    if(two)this.toEditor(part);
    if(part.contradictions?.length){step(two?5:4,'Сверяю тексты с картой…');try{await this.fixTexts(part,progress);}catch(e){console.warn('fixTexts',e);}}
-   if(two)this.unlabel(part);
+   if(two)this.unlabel(part,!!story&&!story.fallback);
    const iss=this.merge([part],base);
    if(typeof WorldSim!=='undefined')WorldSim.dedupe(iss);
    // 2.0 beta 18: the engine's cards in the story's words; little background.
    if(typeof RealHistory!=='undefined')RealHistory.check(iss);
    if(typeof Intent!=='undefined'&&Intent.finalTexts)Intent.finalTexts(iss);
    if(typeof Narrator!=='undefined'&&Narrator.rewrite){try{if(dry&&story&&!story.fallback)Narrator.rewrite(iss,story.data.rewrites,dry.cards);Narrator.trimBackground(iss);}catch(e){console.warn('rewrite',e);}}
+   // 2.0 beta 21: a story from the computed facts — its texts and its places only.
+   if(dry&&story&&!story.fallback){iss.aiPlaces=true;if(typeof Answers!=='undefined'&&Answers.quiet){try{Answers.quiet(iss);}catch(e){console.warn('quiet',e);}}}
    if(typeof Narrator!=='undefined'){try{iss.narration=await Narrator.write(iss,progress);}catch(e){console.warn('Narrator',e);}}
    // 2.0 beta 20: no repeated world topics; every order answered in the
    // chronicle and in the advisor's report; the hidden ledger remembers.

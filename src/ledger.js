@@ -91,17 +91,43 @@ const Answers={
   return false;},
  // Engine remarks are for the journal, not the card.
  body(s){return String(s||'').replace(/\s*Поправка движка:[^]*$/,'').replace(/\s+/g,' ').trim();},
- cards(iss){if(!iss)return 0;const acts=iss.acts||[];let k=0;const seen=new Set();
+ // 2.0 beta 21: words of a text for «is this the same story» — stems of
+ // the longer words and the names in quotes.
+ STOP:new Set(['котор','этого','также','более','после','через','перед','между','своих','своей','всего','будет','может','чтобы','только','россия','росси','украи','войск','страны']),
+ words(s){const low=String(s||'').toLowerCase().replace(/ё/g,'е');const names=new Set([...low.matchAll(/«([^«»]{2,60})»/g)].map(m=>m[1].trim()));
+  const stems=new Set((low.match(/[а-яa-z0-9-]{5,}/g)||[]).map(w=>w.slice(0,6)).filter(w=>!this.STOP.has(w.slice(0,5))));return {names,stems};},
+ similar(a,b){const A=this.words(a),B=this.words(b);if(A.stems.size<4||B.stems.size<4)return false;let k=0;for(const w of A.stems)if(B.stems.has(w))k++;
+  const score=k/Math.min(A.stems.size,B.stems.size),name=[...A.names].some(n=>B.names.has(n));return name&&score>=0.2||score>=0.45;},
+ // Engine cards about an order (a design, a programme) answer it: they carry the order's text.
+ link(iss){const acts=(iss.acts||[]).map(a=>Ledger.norm?Ledger.norm(typeof a==='string'?a:a?.t):String(typeof a==='string'?a:a?.t||'').toLowerCase());
+  for(const e of iss.events||[]){if(Array.isArray(e.orders)&&e.orders.length||!e.order)continue;const o=Ledger.norm?Ledger.norm(e.order):String(e.order).toLowerCase(),n=acts.findIndex(a=>a&&a===o)+1;if(n)e.orders=[n];}},
+ // 2.0 beta 21 (party on beta 20): the AI writes every text of the issue.
+ // Engine cards the story did not rewrite leave the chronicle; the ones that
+ // carry news of the player's affairs go to the advisor's report in a line.
+ quiet(iss){if(!iss)return 0;const keep=e=>e.world||e.orderCard||e.rewritten||e.strikeNarrated&&e.strikeTitled||e.engineEdited||/санкц/i.test(e.title||'')&&!e.projectId&&!e.assignmentId;
+  const out=[],hidden=[];for(const e of iss.events||[])(keep(e)?out:hidden).push(e);if(!hidden.length)return 0;
+  iss.events=out;iss.engineCards=hidden.map(e=>({title:e.title,text:e.text,...(e.frontSummary?{front:true}:{}),...(e.strikeVerified?{strike:true}:{}),...(e.dealId?{dealId:e.dealId}:{}),...(e.assignmentId?{assignmentId:e.assignmentId}:{}),...(e.projectId?{projectId:e.projectId}:{}),...(Array.isArray(e.orders)?{orders:e.orders}:{})}));
+  const front=hidden.find(e=>e.frontSummary);if(front)iss.frontDigest=front.text;
+  // The verified list of hits stays under «Читать подробности» of the answer card.
+  const hits=hidden.filter(e=>e.strikeVerified&&e.tags?.[0]===G.player&&e.details).map(e=>e.details).join('\n');if(hits)iss.strikeDetails=hits;
+  iss.asides=hidden.filter(e=>e.dealId||e.assignmentId||e.threatWarning||e.siteId).map(e=>Ledger.clip(e.title+': '+String(e.text||'').replace(/\s+/g,' '),260)).slice(0,4);
+  return hidden.length;},
+ cards(iss){if(!iss)return 0;const acts=iss.acts||[];let k=0;const seen=new Set();this.link(iss);
   for(const r of iss.results||[]){const n=+r?.n;if(!n||!acts[n-1]||seen.has(n))continue;const text=this.body(r.text);if(text.length<20)continue;seen.add(n);
    if(this.covered(iss,n))continue;
+   // The AI told the same story in a world note without orders:[n]: that note is the answer.
+   const twin=(iss.events||[]).find(e=>!(Array.isArray(e.orders)&&e.orders.length)&&!e.frontSummary&&this.similar((r.title||'')+' '+text,(e.title||'')+' '+(e.text||'')));
+   if(twin){twin.orders=[n];continue;}
    const title=Ledger.clip(String(r.title||'').replace(/[.\s]+$/,''),110)||(typeof Intent!=='undefined'&&Intent.eventTitle&&iss.orderDecisions?.[n-1]?.goal?Intent.eventTitle(iss.orderDecisions[n-1].goal):'')||this.label(acts[n-1]);
-   iss.events.push({date:Ledger.day(r.date)&&r.date>=iss.from&&r.date<=iss.to?r.date:iss.to,title,text,tags:[G.player],imp:2,orders:[n],orderCard:true});k++;}
+   iss.events.push({date:Ledger.day(r.date)&&r.date>=iss.from&&r.date<=iss.to?r.date:iss.to,title,text,tags:[G.player],imp:2,orders:[n],orderCard:true,...(r.place?{place:r.place}:{}),...(iss.strikeDetails&&iss.orderDecisions?.[n-1]?.kind==='strike'?{details:iss.strikeDetails}:{})});k++;}
   if(k)iss.events.sort((a,b)=>String(a.date).localeCompare(String(b.date)));return k;},
  // One advisor message at the end of the turn: every order, its outcome and the next step.
  report(iss,intro){if(!iss||!G.threads?.adv)return null;const acts=iss.acts||[],rows=[],seen=new Set();
   for(const r of (iss.results||[]).slice().sort((a,b)=>(a.n||0)-(b.n||0))){const n=+r?.n;if(!n||!acts[n-1]||seen.has(n))continue;seen.add(n);
    const said=this.body(r.advice||r.text);if(!said)continue;rows.push(`${rows.length+1}. «${this.label(acts[n-1])}» — ${this.okWord(r.ok)}. ${Ledger.clip(said,420)}`);}
   if(!rows.length)return null;const head=Ledger.clip(String(intro||'').trim(),600);
-  const text=(head.length>=20?head+'\n\n':'Доклад по вашим приказам за период:\n')+rows.join('\n');
+  // 2.0 beta 21: the map of the period and the affairs the chronicle left out, one line each.
+  const tail=[iss.frontDigest?'Карта за период: '+Ledger.clip(iss.frontDigest,500):'',...(iss.asides||[]).map(s=>'Также: '+s)].filter(Boolean);
+  const text=(head.length>=20?head+'\n\n':'Доклад по вашим приказам за период:\n')+rows.join('\n')+(tail.length?'\n\n'+tail.join('\n'):'');
   return Game.post('adv','ADV',text,true,{report:{issue:iss.n}});}
 };

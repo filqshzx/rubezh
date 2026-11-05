@@ -94,7 +94,7 @@ const Military={
   let shown=0;
   for(const [tag,s] of Object.entries(this.ensure().sides))for(const p of s.programs){const q=this.projectState(p,tag,issue.to);if(!q)continue;
    if(q.stage!=='deployed'){
-    if(tag===G.player&&p.project.lastStage!==q.stage&&shown<3){shown++;issue.events.push({date:issue.to,title:this.words(q.kind).titles[q.stage]+': «'+q.name+'»',text:this.stageText(q),tags:[tag],imp:2,developmentVerified:true});}
+    if(tag===G.player&&p.project.lastStage!==q.stage&&shown<3){shown++;issue.events.push({date:issue.to,title:this.words(q.kind).titles[q.stage]+': «'+q.name+'»',text:this.stageText(q),tags:[tag],imp:2,developmentVerified:true,...(q.order?{order:q.order}:{})});}
     if(q.stage==='trials'&&p.project.lastStage!=='trials')this.condemn(p,q,issue);
     p.project.lastStage=q.stage;continue;
    }
@@ -102,7 +102,7 @@ const Military={
    // Opponent programmes are visible through the army summary, not as the
    // player's own development news.
    if(tag!==G.player)continue;
-   issue.events.push({date:q.serviceDate>=issue.from?q.serviceDate:issue.to,title:this.words(q.kind).titles.deployed+': «'+q.name+'»',text:this.doneText(q),tags:[tag],imp:2,developmentVerified:true});
+   issue.events.push({date:q.serviceDate>=issue.from?q.serviceDate:issue.to,title:this.words(q.kind).titles.deployed+': «'+q.name+'»',text:this.doneText(q),tags:[tag],imp:2,developmentVerified:true,...(q.order?{order:q.order}:{})});
    this.condemn(p,q,issue);
   }
  },

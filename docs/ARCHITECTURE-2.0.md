@@ -79,6 +79,13 @@
 - **Договорённости по кнопке**: `Deals.fix(thId)` (lite-«секретарь») → `Deals.add` с видом (strike/ammo/arms/trade/production/political/ceasefire), сроком, объёмом и графиком + запись `agreement` в журнале. Ответ лидера с `deal` только ставит подсказку `dealHint`.
 - **Основная модель**: `AI.call` повторяет первую модель цепочки до 4 раз (паузы `AI_RETRY_PAUSE`, по умолчанию 5/15/30 с) и только потом переходит к следующей.
 
+## 2.0 beta 21: тексты и точки только от ИИ
+
+- `Answers.quiet(iss)` (ledger.js) — после `Narrator.rewrite` в выпуске по итогам расчёта: события движка без `world`, `orderCard`, `rewritten`, `engineEdited`, озаглавленного ИИ удара (`strikeTitled`) уходят в `iss.engineCards`; сводка фронта — `iss.frontDigest`, договорённости/поручения/угрозы — `iss.asides` (строки доклада советника); список попаданий — `iss.strikeDetails` (подробности карточки по приказу об ударе).
+- `TurnFlow.unlabel(iss, quiet)` снимает «Поправку движка» без причины; `toEditor` не шлёт тексты без опровергнутых предложений.
+- `Game.placeOf` — поле `place` событий, результатов и `rewrites`; `Experience.aiPlace` при `iss.aiPlaces`; `Experience.stops` — места ИИ и метки ИИ. `G.aiMarks` (с первого хода в два шага): `Combat.sync` не ставит меток боёв и не снимает меток ИИ, `Intelligence.publish` не ставит меток ударов, а привязывает метку ИИ (≤15 км) к записи удара (`engine:'strike'`, `strikeRef`).
+- `Answers.link/similar` — карточки движка с `order` (текст приказа) и похожие заметки ИИ закрывают ответ на приказ.
+
 ## Совместимость
 
 Старые сохранения загружаются: новые поля (`G.journal`, `G.front.weekPlan`, `issue.journal`, `issue.plan`, `project.proposal`) необязательны. Кадры анимации фронта (`G.front._anim`) больше не пишутся в файл сохранения.

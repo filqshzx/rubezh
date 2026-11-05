@@ -70,7 +70,9 @@ await test('Запущенная программа — вердикт «исп�
  assert.match(story.sys,/Вердикт «исполняется» — мера введена и работает/);
  assert.match(story.sys,/не пиши «указ не подписан», «не развёрнут»/);
  assert.equal(iss.results[0].ok,'успех');
- const ev=(iss.events||[]).find(e=>e.developmentVerified);assert(ev&&/^(?:Начата подготовка|Первая очередь подготовки): «/.test(ev.title),JSON.stringify(ev));
+ // 2.0 beta 21: the engine's stage card the story did not rewrite stays out of the chronicle.
+ assert(!(iss.events||[]).some(e=>e.developmentVerified),JSON.stringify(iss.events));
+ const ev=(iss.engineCards||[]).find(e=>/^(?:Начата подготовка|Первая очередь подготовки): «/.test(e.title));assert(ev,JSON.stringify(iss.engineCards));
 });
 await test('Подпись расчёта социальной меры называет правило и масштаб; у налогов — ставку без двойной точки (economy-03)',async()=>{
  const r=J(`Game.apply({},"w","2022-03-03",[{k:"act",t:"Выплатить пособия пострадавшим гражданам"},{k:"act",t:"Повысить налоги на 2%"}]).results.map(r=>r.details)`);

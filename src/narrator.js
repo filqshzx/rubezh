@@ -45,25 +45,29 @@ const Narrator={
  norm(s){return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[«»"“”„]/g,'').replace(/\s+/g,' ').trim();},
  rewrite(iss,list,cards){
   if(!Array.isArray(list)||!Array.isArray(cards)||!cards.length)return 0;let done=0;
-  for(const x of list.slice(0,12)){
+  // 2.0 beta 21: towns and numbers the period's facts name are not «new».
+  const ctx=[...(iss.front||[]).map(f=>f.n),...(iss.strikes||[]).map(s=>(s.place||'')+' '+(s.targetName||'')),...(iss.results||[]).map(r=>r.text||''),...(iss.events||[]).filter(e=>e.world).map(e=>e.title+' '+e.text)].join(' ');
+  for(const x of list.slice(0,16)){
    if(!x||typeof x!=='object')continue;const title0=cards[Math.round(+x.of)-1];if(!title0)continue;
    const e=(iss.events||[]).find(e=>!e.world&&!e.rewritten&&this.norm(e.title)===this.norm(title0));if(!e)continue;
    const clean=s=>{s=String(s||'').replace(/\s+/g,' ').trim();return typeof WarReport!=='undefined'?WarReport.clean(s):s;},title=clean(x.title).replace(/[.\s]+$/,''),text=clean(x.text);
-   if(!this.goodRewrite(e,title,text))continue;
+   if(!this.goodRewrite(e,title,text,ctx))continue;
    e.reportedTitle=e.reportedTitle||e.title;e.reportedText=e.reportedText||e.text;e.title=title;e.text=text;e.rewritten=true;done++;
+   const place=typeof Game!=='undefined'&&Game.placeOf?Game.placeOf(x):null;if(place)e.place=place;
   }
   return done;
  },
- goodRewrite(e,title,text){
+ goodRewrite(e,title,text,ctx=''){
   if(title.length<8||title.length>150||text.length<40||text.length>1000)return false;
   if(/движ[оке]к?|(?<![а-я])игр[аеуы](?![а-я])|клетк|сетк|итог\S*\s+период|json/i.test(title+' '+text))return false;
   // The card's details stay under the rewrite: what they name may be left out.
-  const card=[e.title,e.text].join(' '),was=[card,e.details||''].join(' '),now=this.norm(title+' '+text);
+  const card=[e.title,e.text].join(' '),was=[card,e.details||'',ctx].join(' '),now=this.norm(title+' '+text);
   // Every name in quotes stays.
   for(const q of card.matchAll(/«([^«»]{2,60})»/g)){const w=this.norm(q[1]).split(' ')[0];if(w&&!now.includes(w))return false;}
   // Towns: none of the card lost, none added.
   if(typeof TurnFlow!=='undefined'&&typeof Front!=='undefined'){const towns=s=>new Set(TurnFlow.targets(s).map(t=>Front.norm(t.name))),a=towns(card),all=towns(was),b=towns(title+' '+text);
-   for(const t of a)if(!b.has(t))return false;for(const t of b)if(!all.has(t))return false;}
+   // 2.0 beta 21: a rewrite may leave a town to the details; it adds none the period does not know.
+   for(const t of b)if(!all.has(t))return false;}
   // Numbers: only those of the card.
   const nums=s=>(String(s).match(/\d+(?:[.,]\d+)?/g)||[]).map(v=>v.replace(',','.')),known=new Set(nums(was));
   return !nums(title+' '+text).some(v=>!known.has(v));
@@ -137,7 +141,9 @@ const Narrator={
   const caps=iss.front||[],state=c=>typeof WarReport!=='undefined'?WarReport.capState(c):c.state,bare=c=>typeof WarReport!=='undefined'?WarReport.bare(c.n):c.n;
   const list=(a,k=24)=>{const u=[...new Map(a.map(c=>[Front.norm(bare(c)),c])).values()];return u.slice(0,k).map(c=>bare(c)+(c.date&&c.date<iss.to?' ('+short(c.date)+')':'')+(c.by!==me&&side.has(c.by)?' — '+who(c.by):'')).join(', ')+(u.length>k?` и ещё ${u.length-k}`:'');};
   const group=(arr,label)=>{const by=s=>arr.filter(c=>state(c)===s),out=[];
-   if(by('captured').length)out.push('заняты: '+list(by('captured')));if(by('encircled').length)out.push('окружены: '+list(by('encircled')));
+   // 2.0 beta 21 (Фастов: taken by ВСУ on 2 May, Russian again by the end of the period — the card said «оставлен»).
+   const held=c=>{const t=Front.find(bare(c));return !t||typeof TurnFlow==='undefined'||G.date!==iss.to||TurnFlow.status(t,c.by).status==='captured';},taken=by('captured'),lostBack=taken.filter(c=>!held(c));
+   if(taken.length>lostBack.length)out.push('заняты: '+list(taken.filter(held)));if(lostBack.length)out.push('заняты, но к концу периода снова потеряны (так и пиши — бои шли, пункт не удержан): '+list(lostBack));if(by('encircled').length)out.push('окружены: '+list(by('encircled')));
    if(by('assault').length)out.push('штурм идёт, город держится: '+list(by('assault')));if(by('landing').length)out.push('высадка: '+list(by('landing')));
    // «Продвижение: Сартана» and «Сартана» taken in the same period: the town is taken.
    const done=new Set(['captured','encircled','assault','landing'].flatMap(by).map(c=>Front.norm(bare(c)))),near=by('advancing').filter(c=>!done.has(Front.norm(bare(c))));
@@ -178,7 +184,7 @@ const Narrator={
   // What the game publishes itself: not to be told twice.
   const own=(iss.events||[]).filter(e=>!e.world&&!e.frontVerified&&!e.frontSummary&&!e.strikeVerified),sanctions=own.filter(e=>/санкц/i.test(e.title)&&!e.projectId&&!e.assignmentId),rest=own.filter(e=>!sanctions.includes(e));
   // 2.0 beta 18: the engine's cards are dry templates — the story rewrites them (rewrites, of = number).
-  const cards=rest.filter(e=>e.text).slice(0,10);iss.sheetCards=cards.map(e=>e.title);
+  const cards=rest.filter(e=>e.text).slice(0,14);iss.sheetCards=cards.map(e=>e.title);
   if(cards.length){rows.push('ЗАМЕТКИ ИГРЫ (выйдут в выпуске; не дублируй их в events, а перепиши каждую живым языком в rewrites):');cards.forEach((e,i)=>rows.push(`[${i+1}] «${clip(e.title,140)}» — ${clip(e.text,420)}`));}
   if(sanctions.length)rows.push('САНКЦИИ: '+sanctions.map(e=>clip(e.title+'. '+e.text,220)).join(' ')+' Если напишешь о них сам (с именами и суммами), игра свою заметку не добавит.');
   return rows.join('\n');

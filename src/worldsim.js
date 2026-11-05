@@ -94,7 +94,7 @@ const WorldSim={
    this.fact(id+':created',start,(proposal?'Предложена программа: ':'Программа принята к исполнению: ')+p.title,{actor:owner,domain:'project',projectId:id});
    // A proposal is not news: the advisor asks for the decision in the chat
    // (requestApprovals at the end of the turn).
-   if(!proposal)issue.events.push({date:issue.to,title:'Программа: '+p.title,text:'План исполнения: '+this.planWords(p)+'.',details:this.planFigures(p),tags:[owner],imp:2,projectId:id,engineCard:'program'});
+   if(!proposal)issue.events.push({date:issue.to,title:'Программа: '+p.title,text:'План исполнения: '+this.planWords(p)+'.',details:this.planFigures(p),tags:[owner],imp:2,projectId:id,engineCard:'program',...(p.source?{order:p.source}:{})});
    else p.steps[0].announced=true;
   }
  },
@@ -191,7 +191,7 @@ const WorldSim={
    if(cost){Economy.ensure();G.economy.balances[p.owner]=(G.economy.balances[p.owner]||0)-cost;w.expenses.push({projectId:p.id,owner:p.owner,date:issue.to,amount:cost});}
    if(ratio<.999)p.blocked='Темп ограничен общим бюджетом программ';
    if(s.elapsed+1e-7>=s.days){s.completed=issue.to;this.fact(p.id+':step:'+p.index,issue.to,'Завершён этап «'+s.title+'» программы «'+p.title+'». '+s.effects.map(e=>this.channels[e.channel]+': '+e.reason).join('; '),{actor:p.owner,domain:'project',projectId:p.id});
-    issue.events.push({date:issue.to,title:s.title,text:p.title+': этап завершён. '+(s.effects.length?s.effects.map(e=>this.channels[e.channel]+' — '+e.reason).join('; '):'Результат сохранён для последующих этапов.'),details:'Расходы этапа '+s.spent.toFixed(3)+' млрд $.',tags:[p.owner],imp:2,projectId:p.id,engineCard:'stage'});
+    issue.events.push({date:issue.to,title:s.title,text:p.title+': этап завершён. '+(s.effects.length?s.effects.map(e=>this.channels[e.channel]+' — '+e.reason).join('; '):'Результат сохранён для последующих этапов.'),details:'Расходы этапа '+s.spent.toFixed(3)+' млрд $.',tags:[p.owner],imp:2,projectId:p.id,engineCard:'stage',...(p.source&&p.start>=issue.from?{order:p.source}:{})});
     p.index++;if(p.index===p.steps.length){p.status='completed';const a=(G.assignments||[]).find(r=>r.id===p.assignmentId);if(a){a.status='completed';a.date=issue.to;a.report='Программа завершена: '+p.title;a.history.push({issue:issue.n,date:issue.to,status:'completed',text:a.report});}}
    }
   }

@@ -41,8 +41,19 @@ const Experience={
   if(!subject)return false;
   return side===subject||(subject==='WEST'&&side==='UKR');
  },
+ // 2.0 beta 21: in an issue written by the AI-host the point is the AI's
+ // place of the event (a town of the map gets its exact coordinates); with no
+ // place the card has no point. Older issues keep the engine's guess.
+ ICONS:[[/взят|занят|освобожд|овладел|контрол|окруж|кольц/i,'capture'],[/бо[йия]|штурм|наступ|атак|удар|обстрел|ракет|сраж/i,'war'],[/санкц|рубл|бирж|эконом|банк|бюджет|экспорт|импорт|газ|нефт/i,'economy'],[/переговор|визит|саммит|встреч|посол|мид|договор/i,'diplomacy'],[/протест|митинг|забастов/i,'protest'],[/завод|строител|производств|конвейер/i,'build'],[/разработ|испыт|спутник|технолог|комплекс/i,'science']],
+ aiPlace(event,issue){const p=event.place;if(!p)return null;const named=p.name?Front.find(p.name,null,p.lat,p.lon):null,ok=Number.isFinite(p.lat)&&Number.isFinite(p.lon);
+  let at=named&&(!ok||Front.km([named.lon,named.lat],[p.lon,p.lat])<=80)?{name:named.name,lon:named.lon,lat:named.lat}:ok?{name:p.name||'',lon:p.lon,lat:p.lat}:null;if(!at)return null;
+  const text=event.title+' '+event.text,icon=(this.ICONS.find(([re])=>re.test(text))||[])[1]||'politics';
+  const strike=(issue.strikes||[]).find(s=>s.attempted&&!s.error&&Number.isFinite(s.lon)&&Number.isFinite(s.lat)&&Front.km([s.lon,s.lat],[at.lon,at.lat])<=15);
+  if(strike&&/удар|ракет|обстрел|бомб|залп|прил[её]т/i.test(text))return {...at,lon:strike.lon,lat:strike.lat,title:event.title,text:event.text,date:event.date,icon:'war',engine:'strike',tag:strike.by,strikeRef:issue.strikes.indexOf(strike)};
+  return {...at,title:event.title,text:event.text,date:event.date,icon,tag:event.tags?.[0]};},
  place(event,issue){
   const site=(issue.siteEvents||[]).find(s=>s.id===event.siteId);if(site)return {...site,title:event.title,text:event.text,date:event.date,icon:'factory',site:true};
+  if(issue.aiPlaces)return this.aiPlace(event,issue);
   const text=event.title+' '+event.text,same=(a,b)=>Front.norm(a)===Front.norm(b);
   // 2.0 beta 18 (party 1: the card about Борисполь showed a suburb): the town
   // named in the headline first, then the text; a taken or encircled town
@@ -65,6 +76,10 @@ const Experience={
  },
  stops(issue){
   const list=[];const add=p=>{if(!p||!Number.isFinite(p.lon)||!Number.isFinite(p.lat)||list.some(x=>Math.abs(x.lon-p.lon)<.03&&Math.abs(x.lat-p.lat)<.03))return;list.push({...p,id:p.id||'show_'+issue.n+'_'+list.length,issue:issue.n,date:p.date||issue.to});};
+  const site=s=>({...s,title:s.name,text:({construction:'Работы начались.',working:'Предприятие введено в работу.',restored:'Восстановление завершено.',damaged:'Работа ограничена повреждениями.'})[s.state]||'Состояние проекта изменилось.',site:true,icon:'factory'});
+  if(issue.aiPlaces){for(const s of issue.siteEvents||[])add(site(s));
+   for(const id of issue.marks||[])add((G.marks||[]).find(m=>m.id===id));
+   for(const e of (issue.events||[]).filter(e=>e.place).sort((a,b)=>(b.imp||1)-(a.imp||1)))add(this.aiPlace(e,issue));return list.slice(0,4);}
   for(const s of issue.siteEvents||[])add({...s,title:s.name,text:({construction:'Работы начались.',working:'Предприятие введено в работу.',restored:'Восстановление завершено.',damaged:'Работа ограничена повреждениями.'})[s.state]||'Состояние проекта изменилось.',site:true,icon:'factory'});
   for(const s of issue.strikes||[])if(s.success){const t=Front.find(s.place);if(t)add({...t,title:'Удар: '+s.place,text:s.text||'Поражение целей зарегистрировано.',icon:'war',engine:'strike',tag:s.by,strikeRef:issue.strikes.indexOf(s)});}
   for(const f of (issue.front||[]).filter(f=>['captured','encircled'].includes(f.state))){const t=Front.find(f.n);if(t)add({...t,title:f.state==='captured'?'Контроль: '+f.n:'Окружение: '+f.n,text:f.state==='captured'?'Контроль над населённым пунктом изменился.':'Сухопутная связь гарнизона с тылом перерезана.',icon:'capture',tag:f.by,date:f.date});}
