@@ -10,7 +10,9 @@ const Narrator={
   if(!iss||!Array.isArray(iss.events))return 0;let fixed=0;const me=G.player,en=new Set(Game.enemies(me));
   for(const e of iss.events){
    if(!e.world)continue;const all=(e.title||'')+'. '+(e.text||'');
-   if(typeof Zone!=='undefined'&&this.repairClaim.test(all)){
+   // 2.0 beta 22 (party on beta 21: Warsaw's repair corridor for ВСУ hardware
+   // became «Киев: район в окружении» at Warsaw): no engine rewrite of the AI-host's news.
+   if(!iss.aiPlaces&&typeof Zone!=='undefined'&&this.repairClaim.test(all)){
     const t=TurnFlow.targets(all).map(t=>({t,z:Zone.of(t,Operations.owner(t)||me)})).find(x=>x.z==='encircled');
     if(t){e.reportedTitle=e.reportedTitle||e.title;e.title=t.t.name+': район в окружении';e.text=Zone.repairText('encircled',true)+' '+this.keep(e.text,s=>!this.repairClaim.test(s));fixed++;}
    }
@@ -175,6 +177,9 @@ const Narrator={
   for(const w of (G.wars||[]).filter(w=>w.start>iss.from&&w.start<=iss.to))rows.push(`Новая война: ${w.name}.`);
   for(const p of (G.pacts||[]).filter(p=>p.date===iss.to))rows.push(`Договор: ${p.parties.map(t=>Game.cn(t)).join(' — ')}: ${clip(p.text,160)}.`);
   for(const p of iss.procDone||[])rows.push(`Процесс «${clip(p.title,120)}»: ${({done:'завершён',failed:'провален',cancelled:'отменён'})[p.status]||p.status}${p.note?' — '+clip(p.note,160):''}.`);
+  // 2.0 beta 22: approved plans in progress — the chronicle may tell of them.
+  const plans=typeof Answers!=='undefined'&&Answers.progress?Answers.progress(iss):[];
+  if(plans.length)rows.push('ПЛАНЫ ИГРОКА В РАБОТЕ (утверждены; можно рассказать о ходе подготовки, без выдуманных итогов): '+plans.join(' '));
   const progs=(G.procs||[]).filter(p=>p.owner===me).slice(0,8);
   if(progs.length)rows.push('ДОЛГИЕ ДЕЛА ИГРОКА: '+progs.map(p=>`«${clip(p.title,90)}» — ${Math.round(p.progress||0)}%${p.eta?', срок '+p.eta:''}`).join('; ')+'.');
   for(const m of (iss.military||[]).filter(x=>x.tag===me).slice(0,6))rows.push(`Развитие армии: ${String(Military.labels?.[m.kind]||m.kind).toLowerCase()} — ${m.from} → ${m.to} из 100.`);

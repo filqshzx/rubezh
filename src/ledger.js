@@ -121,13 +121,29 @@ const Answers={
    const title=Ledger.clip(String(r.title||'').replace(/[.\s]+$/,''),110)||(typeof Intent!=='undefined'&&Intent.eventTitle&&iss.orderDecisions?.[n-1]?.goal?Intent.eventTitle(iss.orderDecisions[n-1].goal):'')||this.label(acts[n-1]);
    iss.events.push({date:Ledger.day(r.date)&&r.date>=iss.from&&r.date<=iss.to?r.date:iss.to,title,text,tags:[G.player],imp:2,orders:[n],orderCard:true,...(r.place?{place:r.place}:{}),...(iss.strikeDetails&&iss.orderDecisions?.[n-1]?.kind==='strike'?{details:iss.strikeDetails}:{})});k++;}
   if(k)iss.events.sort((a,b)=>String(a.date).localeCompare(String(b.date)));return k;},
+ // 2.0 beta 22 (party on beta 21: «подготовить морской десант в Одессу» was
+ // approved, and the next turn said nothing — the engine spoke only when a
+ // stage was over): every approved plan of the player, every turn — what was
+ // done in the period and how much is left.
+ progress(iss){if(typeof WorldSim==='undefined'||!WorldSim.ensure)return [];const out=[],from=iss?.from||'',to=iss?.to||G.date;
+  for(const p of WorldSim.ensure().projects||[]){if(p.owner!==G.player||!p.steps?.length||p.status==='cancelled')continue;
+   const done=p.steps.filter(s=>s.completed&&s.completed>from&&s.completed<=to).map(s=>'завершён этап «'+Ledger.clip(s.title,120)+'»');
+   if(p.status==='completed'){if(done.length)out.push(`«${Ledger.clip(p.title,140)}» — ${done.join(', ')}; программа выполнена полностью.`);continue;}
+   if(p.status==='waiting'&&!p.index&&p.proposal)continue;
+   const s=p.steps[p.index];if(!s)continue;const n=p.steps.length,el=Math.floor(s.elapsed||0),left=Math.max(0,Math.ceil(s.days-(s.elapsed||0))),rest=p.steps.slice(p.index+1).reduce((a,x)=>a+(x.days||0),0);
+   const now=p.status==='waiting'?`этап ${p.index+1} из ${n} «${Ledger.clip(s.title,120)}» ждёт вашего решения`
+    :p.status==='blocked'?`этап ${p.index+1} из ${n} «${Ledger.clip(s.title,120)}» задержан${p.blocked?': '+Ledger.clip(p.blocked,160):''}`
+    :`идёт этап ${p.index+1} из ${n} «${Ledger.clip(s.title,120)}»: ${el} из ${s.days} дн., осталось ~${left} дн.`+(rest?`; до конца программы ~${left+rest} дн.`:'');
+   out.push(`«${Ledger.clip(p.title,140)}» — ${[...done,now].join('; ').replace(/[.\s]+$/,'')}.`);}
+  return out.slice(0,6);},
  // One advisor message at the end of the turn: every order, its outcome and the next step.
  report(iss,intro){if(!iss||!G.threads?.adv)return null;const acts=iss.acts||[],rows=[],seen=new Set();
   for(const r of (iss.results||[]).slice().sort((a,b)=>(a.n||0)-(b.n||0))){const n=+r?.n;if(!n||!acts[n-1]||seen.has(n))continue;seen.add(n);
    const said=this.body(r.advice||r.text);if(!said)continue;rows.push(`${rows.length+1}. «${this.label(acts[n-1])}» — ${this.okWord(r.ok)}. ${Ledger.clip(said,420)}`);}
-  if(!rows.length)return null;const head=Ledger.clip(String(intro||'').trim(),600);
+  const plans=this.progress(iss);if(!rows.length&&!plans.length)return null;const head=Ledger.clip(String(intro||'').trim(),600);
   // 2.0 beta 21: the map of the period and the affairs the chronicle left out, one line each.
   const tail=[iss.frontDigest?'Карта за период: '+Ledger.clip(iss.frontDigest,500):'',...(iss.asides||[]).map(s=>'Также: '+s)].filter(Boolean);
-  const text=(head.length>=20?head+'\n\n':'Доклад по вашим приказам за период:\n')+rows.join('\n')+(tail.length?'\n\n'+tail.join('\n'):'');
+  const body=rows.length?(head.length>=20?head+'\n\n':'Доклад по вашим приказам за период:\n')+rows.join('\n'):(head.length>=20?head:'Доклад за период: новых приказов не было.');
+  const text=body+(plans.length?'\n\nИдёт по утверждённым планам:\n'+plans.map(s=>'— '+s).join('\n'):'')+(tail.length?'\n\n'+tail.join('\n'):'');
   return Game.post('adv','ADV',text,true,{report:{issue:iss.n}});}
 };

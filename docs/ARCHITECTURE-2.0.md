@@ -86,6 +86,12 @@
 - `Game.placeOf` — поле `place` событий, результатов и `rewrites`; `Experience.aiPlace` при `iss.aiPlaces`; `Experience.stops` — места ИИ и метки ИИ. `G.aiMarks` (с первого хода в два шага): `Combat.sync` не ставит меток боёв и не снимает меток ИИ, `Intelligence.publish` не ставит меток ударов, а привязывает метку ИИ (≤15 км) к записи удара (`engine:'strike'`, `strikeRef`).
 - `Answers.link/similar` — карточки движка с `order` (текст приказа) и похожие заметки ИИ закрывают ответ на приказ.
 
+## 2.0 beta 22: подписи и ход планов
+
+- `Narrator.sanitize`: правило «ремонт в окружении» не трогает выпуск с `iss.aiPlaces`.
+- `MapV.labelClusters()` — подписи последних четырёх выпусков в радиусе 20 px (30 px в режиме плеера) — одна точка, ведущая подпись — самая новая, «+N»; `MapV.pickLabel(x,y)` — псевдометка `labelCluster` со списком `list` для `UI.markPop`. Подписи хранят `date`.
+- `Answers.progress(iss)` (ledger.js) — строки по программам игрока (`WorldSim`): этап, дни, остаток, завершённые за период этапы. `Answers.report` добавляет их блоком «Идёт по утверждённым планам» и выходит без приказов; `Narrator.sheet` — строка «ПЛАНЫ ИГРОКА В РАБОТЕ».
+
 ## Совместимость
 
 Старые сохранения загружаются: новые поля (`G.journal`, `G.front.weekPlan`, `issue.journal`, `issue.plan`, `project.proposal`) необязательны. Кадры анимации фронта (`G.front._anim`) больше не пишутся в файл сохранения.

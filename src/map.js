@@ -69,14 +69,31 @@ const MapV={
   },
   // Постоянные подписи событий на карте (в духе Pax Historia): карта — летопись.
   // В режиме плеера — крупные серифные подписи с плавным появлением.
-  drawChronLabels(c){ if(!G) return; const issues=(G.issues||[]).slice(-4), n=G.issues.length; const now=performance.now(); c.save(); c.textAlign='center';
-    for(let k=0;k<issues.length;k++){ const iss=issues[k];
-      for(const l of (iss.labels||[])){
-        const [x,y]=this.markPos(l); if(x<-120||y<-40||x>this.W+120||y>this.H+40) continue;
-        const recent=n-iss.n<=2;
-        const born=l.born?Math.min(1,(now-l.born)/700):1;
-        const alpha=(l.born?born:(recent?0.95:0.45)); if(alpha<=0.02) continue;
-        const txt=String(l.title).length>46?String(l.title).slice(0,44)+'…':String(l.title);
+  // 2.0 beta 22 (party on beta 21: «Анкара готовится к открытию коридоров…»
+  // over another Ankara story): labels at one place are one point — the newest
+  // title and «+N»; a click lists them all.
+  labelClusters(){ if(!G) return []; const issues=(G.issues||[]).slice(-4), n=G.issues.length, now=performance.now(), R=this.chronMode?30:20, out=[];
+    for(const iss of issues) for(const l of (iss.labels||[])){
+      const [x,y]=this.markPos(l); if(x<-120||y<-40||x>this.W+120||y>this.H+40) continue;
+      // a «born» time from an earlier session (save loaded) is not a fade-in: the label used to stay hidden.
+      const recent=n-iss.n<=2, age=l.born?now-l.born:-1, alpha=(recent?0.95:0.45)*(age>=0&&age<700?age/700:1); if(alpha<=0.02) continue;
+      const it={l,iss,x,y,alpha}; let cl=out.find(q=>Math.hypot(q.x-x,q.y-y)<R); if(!cl){ cl={x,y,items:[]}; out.push(cl); } cl.items.push(it); }
+    const order=(a,b)=>b.iss.n-a.iss.n||(b.l.born||0)-(a.l.born||0);
+    for(const cl of out){ cl.items.sort(order); const lead=cl.items[0]; cl.x=lead.x; cl.y=lead.y; cl.lead=lead; }
+    // Labels whose texts would overlap are one point too: the newest keeps its place.
+    const fs=this.chronMode?9.6:6.4,hh=this.chronMode?20:13,mc=this.fctx&&this.fctx.measureText?this.fctx:null; if(mc){ mc.save(); mc.font=this.chronMode?'700 18px Georgia,"Times New Roman",serif':'700 11px Inter,system-ui,sans-serif'; }
+    const box=cl=>{ const t=String(cl.lead.l.title).length>46?String(cl.lead.l.title).slice(0,44)+'…':String(cl.lead.l.title),w=(mc?mc.measureText(t).width:t.length*fs)+(cl.items.length>1?(this.chronMode?40:26):0); return [cl.x-w/2-3,cl.y-16-hh,cl.x+w/2+3,cl.y+6]; };
+    out.sort((a,b)=>order(a.lead,b.lead)); const kept=[];
+    for(const cl of out){ const b=box(cl),hit=kept.find(k=>b[0]<k.b[2]&&b[2]>k.b[0]&&b[1]<k.b[3]&&b[3]>k.b[1]);
+      if(hit){ hit.cl.items.push(...cl.items); hit.cl.items.sort(order); hit.cl.near=true; } else kept.push({cl,b}); }
+    if(mc) mc.restore(); return kept.map(k=>k.cl); },
+  pickLabel(mx,my){ let best=null,bd=14; for(const cl of this.labelClusters()){ const d=Math.hypot(cl.x-mx,cl.y-my); if(d<bd){bd=d;best=cl;} } if(!best) return null;
+    const lead=best.lead.l,many=best.items.length>1;
+    return {id:'labels_'+best.lead.iss.n+'_'+Math.round(best.x)+'_'+Math.round(best.y),title:many?`${best.near?'Здесь и рядом':'Здесь'} ${best.items.length} ${best.items.length<5?'события':'событий'}`:lead.title,text:best.items.map(q=>D.ru(q.l.date||q.iss.to)+' — '+q.l.title).join(' · '),lon:lead.lon,lat:lead.lat,date:lead.date||best.lead.iss.to,issue:best.lead.iss.n,icon:'politics',labelCluster:true,list:many?best.items.map(q=>D.ru(q.l.date||q.iss.to)+' — '+q.l.title):null}; },
+  drawChronLabels(c){ if(!G) return; c.save(); c.textAlign='center';
+    for(const cl of this.labelClusters()){ const {l,x,y,alpha}=cl.lead;
+      {
+        const more=cl.items.length-1,base=String(l.title).length>46?String(l.title).slice(0,44)+'…':String(l.title),txt=more?base+'  +'+more:base;
         c.font=this.chronMode?'700 18px Georgia,"Times New Roman",serif':'700 11px Inter,system-ui,sans-serif';
         const w=c.measureText(txt).width;
         // точка-якорь на месте события, окрашена по стороне
