@@ -7,7 +7,7 @@ const read = file => fs.readFileSync(path.join(root, 'src', file), 'utf8');
 const groups = [
   [['geo.js'], 18, 'Портреты и фотографии'],
   [['img.js'], 42, 'Страны, города и линия фронта'],
-  [['data.js','leaders_data.js','front_data.js','terrain_data.js','rivers_data.js','military.js','frontline_realism.js','frontage.js','surface.js','combat.js','front.js','infra_data.js','zone.js','infra.js','operations.js','enemyai.js','maneuvers.js','wareconomy.js','mood.js','economy.js','strategy.js','intelligence.js','reports.js','turnflow.js','narrator.js','history.js','deals.js','blockade.js','ledger.js','formations.js','orders.js','tempo.js'], 64, 'Логика игры и ИИ'],
+  [['data.js','stance_data.js','leaders_data.js','front_data.js','terrain_data.js','rivers_data.js','military.js','frontline_realism.js','frontage.js','surface.js','combat.js','front.js','infra_data.js','zone.js','infra.js','operations.js','enemyai.js','maneuvers.js','wareconomy.js','mood.js','economy.js','strategy.js','intelligence.js','reports.js','turnflow.js','narrator.js','history.js','deals.js','blockade.js','ledger.js','formations.js','orders.js','tempo.js'], 64, 'Логика игры и ИИ'],
   [['ai.js','game.js','routes.js','worldsim.js','intent.js','worldprojects.js','experience.js','earcut.js','maptheme.js','gl.js','map.js','bridges.js','sound.js','strike_models.js','strikefx.js','overview.js','briefing.js','corpus.js','ui.js','typing.js'], 80, 'Подготовка карты'],
 ];
 const scripts = groups.map(([files, progress, label]) =>

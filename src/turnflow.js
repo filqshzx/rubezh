@@ -1031,6 +1031,7 @@ const TurnFlow={
    if(typeof Narrator!=='undefined'){try{iss.narration=await Narrator.write(iss,progress);}catch(e){console.warn('Narrator',e);}}
    // 2.0 beta 20: no repeated world topics; every order answered in the
    // chronicle and in the advisor's report; the hidden ledger remembers.
+   if(typeof Narrator!=='undefined'&&Narrator.regionClaims){try{Narrator.regionClaims(iss);if(d&&typeof d.advisor_report==='string')d.advisor_report=Narrator.fixRegions(d.advisor_report);}catch(e){console.warn('regions',e);}}
    if(typeof Ledger!=='undefined'){try{Ledger.dedupe(iss);Answers.cards(iss);Ledger.apply(d.ledger,iss);Ledger.orders(iss);Ledger.remember(iss);Answers.report(iss,d.advisor_report);}catch(e){console.warn('Ledger',e);}}
    // 2.0 beta 18: a plan the player asked for waits for his word in the advisor's chat.
    if(typeof WorldSim!=='undefined'&&WorldSim.requestApprovals){try{WorldSim.requestApprovals(iss);}catch(e){console.warn('approvals',e);}}

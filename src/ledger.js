@@ -142,7 +142,7 @@ const Answers={
    const said=this.body(r.advice||r.text);if(!said)continue;rows.push(`${rows.length+1}. «${this.label(acts[n-1])}» — ${this.okWord(r.ok)}. ${Ledger.clip(said,420)}`);}
   const plans=this.progress(iss);if(!rows.length&&!plans.length)return null;const head=Ledger.clip(String(intro||'').trim(),600);
   // 2.0 beta 21: the map of the period and the affairs the chronicle left out, one line each.
-  const tail=[iss.frontDigest?'Карта за период: '+Ledger.clip(iss.frontDigest,500):'',...(iss.asides||[]).map(s=>'Также: '+s)].filter(Boolean);
+  const tail=[iss.frontDigest?'Карта за период: '+Ledger.clip(iss.frontDigest,500):'',iss.morale?.length&&typeof Mood!=='undefined'?'Боевой дух: '+iss.morale.map(m=>`${m.tag===G.player?'наши войска':Game.cn(m.tag)} — ${m.delta<0?'упал':'вырос'}, теперь ${Mood.armyWord(m.v)} (${Ledger.clip(m.why,160)})`).join('; ')+'.':'',...(iss.asides||[]).map(s=>'Также: '+s)].filter(Boolean);
   const body=rows.length?(head.length>=20?head+'\n\n':'Доклад по вашим приказам за период:\n')+rows.join('\n'):(head.length>=20?head:'Доклад за период: новых приказов не было.');
   const text=body+(plans.length?'\n\nИдёт по утверждённым планам:\n'+plans.map(s=>'— '+s).join('\n'):'')+(tail.length?'\n\n'+tail.join('\n'):'');
   return Game.post('adv','ADV',text,true,{report:{issue:iss.n}});}

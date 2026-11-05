@@ -131,6 +131,28 @@ const Mood = {
       issue.mood.push({tag, ap: +ap.toFixed(2), st: +st.toFixed(2)});
     }
   },
+  // 2.0 beta 23 (party on beta 22: the player had to write «для полной
+  // деморализации ВСУ» himself): the morale of an army, -25…+25, fading by
+  // 15% a week. It moves the front: the attacker's advance and the
+  // defender's resistance.
+  army(tag, date = G.date) { const r = G.morale && G.morale[tag]; if (!r) return 0; const w = Math.max(0, D.diff(r.date, date)) / 7; return +(r.v * Math.pow(0.85, w)).toFixed(2); },
+  armyApply(list, issue) {
+    if (!Array.isArray(list) || !issue) return [];
+    const out = [], seen = new Set();
+    for (const x of list.slice(0, 6)) {
+      const tag = x && Game.tag(x.tag), d = parseFloat(x && x.delta);
+      if (!tag || !isFinite(d) || !d || seen.has(tag) || !String(x.why || '').trim()) continue;
+      seen.add(tag); const delta = Math.max(-12, Math.min(12, d)), v = Math.max(-25, Math.min(25, this.army(tag, issue.to) + delta));
+      (G.morale = G.morale || {})[tag] = {v: +v.toFixed(2), date: issue.to, why: String(x.why).slice(0, 200)};
+      out.push({tag, delta: +delta.toFixed(1), v: +v.toFixed(1), why: String(x.why).slice(0, 200), n: +x.n || null});
+    }
+    if (out.length) issue.morale = out;
+    return out;
+  },
+  armyWord(v) { return v <= -15 ? 'сломлен' : v <= -7 ? 'сильно подорван' : v <= -2.5 ? 'подорван' : v >= 15 ? 'очень высок' : v >= 7 ? 'заметно поднят' : v >= 2.5 ? 'поднят' : 'обычный'; },
+  armyFactor(by, def, date = G.date) { return 1 + (this.army(by, date) - this.army(def, date)) / 100 * 0.5; },
+  armyBrief(date = G.date) { const rows = Object.keys(G.morale || {}).map(t => ({t, v: this.army(t, date)})).filter(x => Math.abs(x.v) >= 2.5);
+    return rows.length ? 'БОЕВОЙ ДУХ АРМИЙ (влияет на продвижение и оборону): ' + rows.map(x => `${Game.cn(x.t)} — ${this.armyWord(x.v)} (${G.morale[x.t].why})`).join('; ') + '.' : ''; },
   // Prompt line. Never includes numbers.
   brief(tag = G.player) {
     const t = this.text(tag);

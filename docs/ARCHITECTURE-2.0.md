@@ -92,6 +92,13 @@
 - `MapV.labelClusters()` — подписи последних четырёх выпусков в радиусе 20 px (30 px в режиме плеера) — одна точка, ведущая подпись — самая новая, «+N»; `MapV.pickLabel(x,y)` — псевдометка `labelCluster` со списком `list` для `UI.markPop`. Подписи хранят `date`.
 - `Answers.progress(iss)` (ledger.js) — строки по программам игрока (`WorldSim`): этап, дни, остаток, завершённые за период этапы. `Answers.report` добавляет их блоком «Идёт по утверждённым планам» и выходит без приказов; `Narrator.sheet` — строка «ПЛАНЫ ИГРОКА В РАБОТЕ».
 
+## 2.0 beta 23: лидеры, последствия, области
+
+- `stance_data.js`: `STANCE[страна][RUS|UKR]` и `Stance.of/rule` — в чате (участники, правило тона) и в `Narrator.sheet` («ЛИЧНЫЕ СООБЩЕНИЯ ЛИДЕРОВ ИГРОКУ НЕДАВНО»).
+- `Game.stems/likeness/echoes/hasEcho` — последние сообщения лидера, надоевшие обороты (пары слов, звучавшие не раз), повтор (≥0.6) — вторая попытка; письма `messages` с повтором не отправляются.
+- `Mood.army/armyApply/armyFactor/armyBrief/armyWord`, поле `morale` в ответе движка; `Strategy.movement().morale` входит в множитель продвижения.
+- `Narrator.share/partial/fixRegions/regionClaims` — доля контроля области в итогах и смягчение «полностью» (<95%) в текстах выпуска и докладе советника.
+
 ## Совместимость
 
 Старые сохранения загружаются: новые поля (`G.journal`, `G.front.weekPlan`, `issue.journal`, `issue.plan`, `project.proposal`) необязательны. Кадры анимации фронта (`G.front._anim`) больше не пишутся в файл сохранения.

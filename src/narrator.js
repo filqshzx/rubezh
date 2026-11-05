@@ -105,6 +105,19 @@ const Narrator={
  PLAN:'план готов — штаб подготовил план и передал его игроку на утверждение (советник попросит дать добро в чате); неотложные меры, которых прямо требует приказ (например, «стабилизировать экономику»), уже приняты — назови их конкретно (кто, что сделал, первый результат); ok "успех"',
  RUNNING:'исполняется — мера введена и действует, эффект нарастает со временем (этапы и сроки — в фактах)',
  DEV:['technology','adaptation','training','logistics','military_production'],
+ // Share of a front region held by the side of a tag (allies included), or null.
+ share(id,tag){if(typeof Front==='undefined'||!Front.has?.(id))return null;const side=Front.side(tag),sh=Front.shares(id);if(!sh.length)return null;return sh.filter(x=>side.has(x.tag)).reduce((n,x)=>n+x.p,0);},
+ partial(me){if(typeof Front==='undefined'||!Front.F?.regs)return [];return Front.F.regs.map(id=>{const s=this.share(id,me);return s!=null&&s>=0.05&&s<0.95?{id,name:Game.regById[id]?.n||id,p:Math.round(s*100)}:null;}).filter(Boolean).sort((a,b)=>b.p-a.p);},
+ // «Черниговская область полностью перешла…» while a part is still the enemy's: softened.
+ fixRegions(text){if(!text||typeof Front==='undefined'||!Front.F?.regs)return text;let out=String(text);
+  for(const id of Front.F.regs){const r=Game.regById[id];if(!r||!/област|кра[йя]|республик/i.test(r.n))continue;const stem=r.n.split(/\s+/)[0].replace(/(ая|ий|ой|ое)$/,'');if(stem.length<5||!out.includes(stem))continue;
+   const sh=Front.shares(id);if(!sh.length||sh[0].p>=0.95)continue;const side=Front.side(sh[0].tag),top=sh.filter(x=>side.has(x.tag)).reduce((n,x)=>n+x.p,0);if(top>=0.95)continue;
+   out=out.split(/(?<=[.!?…])\s+/).map(s=>{if(!s.includes(stem)||!/полност|целиком|вс[яюей]\s+(?:территори|област)|зачищен/i.test(s))return s;
+    const whole=/[Вв]ся территория|всю территорию|(?<![А-Яа-яЁё])[Вв]ся\s+\S+\s+област/.test(s);
+    return s.replace(/Вся территория/g,'Большая часть территории').replace(/вся территория/g,'большая часть территории').replace(/всю территорию/g,'большую часть территории').replace(/(?<![А-Яа-яЁё])Вся\s+(?=\S+\s+област)/g,'Большая часть ').replace(/(?<![А-Яа-яЁё])вся\s+(?=\S+\s+област)/g,'большая часть ').replace(/полностью\s+/g,whole?'':'в основном ').replace(/целиком\s+/g,whole?'':'в основном ').replace(/\s*полностью(?![А-Яа-яЁё])/g,'').replace(/(?<![А-Яа-яЁё])зачищен(а|о|ы)?(?![А-Яа-яЁё])/g,(m,e)=>'в основном зачищен'+(e||'')).replace(/в основном\s+в основном/g,'в основном');}).join(' ');}
+  return out;},
+ regionClaims(iss){if(!iss)return 0;let n=0;const fix=(o,k)=>{if(o&&typeof o[k]==='string'){const v=this.fixRegions(o[k]);if(v!==o[k]){o[k]=v;n++;}}};
+  for(const e of iss.events||[]){fix(e,'title');fix(e,'text');}for(const r of iss.results||[]){fix(r,'title');fix(r,'text');fix(r,'advice');}fix(iss,'head');return n;},
  sheet(iss){
   const me=G.player,side=Front.side(me),clip=(s,k=420)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>k?s.slice(0,k-1)+'…':s;},rows=[],short=s=>s?s.slice(8,10)+'.'+s.slice(5,7):'';
   const who=t=>t===me?'ваши войска':({RUS:'ВС РФ',UKR:'ВСУ',DPR:'ДНР',LPR:'ЛНР'})[t]||Game.cn(t);
@@ -156,7 +169,13 @@ const Narrator={
   const cut=G.front?.cut||{};if(Object.keys(cut).length){const cell=t=>Front.cellOf(t[1],t[2]),names=[...new Set(Front.F.towns.filter(t=>t[3]>=3000&&cut[cell(t)]!=null&&side.has(G.front.tags[Front.own[cell(t)]])).sort((a,b)=>b[3]-a[3]).map(t=>t[0]))];
    if(names.length)rows.push(`Отрезаны от своих (котёл): ${names.slice(0,12).join(', ')}${names.length>12?` и ещё ${names.length-12}`:''} — пока держатся; без деблокады будут потеряны.`);}
   for(const m of iss.maneuvers||[])if(m.anchor)rows.push(`Манёвр у ${m.anchor}: ${m.complete?'завершён':'продолжается'}${m.isolatedKm2?`, отрезано около ${m.isolatedKm2} км²`:''}.`);
-  for(const t of iss.terr||[])rows.push(`Регион ${Game.regById[t.id]?.n||t.id} перешёл под контроль: ${Game.cn(t.to)}.`);
+  // 2.0 beta 23 (party on beta 22: «Черниговская область полностью зачищена»
+  // at 57%): a region changes hands at half its land — the share goes with it.
+  for(const t of iss.terr||[]){const sh=this.share(t.id,t.to);rows.push(`Регион ${Game.regById[t.id]?.n||t.id} перешёл под контроль: ${Game.cn(t.to)}${sh!=null&&sh<0.95?` — у этой стороны около ${Math.round(sh*100)}% территории области, остальное держит противник; не пиши «полностью», «вся область», «зачищена»`:''}.`);}
+  // 2.0 beta 23: the morale of the armies — what moved it in the period.
+  if(iss.morale?.length&&typeof Mood!=='undefined')rows.push('БОЕВОЙ ДУХ ЗА ПЕРИОД (опиши словами, без чисел): '+iss.morale.map(m=>`${who(m.tag)} — ${m.delta<0?'упал':'вырос'} (${clip(m.why,160)}), теперь ${Mood.armyWord(m.v)}`).join('; ')+'.');
+  const part=this.partial(me).slice(0,12);
+  if(part.length)rows.push('ОБЛАСТИ ПОД ЧАСТИЧНЫМ КОНТРОЛЕМ (доля вашей стороны; «полностью» и «вся область» — только от 95%): '+part.map(x=>`${x.name} — ${x.p}%`).join('; ')+'.');
   // Strikes and the strike stock.
   const strikes=(iss.strikes||[]).filter(s=>s&&!s.error);
   if(strikes.length){rows.push('УДАРЫ ЗА ПЕРИОД:');for(const s of strikes.slice(0,14)){const name=String(s.targetName||s.name||'цель'),place=s.place||'';rows.push(`- ${Game.cn(s.by)} → ${name}${place&&!name.includes(place)?' ('+place+')':''}: ${s.success?'цель поражена':'поражение не подтверждено (ПВО, РЭБ, промахи)'}${s.date?' · '+short(s.date):''}.`);}}
@@ -186,6 +205,11 @@ const Narrator={
   // 2.0 beta 18: the player's own designs, by name, for the front report.
   const designs=(iss.developmentProjects||[]).filter(p=>p.tag===me&&p.kind==='technology'&&['trials','introduction','deployed'].includes(p.stage)).slice(0,4);
   if(designs.length)rows.push('РАЗРАБОТКИ ИГРОКА В ВОЙСКАХ: '+designs.map(p=>`«${p.name}» — ${p.type} (${p.stage==='deployed'?'на вооружении':'испытывается в войсках'})`).join('; ')+'. Их можно упомянуть в сводке с фронта — где и против чего применяли, — не приписывая им взятий сверх итогов.'+(designs.some(p=>Military.controversial&&Military.controversial(p))?' Спорные образцы мир осуждает: отрази реакцию.':''));
+  // 2.0 beta 23: what the leaders have lately written to the player — a new
+  // message says something new and answers the player, without worn phrases.
+  const letters=Object.values(G.threads||{}).filter(t=>t.id!=='adv'&&t.members?.length===1&&t.msgs?.length).map(t=>{const c=t.members[0],own=t.msgs.filter(m=>m.from===c).slice(-4),last=own.at(-1),me=t.msgs.filter(m=>m.from==='ME').at(-1);if(!last||last.date<iss.from&&D.diff(last.date,iss.from)>60)return null;const worn=Game.echoes?Game.echoes(own.map(m=>m.text)):[];
+   return `${Game.cn(c)}: последнее — «${clip(last.text,220)}»${me&&me.date>=last.date?'; игрок ответил: «'+clip(me.text,200)+'»':''}${worn.length?'; надоевшие обороты: '+worn.map(e=>'«'+e.text+'»').join(', '):''}${typeof Stance!=='undefined'&&STANCE[c]?.[G.player]?'; отношение к игроку: '+clip(STANCE[c][G.player],260):''}`;}).filter(Boolean).slice(0,8);
+  if(letters.length)rows.push('ЛИЧНЫЕ СООБЩЕНИЯ ЛИДЕРОВ ИГРОКУ НЕДАВНО (новое сообщение той же страны — только с новым содержанием, с учётом ответа игрока и отношения страны к нему; без надоевших оборотов):\n'+letters.join('\n'));
   // What the game publishes itself: not to be told twice.
   const own=(iss.events||[]).filter(e=>!e.world&&!e.frontVerified&&!e.frontSummary&&!e.strikeVerified),sanctions=own.filter(e=>/санкц/i.test(e.title)&&!e.projectId&&!e.assignmentId),rest=own.filter(e=>!sanctions.includes(e));
   // 2.0 beta 18: the engine's cards are dry templates — the story rewrites them (rewrites, of = number).

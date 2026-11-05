@@ -287,7 +287,8 @@ const Strategy={
   const region=this.region(t),s=this.ensure(),own=this.damage(by,region,date),defender=Operations.owner(t),enemy=this.damage(defender,region,date),load=s.fatigue[by+'|'+region],fatigue=load?Math.max(0,load.value-Math.max(0,D.diff(load.date,date))*.8):0;
   const ops=this.active(by).filter(o=>o.regions.includes(region)||o.targets.some(n=>Front.norm(n)===Front.norm(t.name))),total=this.active(by).reduce((n,o)=>n+o.priority,0),share=ops.length?Math.max(...ops.map(o=>o.priority))/Math.max(1,total):null;
   const allocation=share==null?1:Math.min(1.2,.85+.35*share);
-  return {region,logisticsDamage:+own.logistics.toFixed(3),defenderDisruption:+enemy.logistics.toFixed(3),fatigue:+fatigue.toFixed(1),allocation:+allocation.toFixed(3),share:share==null?null:+share.toFixed(3),multiplier:allocation*(1-own.logistics*.5)*(1+enemy.logistics*.35)*(1-fatigue/100*.45)};
+  const morale=typeof Mood!=='undefined'&&Mood.armyFactor?Mood.armyFactor(by,defender,date):1;
+  return {region,logisticsDamage:+own.logistics.toFixed(3),defenderDisruption:+enemy.logistics.toFixed(3),fatigue:+fatigue.toFixed(1),allocation:+allocation.toFixed(3),share:share==null?null:+share.toFixed(3),morale:+morale.toFixed(3),multiplier:allocation*(1-own.logistics*.5)*(1+enemy.logistics*.35)*(1-fatigue/100*.45)*morale};
  },
  strikes(rows,from,issue){
   const state=this.ensure();issue.strikeResources=[];

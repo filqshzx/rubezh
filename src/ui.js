@@ -68,7 +68,7 @@ const UI={
   renderComposer(){
     const dr=G.drafts;
     $('#dCount').textContent=dr.length?dr.length+' на этот ход':''; if($('#tabLn')) $('#tabLn').textContent=dr.length||''; const da=$('#dockActsN'); if(da) da.textContent=dr.length||'';
-    $('#drafts').innerHTML=dr.length?dr.map((a,i)=>`<div class="draft ${a.k==='ev'?'ev':''}"><div><i>${a.k==='ev'?'Событие в мире':'Приказ'}</i>${esc(this.orderLabel(a.t))}${this.understood(a)}</div><button data-i="${i}" title="Убрать">×</button></div>`).join(''):`<div class="empty">Напишите, что делает ваше правительство. Можно несколько решений за ход — или ничего: мир продолжит жить без вас.</div>`;
+    $('#drafts').innerHTML=dr.length?dr.map((a,i)=>`<div class="draft ${a.k==='ev'?'ev':''}"><div><i>${a.k==='ev'?'Событие в мире':'Приказ'}</i>${esc(this.orderLabel(a.t))}</div><button data-i="${i}" title="Убрать">×</button></div>`).join(''):`<div class="empty">Напишите, что делает ваше правительство. Можно несколько решений за ход — или ничего: мир продолжит жить без вас.</div>`;
     $('#drafts').onclick=e=>{ const b=e.target.closest('button[data-i]'); if(b){ G.drafts.splice(+b.dataset.i,1); Store.auto(); this.renderComposer(); } };
     // «Событие в мире» удалено: события мира генерирует движок мира, игрок
     // действует приказами и дипломатией. Черновики ev остаются только в старых сейвах.
@@ -83,7 +83,8 @@ const UI={
     $('#goBtn').title='Один ход на весь выбранный период: ИИ-штаб принимает решения, игра считает итоги, ИИ пишет выпуск. Ранняя остановка — только в режиме «Следующее крупное событие».';$('#goBtn').onclick=()=>this.go();
   },
   // «Понял так»: штаб показывает, как прочитал приказ, до перехода хода.
-  understood(a){ if(a.k==='ev'||typeof Orders==='undefined') return ''; const p=Orders.of(a); if(!['offensive','encircle','defend','withdraw'].includes(p.kind)) return ''; return `<small class="understood${p.notes.length?' warn':''}">${p.source==='ai'?'Штаб понял так':'Понял так'}: ${esc(p.summary)}${p.notes.length?' '+esc(p.notes.join(' ')):''}${this._interpreting?' <em>уточняется…</em>':''}</small>`; },
+  // 2.0 beta 23: «Штаб понял так» under a draft is gone — the headquarters reads orders well, and the hint misled.
+  understood(){ return ''; },
   async interpretDrafts(){ if(typeof Orders==='undefined'||this._interpreting||!AI.hasKey()||window.AI_MOCK) return; this._interpreting=true; this.renderComposer(); try{ if(await Orders.interpret(G.drafts)) Store.auto(); }finally{ this._interpreting=false; if(this.screen==='game') this.renderComposer(); } },
   async go(){
     if(this.busyOn) return; const t=$('#actIn').value.trim(); if(t){ const a={t,k:'act'}; if(typeof Orders!=='undefined')a.plan=Orders.parse(t); G.drafts.push(a); $('#actIn').value=''; }
