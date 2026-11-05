@@ -6,7 +6,7 @@ const assert=require('assert'),fs=require('fs'),path=require('path'),{pathToFile
   await page.goto(pathToFileURL(process.env.GAME_HTML||path.join(__dirname,'../dist/rubezh2022.html')).href+(mode==='2d'?'?nogl':'?gl=force'));await page.waitForFunction(()=>typeof MapV!=='undefined'&&MapV.items?.length&&!document.querySelector('#boot'));
   await page.evaluate(()=>{
    Game.newGame('RUS','normal');G.jump='w';UI.enterGame();UI.openThread('adv');
-   window.AI_MOCK=async kind=>({model:'offline-advisor',data:kind==='lite'?{replies:[{from:'ADV',text:'Предлагаю подготовить инвестиции в производство. Распоряжение появится ниже — его нужно подтвердить.'}],order_suggestion:{text:'Инвестировать в производство'}}:{front:[],events:[],results:[]}});
+   window.AI_MOCK=async (kind,q)=>({model:'offline-advisor',data:/главный советник/.test(q?.system||'')?{replies:[{from:'ADV',text:'Предлагаю подготовить инвестиции в производство. Распоряжение появится ниже — его нужно подтвердить.'}],order_suggestion:{text:'Инвестировать в производство'}}:{front:[],events:[],results:[]}});
   });
   await page.locator('#cIn').fill('Подготовьте инвестиции в производство');await page.locator('#cSend').click();await page.waitForSelector('[data-advisor-order]:not([disabled])');
   assert.equal(await page.evaluate(()=>G.drafts.length),0);assert((await page.locator('.advisor-order').innerText()).includes('Инвестировать в производство'));

@@ -116,6 +116,28 @@ const Narrator={
     const whole=/[Вв]ся территория|всю территорию|(?<![А-Яа-яЁё])[Вв]ся\s+\S+\s+област/.test(s);
     return s.replace(/Вся территория/g,'Большая часть территории').replace(/вся территория/g,'большая часть территории').replace(/всю территорию/g,'большую часть территории').replace(/(?<![А-Яа-яЁё])Вся\s+(?=\S+\s+област)/g,'Большая часть ').replace(/(?<![А-Яа-яЁё])вся\s+(?=\S+\s+област)/g,'большая часть ').replace(/полностью\s+/g,whole?'':'в основном ').replace(/целиком\s+/g,whole?'':'в основном ').replace(/\s*полностью(?![А-Яа-яЁё])/g,'').replace(/(?<![А-Яа-яЁё])зачищен(а|о|ы)?(?![А-Яа-яЁё])/g,(m,e)=>'в основном зачищен'+(e||'')).replace(/в основном\s+в основном/g,'в основном');}).join(' ');}
   return out;},
+ // 2.0 beta 24 (save of 2024-11-10: the advisor called the south of the Odesa
+ // region «полностью под нашим контролем» — Измаил, Килия, Белгород-Днестровский
+ // were Ukrainian): who holds what, for the advisor chat, from the map.
+ holds(me){if(typeof Front==='undefined'||!Front.ready||!Front.ready())return '';const F=Front,side=F.side(me),en=new Set(Game.enemies(me)),tg=G.front.tags,rows=[];
+  const part=this.partial(me).slice(0,10),ids=new Set(part.map(x=>x.id)),towns={};
+  for(const q of F.F.towns){if(q[3]<10000)continue;const c=Combat.anchor({lon:q[1],lat:q[2]});if(c<0)continue;const id=F.F.regs[F.reg[c]];if(!ids.has(id))continue;const o=tg[F.own[c]];if(!o||side.has(o))continue;(towns[id]=towns[id]||[]).push([q[3],q[0]]);}
+  for(const x of part)rows.push(`- ${x.name}: у нас около ${x.p}%${towns[x.id]?.length?`; противник держит ${towns[x.id].sort((a,b)=>b[0]-a[0]).slice(0,8).map(t=>t[1]).join(', ')}`:''}`);
+  for(const t of [me,...en].filter((x,i,a)=>a.indexOf(x)===i&&['RUS','UKR'].includes(x)))for(const p of (Combat.detached?Combat.detached(t):[]))if(p.towns.length)rows.push(`- Оторванная часть (${Game.cn(t)}): ${p.towns.join(', ')} — ${p.supplied?'снабжение идёт через соседей — '+p.via.map(x=>Game.cn(x)).join(', '):'без снабжения'}${p.closed.length?` (${p.closed.map(x=>Game.cn(x)).join(', ')} не пропускает)`:''}`);
+  const st={encircled:[],assault:[]},cache={};for(const o of G.front.objectives||[]){if(!side.has(o.by))continue;const s=Combat.state(o,o.by,cache);if(s&&st[s.status]&&!st[s.status].includes(o.name))st[s.status].push(o.name);}
+  if(st.encircled.length)rows.push(`- В окружении, но НЕ взяты: ${st.encircled.slice(0,12).join(', ')}`);if(st.assault.length)rows.push(`- Идут бои, НЕ взяты: ${st.assault.slice(0,12).join(', ')}`);
+  const h=typeof Hunt!=='undefined'?Hunt.known():'';if(h)rows.push(`- Розыск: ${h}`);
+  if(!rows.length)return '';
+  return `КТО ЧТО ДЕРЖИТ (по карте на ${G.date}; о контроле над городами и областями говори только по этому блоку и БОЕВОМУ РЕЕСТРУ):\n${rows.join('\n')}\nГород в окружении или под ударом — не взят. «Полностью», «вся область», «под нашим контролем» — только если это так по карте; если не уверен — скажи, что держит противник.`;},
+ // A sentence claiming an enemy-held town as ours is replaced with the map's fact.
+ fixHolds(text,me){if(!text||typeof TurnFlow==='undefined'||typeof Operations==='undefined')return text;const side=Front.side(me);
+  const claim=/(под\s+(?:нашим|полным|нашим\s+полным)\s+контрол|полностью\s+(?:наш|под|зачищ|освобо|взят|контрол)|(?<![\p{L}])взят[аоы]?(?![\p{L}])|взяли|освобожд[её]н|освободили|зачищен|в\s+наших\s+руках|наш[аи]?\s+(?:город|территори))/iu,denied=/(?<![\p{L}])не\s+(?:\S+\s+){0,2}?(?:взят|под|контрол|освобо|зачищ|наш)/iu;
+  return String(text).split(/(?<=[.!?…])\s+/).map(s=>{if(!claim.test(s)||denied.test(s))return s;
+   // «Владимир Владимирович, …» — an address, not the town of Владимир.
+   const m=s.match(/^((?:[А-ЯЁ][а-яё]+\s+)?[А-ЯЁ][а-яё]+(?:ович|евич|ич|овна|евна|ична),\s*)/),pre=m?m[1]:'',body=s.slice(pre.length);let ts=[];try{ts=TurnFlow.targets(body);}catch(_){}
+   const theirs=ts.filter(t=>{const o=Operations.owner(t);return o&&!side.has(o);});if(!theirs.length)return s;
+   const cache={},words=theirs.slice(0,4).map(t=>{const st=Combat.state(t,me,cache);return `${t.name}${st&&st.status==='encircled'?' (в окружении)':''}`;});
+   return `${pre}${pre?'по':'По'} карте ${words.join(', ')} пока держит противник.`;}).join(' ');},
  regionClaims(iss){if(!iss)return 0;let n=0;const fix=(o,k)=>{if(o&&typeof o[k]==='string'){const v=this.fixRegions(o[k]);if(v!==o[k]){o[k]=v;n++;}}};
   for(const e of iss.events||[]){fix(e,'title');fix(e,'text');}for(const r of iss.results||[]){fix(r,'title');fix(r,'text');fix(r,'advice');}fix(iss,'head');return n;},
  sheet(iss){
@@ -174,6 +196,10 @@ const Narrator={
   for(const t of iss.terr||[]){const sh=this.share(t.id,t.to);rows.push(`Регион ${Game.regById[t.id]?.n||t.id} перешёл под контроль: ${Game.cn(t.to)}${sh!=null&&sh<0.95?` — у этой стороны около ${Math.round(sh*100)}% территории области, остальное держит противник; не пиши «полностью», «вся область», «зачищена»`:''}.`);}
   // 2.0 beta 23: the morale of the armies — what moved it in the period.
   if(iss.morale?.length&&typeof Mood!=='undefined')rows.push('БОЕВОЙ ДУХ ЗА ПЕРИОД (опиши словами, без чисел): '+iss.morale.map(m=>`${who(m.tag)} — ${m.delta<0?'упал':'вырос'} (${clip(m.why,160)}), теперь ${Mood.armyWord(m.v)}`).join('; ')+'.');
+  // 2.0 beta 24: detached pieces of land live on the neighbours' transit.
+  for(const t of [me,...Game.enemies(me)].filter((x,i,a)=>a.indexOf(x)===i&&['RUS','UKR'].includes(x))){for(const p of (typeof Combat!=='undefined'&&Combat.detached?Combat.detached(t):[]))if(p.towns.length)rows.push(`ОТОРВАННАЯ ЧАСТЬ (${who(t)}): ${p.towns.join(', ')} — ${p.supplied?'снабжение идёт через соседей — '+p.via.map(x=>Game.cn(x)).join(', ')+'; не пиши «отрезан», «изолирован», «без снабжения»':'без снабжения: соседи ('+p.closed.map(x=>Game.cn(x)).join(', ')+') транзит не пускают'}.`);}
+  if(typeof Hunt!=='undefined')rows.push(...Hunt.sheet(iss));
+  for(const x of iss.transit||[])rows.push(`ТРАНЗИТ: ${Game.cn(x.who)} ${x.allow?'открыла':'закрыла'} военный транзит для ${Game.cn(x.side)} (${clip(x.why,160)}).`);
   const part=this.partial(me).slice(0,12);
   if(part.length)rows.push('ОБЛАСТИ ПОД ЧАСТИЧНЫМ КОНТРОЛЕМ (доля вашей стороны; «полностью» и «вся область» — только от 95%): '+part.map(x=>`${x.name} — ${x.p}%`).join('; ')+'.');
   // Strikes and the strike stock.

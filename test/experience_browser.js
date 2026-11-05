@@ -6,7 +6,7 @@ const assert=require('assert'),fs=require('fs'),path=require('path'),{pathToFile
   await page.goto(pathToFileURL(process.env.GAME_HTML||path.join(__dirname,'../dist/rubezh2022.html')).href+(mode==='2d'?'?nogl':'?gl=force'));await page.waitForFunction(()=>typeof MapV!=='undefined'&&MapV.items?.length&&!document.querySelector('#boot'));
   await page.evaluate(()=>{
    Game.newGame('RUS','normal');G.procs=[];G.jump='w';UI.enterGame();UI.openThread('adv');window.cues=[];const play=Sound.play.bind(Sound);Sound.play=k=>{cues.push(k);return play(k);};
-   window.AI_MOCK=async kind=>({model:'offline-experience',data:kind==='lite'?{replies:[{from:'ADV',text:'Подготовил расширение выпуска. Подтвердите приказ ниже.'}],order_suggestion:{text:'Хочу больше техники'}}:{front:[],events:[],results:[],site_projects:[{n:1,name:'Расширение выпуска техники',place:'Москва',lon:37.62,lat:55.75}]}});
+   window.AI_MOCK=async (kind,q)=>({model:'offline-experience',data:/главный советник/.test(q?.system||'')?{replies:[{from:'ADV',text:'Подготовил расширение выпуска. Подтвердите приказ ниже.'}],order_suggestion:{text:'Хочу больше техники'}}:{front:[],events:[],results:[],site_projects:[{n:1,name:'Расширение выпуска техники',place:'Москва',lon:37.62,lat:55.75}]}});
   });
   assert.equal(await page.locator('#top [data-a="dashboard"]').count(),0);
   await page.locator('#cIn').fill('Нам нужно больше техники');await page.locator('#cSend').click();await page.waitForSelector('[data-advisor-order]:not([disabled])');await page.locator('[data-advisor-order]').click();assert.equal(await page.evaluate(()=>G.drafts[0].t),'Хочу больше техники');

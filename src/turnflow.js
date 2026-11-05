@@ -437,7 +437,10 @@ const TurnFlow={
    if(bad){this.note(null,{kind:'front',what:o.place,asked:'удар из «'+o.from+'»',applied:'удар с ближайшего снабжаемого участка',reason:bad});o.from=null;}
   }
  },
- ledger(){const f=G.front,cache={},seen=new Map();for(const o of f.objectives||[]){const s=Combat.state(o,o.by,cache);if(!s)continue;seen.set(Front.norm(o.name)+'|'+o.by,`${o.name}: фактический владелец ${s.defender}; состояние относительно ${o.by}: ${s.status}`);}return 'БОЕВОЙ РЕЕСТР (единственный источник территориальных фактов, не заменять газетной хроникой):\n'+[...seen.values()].slice(-55).join('\n');},
+ ledger(){const f=G.front,cache={},seen=new Map();for(const o of f.objectives||[]){const s=Combat.state(o,o.by,cache);if(!s)continue;seen.set(Front.norm(o.name)+'|'+o.by,this.ledgerLine(o.name,s));}return 'БОЕВОЙ РЕЕСТР (единственный источник территориальных фактов, не заменять газетной хроникой; «в окружении» — не взят):\n'+[...seen.values()].slice(-55).join('\n');},
+ // 2.0 beta 24: human words instead of «владелец UKR; состояние относительно UKR: captured».
+ ledgerLine(name,s){const cn=t=>typeof Game!=='undefined'&&Game.cn?Game.cn(t):t,d=cn(s.defender);
+  return s.status==='captured'?`${name}: под контролем — ${d}`:s.status==='encircled'?`${name}: держит ${d}; город в окружении, но не взят`:s.status==='assault'?`${name}: держит ${d}; идут бои за город`:`${name}: держит ${d}; боёв за город нет${s.supplied===false?', снабжение отрезано':''}`;},
  // What the model got wrong last time, so it does not repeat the same claim.
  text(s,by,date,issue){return WarReport.text(s,by,date,issue);},
  sideKey(tag){const side=Front.side(tag);return side.has('RUS')?'RUS':side.has('UKR')?'UKR':tag;},
