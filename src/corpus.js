@@ -139,7 +139,7 @@ const Corpus={
     rows.push(...batch);
    }
   }finally{restore();Store.paused=false;}
-  return this.last={started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 27',twoStep:typeof TurnFlow!=='undefined'&&TurnFlow.twoStep!==false,rows,turns};
+  return this.last={started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 28',twoStep:typeof TurnFlow!=='undefined'&&TurnFlow.twoStep!==false,rows,turns};
  },
  // What became of one order text by the end of a turn: its standing assignment
  // (waiting, cancelled, handed to a mechanic) and its ground operation.
@@ -197,7 +197,7 @@ const Corpus={
     rows.push(...own);arcs.push(arc);
    }
   }finally{restore();Store.paused=false;}
-  return this.last={kind:'scenarios',started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 27',twoStep:typeof TurnFlow!=='undefined'&&TurnFlow.twoStep!==false,scenarios:arcs,rows,turns};
+  return this.last={kind:'scenarios',started,finished:new Date().toISOString(),player:G.player,date:G.date,version:'2.0 beta 28',twoStep:typeof TurnFlow!=='undefined'&&TurnFlow.twoStep!==false,scenarios:arcs,rows,turns};
  },
  // 2.0 beta 13: the scenarios (or batches of orders) whose judge call failed
  // are rated again from the report itself — nothing is replayed.

@@ -5,7 +5,7 @@
   <div class="glow"></div>
   <nav class="nav"><div class="logo"><div class="mk">◆</div>РУБЕЖ 2022</div><div class="links"><button data-a="settings">Настройки</button><button data-a="credits">Фото</button></div></nav>
   <div class="hero">
-    <div class="chip"><i></i>Песочница альтернативной истории · 2.0 beta 27</div>
+    <div class="chip"><i></i>Песочница альтернативной истории · 2.0 beta 28</div>
     <h1>Вы — глава государства.<br>Историю пишете вы.</h1>
     <p>24 февраля 2022 года. Пишите приказы словами, ведите переговоры в чатах с лидерами мира и смотрите, как меняется карта.</p>
     <div class="row"><button class="btn pri" data-a="new">Новая игра</button><button class="btn ghost" data-a="cont" id="bCont">Продолжить</button><button class="btn ghost" data-a="import">Загрузить файл</button><button class="btn ghost" data-a="quit" id="bQuit" style="display:none">Выход на рабочий стол</button></div>
@@ -46,11 +46,11 @@
     <button class="btn ghost sm icon" data-a="menu" title="В меню"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </header>
   <aside id="left" class="glass">
-    <div class="ph"><b>Решения</b><span id="dCount"></span><button class="fold" data-fold="left" title="Свернуть"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+    <div class="ph panel-heading"><div class="panel-title"><small>Пульт управления</small><b>Решения</b></div><span id="dCount"></span><button class="fold" data-fold="left" title="Свернуть"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
     <div id="drafts"></div>
-    <textarea id="actIn" rows="3" placeholder="Например: «Предложить Украине переговоры в Стамбуле» или «Увеличить выпуск техники»"></textarea>
+    <textarea id="actIn" aria-label="Текст приказа" rows="3" placeholder="Например: «Предложить Украине переговоры в Стамбуле» или «Увеличить выпуск техники»"></textarea>
     <div class="row2"><div class="sugg" id="sugg"></div><button class="btn ghost sm" id="addAct">Добавить</button></div>
-    <div class="ph" style="margin-top:12px"><b>Хронология</b><span id="toDate"></span></div>
+    <div class="ph section-heading"><b>Переход хода</b><span id="toDate"></span></div>
     <div class="jumps" id="jumps"></div>
     <button class="btn pri wide" id="goBtn">Продолжить ▸</button>
   </aside>
