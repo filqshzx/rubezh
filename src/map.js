@@ -32,6 +32,17 @@ const MapV={
     const id=x.getImageData(0,0,S,S),D=id.data; for(let i=0;i<D.length;i+=4){ const n=(Math.random()-0.5)*7; if(D[i+3]<8){ D[i]=D[i+1]=D[i+2]=128+n*6; D[i+3]=5; } } x.putImageData(id,0,0);
     return cv; },
   pattern(col){ if(this.pat[col]) return this.pat[col]; const c=document.createElement('canvas'); c.width=c.height=10; const x=c.getContext('2d'); x.strokeStyle=col; x.lineWidth=3; x.beginPath(); x.moveTo(-2,12); x.lineTo(12,-2); x.moveTo(-2,2);x.lineTo(2,-2); x.moveTo(8,12);x.lineTo(12,8); x.stroke(); return this.pat[col]=this.ctx.createPattern(c,'repeat'); },
+  // Country labels use all owned regions, not just those inside the viewport.
+  countryLabels(){
+    const own=JSON.stringify(G.own||{}), cached=this._countryLabels;
+    if(cached&&cached.game===G&&cached.own===own) return cached.data;
+    const groups={}; this.items.forEach(i=>{const o=Game.owner(i.r.id); (groups[o]=groups[o]||[]).push(i);});
+    const data={}; Object.keys(groups).forEach(o=>{ const rows=groups[o],best=rows.reduce((a,b)=>b.area>a.area?b:a),cx=(best.lb[0]+best.lb[2])/2;
+      let sx=0,sy=0,area=0; rows.forEach(i=>{if(Math.abs((i.lb[0]+i.lb[2])/2-cx)>=40)return; sx+=(i.lb[0]+i.lb[2])/2*i.area; sy+=(i.lb[1]+i.lb[3])/2*i.area; area+=i.area;});
+      if(area) data[o]={x:sx/area,y:sy/area,area};
+    });
+    this._countryLabels={game:G,own,data}; return data;
+  },
   draw(){
     const c=this.ctx,d=this.dpr; c.setTransform(d,0,0,d,0,0);
     c.clearRect(0,0,this.W,this.H); this.cv.parentElement.style.backgroundPosition=`${(this.ox*0.35)%512}px ${(this.oy*0.35)%512}px,0 0`;
@@ -60,8 +71,8 @@ const MapV={
 
     // подписи
     c.setTransform(d,0,0,d,0,0); c.textAlign='center'; c.textBaseline='middle';
-    const groups={}; vis.forEach(i=>{ const o=Game.owner(i.r.id); (groups[o]=groups[o]||[]).push(i); });
-    Object.keys(groups).forEach(o=>{ const best=groups[o].reduce((a,b)=>b.area>a.area?b:a); const near=groups[o].filter(i=>Math.abs((i.lb[0]+i.lb[2])/2-(best.lb[0]+best.lb[2])/2)<40); let sx=0,sy=0,sa=0; near.forEach(i=>{ sx+=(i.lb[0]+i.lb[2])/2*i.area; sy+=(i.lb[1]+i.lb[3])/2*i.area; sa+=i.area; }); const tot=sa; const px=Math.sqrt(tot)*this.z*0.8; if(px<38) return; const x=sx/sa*this.z+this.ox, y=sy/sa*this.z+this.oy; const fs=Math.max(9,Math.min(22,px/7)); const nm=Game.cn(o); c.font=`600 ${fs}px Inter,system-ui,sans-serif`; if(c.measureText(nm).width>px*1.6) return; c.fillStyle='rgba(0,0,0,0.55)'; c.fillText(nm.toUpperCase(),x+1,y+1); c.fillStyle=o===me?'#fff':'rgba(255,255,255,0.78)'; c.fillText(nm.toUpperCase(),x,y); });
+    const owners=new Set(vis.map(i=>Game.owner(i.r.id))), labels=this.countryLabels();
+    owners.forEach(o=>{ const label=labels[o]; if(!label) return; const px=Math.sqrt(label.area)*this.z*0.8; if(px<38) return; const x=label.x*this.z+this.ox, y=label.y*this.z+this.oy; const fs=Math.max(9,Math.min(22,px/7)); const nm=Game.cn(o); c.font=`600 ${fs}px Inter,system-ui,sans-serif`; if(c.measureText(nm).width>px*1.6) return; c.fillStyle='rgba(0,0,0,0.55)'; c.fillText(nm.toUpperCase(),x+1,y+1); c.fillStyle=o===me?'#fff':'rgba(255,255,255,0.78)'; c.fillText(nm.toUpperCase(),x,y); });
     if(this.z>9&&!this.moving){ c.font='500 10px Inter,system-ui,sans-serif'; vis.forEach(i=>{ if(i.r.whole) return; const px=Math.sqrt(i.area)*this.z; if(px<70) return; const lb=i.lb; c.fillStyle='rgba(255,255,255,0.45)'; c.fillText(i.r.n.replace(/ область| край/,''),(lb[0]+lb[2])/2*this.z+this.ox,(lb[1]+lb[3])/2*this.z+this.oy+14); }); }
     MapTheme.draw(c);this.drawArrows(c); if(!this.moving) this.drawTowns(c);
     this.drawMarks(c);
