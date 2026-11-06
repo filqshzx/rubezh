@@ -106,13 +106,25 @@ ${rows}
    for(const r of (data&&data.orders)||[]){const a=list[+r.n-1];if(!a)continue;const kinds=['offensive','encircle','defend','withdraw','strike','other'];
     const plan={t:a.t,kind:kinds.includes(r.type)?r.type:this.kind(a.t),from:r.from?String(r.from):null,targets:(Array.isArray(r.targets)?r.targets:[]).map(String).slice(0,8),regions:(Array.isArray(r.regions)?r.regions:[]).map(String).slice(0,6),wide:!!r.whole_front,source:'ai'};
     const rules=this.parse(a.t);if(rules.kind==='strike'||rules.kind==='other')plan.kind=rules.kind;
-    a.plan=this.check(plan);if(!a.plan.targets.length&&!a.plan.regions.length&&!a.plan.wide&&(rules.targets.length||rules.regions.length))a.plan={...rules};
+    a.plan=this.normalizeWide(this.check(plan),a.t);if(!a.plan.targets.length&&!a.plan.regions.length&&!a.plan.wide&&(rules.targets.length||rules.regions.length))a.plan={...rules};
    }
    return true;
   }catch(e){console.warn('Orders.interpret',e);return false;}
  },
+ // Исправляем только однозначный общий наступательный приказ без названных
+ // мест. ИИ не должен подменять его выдуманными городами. Ограничения,
+ // приказы с географией, отмена и другие типы остаются без изменений.
+ unscopedWide(text){
+  if(!this.general(text))return false;
+  if(typeof Strategy!=='undefined'&&(Strategy.stopped(text)||Strategy.ban(text)))return false;
+  const p=this.parse(text);return p.kind==='offensive'&&p.wide&&!p.targets.length&&!p.regions.length;
+ },
+ normalizeWide(plan,text){
+  if(!plan||plan.kind!=='offensive'||plan.operation==='cancel'||plan.maneuver||(plan.restrictions||[]).length||!this.unscopedWide(text))return plan;
+  return this.check({...plan,t:text,targets:[],regions:[],wide:true});
+ },
  // План приказа: сохранённый (если текст не менялся) или по правилам.
- of(a){const c=Intent.contract(a);if(c)return Intent.ready(c)&&c.kind==='ground'?(c.plan||this.parse(a&&a.t)):{t:a.t,kind:'other',targets:[],regions:[],notes:[],summary:c.goal,source:'intent'};return a&&a.plan&&a.plan.t===a.t?a.plan:this.parse(a&&a.t);},
+ of(a){const c=Intent.contract(a);if(c)return Intent.ready(c)&&c.kind==='ground'?this.normalizeWide(c.plan||this.parse(a&&a.t),a.t):{t:a.t,kind:'other',targets:[],regions:[],notes:[],summary:c.goal,source:'intent'};return a&&a.plan&&a.plan.t===a.t?this.normalizeWide(a.plan,a.t):this.parse(a&&a.t);},
  // Короткая строка для промпта хода.
  brief(acts){return acts.map((a,i)=>a.k==='ev'?null:{n:i+1,p:this.of(a)}).filter(x=>x&&['offensive','encircle','defend','withdraw'].includes(x.p.kind)).map(x=>`Приказ ${x.n} понят так: ${x.p.summary}${x.p.notes.length?' Замечания: '+x.p.notes.join(' '):''}`).join('\n');}
 };

@@ -940,6 +940,7 @@ const TurnFlow={
   for(const p of G.procs||[])p.note=WarReport.clean(p.note);
   for(const th of Object.values(G.threads||{}))for(const m of th.msgs||[])if(m.from!=='ME'&&m.from!=='SYS')m.text=WarReport.clean(m.text);
   if(typeof Operations!=='undefined')Operations.reconcile();
+  if(typeof Strategy!=='undefined')Strategy.restore();
   G.memory=this.memory(G.memory);G.front.reportingRules=7;
  },
  merge(parts,base){

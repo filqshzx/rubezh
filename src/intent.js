@@ -353,7 +353,7 @@ const Intent={
    // anchors are the jaws, not three separate encirclements.
    let centers=anchors,jaws=[];
    if(maneuver==='pincer'&&anchors.length>1){const center=this.pincerCenter(a.t,anchors,targets);if(center){centers=[center];jaws=anchors.filter(n=>Front.norm(n)!==Front.norm(center));}}
-   c.plan=Orders.check({t:a.t,kind:this.groundKind(a.t,r.groundType,targets),from:r.from&&Front.find(r.from)?r.from:null,targets:maneuver?centers:targets,regions,anchors:maneuver?[...centers,...jaws]:anchors,...(jaws.length?{jaws}:{}),maneuver,restrictions:JSON.parse(JSON.stringify(restrictions)),wide:r.whole_front===true,operation:c.operation,source:'intent'});}
+   c.plan=Orders.normalizeWide(Orders.check({t:a.t,kind:this.groundKind(a.t,r.groundType,targets),from:r.from&&Front.find(r.from)?r.from:null,targets:maneuver?centers:targets,regions,anchors:maneuver?[...centers,...jaws]:anchors,...(jaws.length?{jaws}:{}),maneuver,restrictions:JSON.parse(JSON.stringify(restrictions)),wide:r.whole_front===true,operation:c.operation,source:'intent'}),a.t);}
   return c;
  },
  // 2.0 beta 5: «Остановить наступления под Донецком, но продолжать на юге» read as

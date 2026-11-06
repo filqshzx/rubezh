@@ -60,7 +60,7 @@ const Strategy={
  // A standing offensive is an order of the player, not the state of the war.
  // The old p_svo process used to generate a permanent "attack everywhere"
  // operation; it is kept only as a war record and never produces plans.
- restore(){this.repairTargets();const state=this.ensure();state.exclusions=state.exclusions||[];
+ restore(){this.repairTargets();const state=this.ensure();state.exclusions=state.exclusions||[];this.repairWideOrders();
   for(const op of state.operations)if(op.sourceProcess==='p_svo'&&op.kind!=='war'){op.kind='war';op.targets=[];op.regions=[];op.migratedWar=1;op.last=null;}
   // Existing bans are saved state. Never reconstruct authority from old prose.
   state.exclusionsV=3;
@@ -185,6 +185,21 @@ const Strategy={
   for(const op of this.ensure().operations)repair(op);
   for(const issue of G.issues||[])for(const op of issue.operations||[]){repair(op);if(op.status==='invalid'&&issue.debrief)issue.debrief.completed=(issue.debrief.completed||[]).filter(t=>t!==op.title);}
  },
+ // Older saves can contain an already completed two-city interpretation of a
+ // general order. Revive only an unambiguous untouched order: later player
+ // actions, stops or bans take precedence, and past reports are not rewritten.
+ repairWideOrders(){
+  const state=this.ensure();if(typeof Orders==='undefined'||!Game.enemies(G.player).length)return;
+  for(const op of state.operations){
+   if(op.by!==G.player||op.sourceProcess||op.kind!=='capture'||!['active','done'].includes(op.status)||!op.targets?.length||op.wide||op.authorization?.kind!=='ground'||op.authorization?.operation==='cancel'||!Orders.unscopedWide(op.title)||(op.authorization.plan?.restrictions||[]).length)continue;
+   const cutoff=op.end||op.start;
+   if((state.halts||[]).length||(state.exclusions||[]).length||state.operations.some(other=>other!==op&&other.by===op.by&&other.kind!=='war'&&other.start>=cutoff)||
+      (G.issues||[]).some(i=>i.from>=cutoff&&i.from>op.start&&(i.acts||[]).length))continue;
+   const regions=this.contactRegions(op.by);if(!regions.length)continue;
+   op.originalTargets=op.originalTargets||op.targets.slice();op.targets=[];op.regions=regions;op.kind='regional';op.wide=true;op.status='active';op.migratedWide=1;op.last=null;delete op.end;
+   op.key=[op.by,'regional',...regions.slice().sort()].join('|');
+  }
+ },
  regions(text){const n=Front.norm(text);return Game.regions.filter(r=>!r.whole&&Front.has(r.id)&&/област|направлен|участ/i.test(text)&&n.includes(Front.norm(r.n.replace(/ область| край/g,'').replace(/(?:ская|цкая|ский|цкий)$/, '')))).map(r=>r.id);},
  prepare(acts,from){
   Front.ensure();this.restore();const state=this.ensure(),controls=[];for(const tag of new Set([G.player,...Game.enemies(G.player)])){this.side(tag,from);this.replenish(tag,from);}
@@ -199,7 +214,7 @@ const Strategy={
    if(contract){
     // Контракт без сохранённого плана (старые сейвы): географию достраивает
     // Orders.of — его разбор и используем, чтобы приказ исполнялся по тексту.
-    const p=contract.plan||plan0||{};
+    const p=plan0||contract.plan||{};
     for(const rule of p.restrictions||[]){
      const rows=[...(rule.targets||[]).map(name=>Front.find(name)).filter(Boolean).map(t=>({kind:'target',name:t.name,key:Front.norm(t.name)})),...(rule.regions||[]).map(id=>({kind:'region',id,key:id})),...(rule.wide?[{kind:'all',key:'all'}]:[])];
      state.exclusions=state.exclusions||[];
