@@ -197,20 +197,30 @@ textarea{width:100%;resize:none;padding:11px 13px;border-radius:14px;background:
 .paper-fold[open]>summary{color:#e8e3d9}
 .paper-fold .secret-report{padding:4px 0 18px}
 /* Хронология: плеер периода в духе Pax Historia. */
-#chron{position:fixed;left:14px;top:64px;bottom:140px;width:410px;max-width:calc(100vw - 28px);z-index:46;display:none;flex-direction:column;padding:14px;overflow:hidden}
+#chron{position:fixed;left:14px;top:80px;bottom:14px;width:410px;max-width:calc(100vw - 28px);z-index:46;display:none;flex-direction:column;padding:0;overflow:hidden;border-radius:14px}
 #chron.on{display:flex;animation:chPanel .45s var(--ease) backwards}
-#chron.glass{background:linear-gradient(180deg,rgba(20,20,20,.98),rgba(9,9,9,.985))}
-.ch-head{display:flex;align-items:baseline;gap:8px;padding-bottom:10px;border-bottom:1px solid #55555588}
-.ch-head b{font-size:16px}.ch-head span{color:var(--mut);font-size:12px}
-.ch-body{flex:1;overflow-y:auto;margin:10px 0;padding-right:4px;scroll-behavior:smooth}
-.ch-item{padding:6px 0 14px;border-bottom:1px solid rgba(255,255,255,.07)}
-.ch-item:last-child{border-bottom:none}
-.ch-badge{display:inline-block;background:#1f4fd1;color:#fff;border-radius:6px;padding:3px 8px;font-size:11px;margin-bottom:8px}
-.ch-note{margin-top:10px;border:1px solid #655c4d;border-radius:10px;padding:10px;font-size:12px;color:#e6d5a3}
-.ch-nav{border-top:1px solid #55555588;padding-top:8px}
-.ch-navrow{display:flex;gap:6px;flex-wrap:wrap}
-.ch-prog{color:var(--mut);font-size:11px;text-align:center;padding-bottom:6px}
-.ch-foot{color:var(--mut);font-size:12px;padding-top:8px;min-height:18px}
+#chron.glass{background:linear-gradient(160deg,#111112 0%,#09090a 100%);border-color:rgba(255,255,255,.15)}
+.ch-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 22px 18px;border-bottom:1px solid rgba(255,255,255,.1)}
+.ch-headtext{display:flex;flex-direction:column;gap:5px;min-width:0}.ch-headtext small{font-size:10px;letter-spacing:.14em;font-weight:700;text-transform:uppercase;color:#a8cce0}.ch-headtext b{font-size:21px;line-height:1.2}.ch-headtext span{font-size:12px;color:#a8adaa}
+#chron #chClose{min-width:36px;height:36px;padding:0;border-radius:8px;font-size:20px;line-height:1}
+.ch-body{flex:1;min-height:0;overflow-y:auto;margin:0;padding:20px 22px;scroll-behavior:smooth}
+.ch-item{padding:0 0 22px;margin-bottom:22px;border-bottom:1px solid rgba(255,255,255,.1)}
+.ch-item:last-child{border-bottom:none;margin-bottom:0}
+#chron .ev{margin:0;padding:0;border:0}#chron .ev .d{font-size:11px;line-height:1.45;color:#a8cce0;letter-spacing:.07em}
+#chron .ev h4,#chron .ev.i3 h4{font-family:Georgia,'Times New Roman',serif;font-size:25px;line-height:1.19;letter-spacing:-.02em;margin:12px 0 14px;overflow-wrap:anywhere}
+#chron .ev p{font-size:14px;line-height:1.6;color:#d0d3d2;overflow-wrap:anywhere}
+#chron .ev-cause{font-size:13px;line-height:1.5;color:#b8c1c3;opacity:1;margin:0 0 12px}#chron .ev-quote{border-color:#a8cce0;font-size:13px}
+#chron .result-details{margin-top:12px}#chron .result-details summary{color:#a8cce0;cursor:pointer}
+.ch-place{display:flex;align-items:center;gap:11px;margin-top:20px;padding:12px;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:rgba(255,255,255,.025)}
+.ch-place-icon{width:32px;height:32px;flex:none;display:grid;place-items:center;border:1px solid rgba(168,204,224,.4);border-radius:7px;color:#a8cce0;font-size:18px}
+.ch-place b,.ch-place small{display:block;overflow-wrap:anywhere}.ch-place b{font-size:13px}.ch-place small{font-size:12px;color:#a9afaf;margin-top:3px}
+#chron .intervene{margin:14px 0 0;border-radius:8px}
+.ch-badge{display:inline-block;background:rgba(168,204,224,.12);border:1px solid rgba(168,204,224,.25);color:#b8d7e7;border-radius:6px;padding:4px 8px;font-size:11px;margin-bottom:12px}
+.ch-note{margin-top:10px;border:1px solid rgba(168,204,224,.32);border-radius:8px;padding:10px;font-size:12px;color:#c2dbe8}
+.ch-nav{border-top:1px solid rgba(255,255,255,.1);padding:16px 22px 20px}
+.ch-navrow{display:flex;gap:8px;flex-wrap:wrap}.ch-navrow .btn{min-height:42px;border-radius:8px}.ch-navrow #chNext{flex:1;background:#a8cce0;border-color:#a8cce0;color:#101a20;box-shadow:none;white-space:normal;text-align:center}.ch-navrow #chNext:hover{background:#bcddec;box-shadow:none}
+.ch-prog{display:flex;justify-content:space-between;gap:8px;color:#aeb5b4;font-size:11px}.ch-prog b{color:#a8cce0}.ch-progress{height:3px;background:#3a4143;border-radius:3px;margin:12px 0 16px}.ch-progress i{display:block;height:100%;background:#a8cce0;border-radius:3px}
+.ch-foot{color:var(--mut);font-size:12px;padding:0 22px 18px;min-height:18px}
 .sk{height:92px;border-radius:12px;background:linear-gradient(100deg,#1e2124 40%,#2a2d31 50%,#1e2124 60%);background-size:200% 100%;animation:skm 1.2s infinite linear;margin-bottom:10px;padding:14px 12px;display:flex;flex-direction:column;gap:9px}
 .sk i{display:block;height:10px;border-radius:5px;background:#33373c}
 .sk i:nth-child(1){width:42%}.sk i:nth-child(2){width:86%}.sk i:nth-child(3){width:68%}.sk i:nth-child(4){width:55%}
@@ -233,6 +243,7 @@ textarea{width:100%;resize:none;padding:11px 13px;border-radius:14px;background:
 /* Док: две круглые кнопки — Действия и Чаты; карта на весь экран. */
 #dock{position:fixed;left:14px;bottom:14px;display:flex;flex-direction:column;gap:10px;z-index:30;transition:left .5s var(--ease)}
 #game:not(.fl) #dock{left:366px}
+#game:has(#chron.on) #dock{left:min(438px,calc(100vw - 55px))}
 @media(max-width:1100px){#game:not(.fl) #dock{left:326px}}
 .dock-btn{position:relative;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(18,20,22,.92);color:#e8e3d9;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.45)}
 .dock-btn:hover{background:rgba(40,44,48,.95)}

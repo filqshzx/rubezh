@@ -115,7 +115,7 @@ const UI={
     // Один слот панели: действия закрываются, Хронология занимает их место.
     if(this.fold&&!this.fold.left){ this.fold.left=true; KV.setItem('pax_fold',JSON.stringify(this.fold)); this.applyFold(); }
     const el=$('#chron'); el.classList.add('on');
-    el.innerHTML=`<div class="ch-head"><b>Хронология</b><span>с ${esc(D.ru(G.date))}</span></div><div class="ch-body"><div class="sk"><i></i><i></i><i></i></div><div class="sk"><i></i><i></i><i></i><i></i></div><div class="sk"><i></i><i></i><i></i></div></div><div class="ch-foot" id="chronFoot">Симуляция событий…</div>`;
+    el.innerHTML=`<div class="ch-head"><div class="ch-headtext"><small>События периода</small><b>Хронология</b><span>с ${esc(D.ru(G.date))}</span></div></div><div class="ch-body"><div class="sk"><i></i><i></i><i></i></div><div class="sk"><i></i><i></i><i></i><i></i></div><div class="sk"><i></i><i></i><i></i></div></div><div class="ch-foot" id="chronFoot">Симуляция событий…</div>`;
   },
   chronHide(){
     $('#chron').classList.remove('on');
@@ -165,7 +165,7 @@ const UI={
     this._presBackup=MapV.presentationMarks; MapV.presentationMarks=[];
     MapV.chronMode=true;
     const el=$('#chron'); el.classList.add('on');
-    el.innerHTML=`<div class="ch-head"><b>Хронология</b><span>${esc(D.ru(iss.from))} — ${esc(D.ru(iss.to))}</span><span style="flex:1"></span><button class="btn ghost sm" id="chClose">×</button></div><div class="ch-body" id="chronBody"></div><div class="ch-nav" id="chronNav"></div>`;
+    el.innerHTML=`<div class="ch-head"><div class="ch-headtext"><small>События периода</small><b>Хронология</b><span>${esc(D.ru(iss.from))} — ${esc(D.ru(iss.to))}</span></div><button class="btn ghost sm" id="chClose" title="Закрыть хронологию" aria-label="Закрыть хронологию">×</button></div><div class="ch-body" id="chronBody"></div><div class="ch-nav" id="chronNav"></div>`;
     $('#chClose').onclick=()=>this.chronHide();
     this.chronReveal(0);
     this._chronKey&&document.removeEventListener('keydown',this._chronKey);
@@ -177,9 +177,10 @@ const UI={
   chronCardHtml(it,iss,idx){
     if(it.empty) return `<article class="ev"><div class="d">${esc(D.ru(iss.to))}</div><h4>Подтверждённых новостей пока нет</h4><p>Период отыгран, значимых событий не зафиксировано.</p></article>`;
     const mine=(it.ev.tags||[]).includes(G.player)||it.ev.siteVerified||it.ev.developmentVerified;
-    const ch=it.ch;
-    return `${ch?`<div class="ch-badge">🗺 ${ch} ${ch===1?'изменение карты':ch<5?'изменения карты':'изменений карты'}</div>`:''}`+
+    const ch=it.ch, place=Experience.place(it.ev,iss), placeName=place&&(place.name||place.place||place.n);
+    return `${ch?`<div class="ch-badge">${ch} ${ch===1?'изменение карты':ch<5?'изменения карты':'изменений карты'}</div>`:''}`+
       Experience.article(it.ev,iss,iss.events.indexOf(it.ev),new Set(),{noPhoto:true,inline:true})+
+      (typeof placeName==='string'&&placeName.trim()?`<div class="ch-place"><span class="ch-place-icon" aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18" fill="none"><path d="M8 16s5-4.2 5-9A5 5 0 0 0 3 7c0 4.8 5 9 5 9Z" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="7" r="1.7" stroke="currentColor" stroke-width="1.3"/></svg></span><span><b>${esc(placeName)}</b><small>Место события на карте</small></span></div>`:'')+
       (mine?'':`<button class="btn ghost sm intervene" data-intervene="${iss.events.indexOf(it.ev)}">Вмешаться</button>`);
   },
   // Лента растёт вниз: «Следующее событие» дописывает карточку, а не меняет её.
@@ -204,7 +205,7 @@ const UI={
      const top=body.scrollTop+fresh.getBoundingClientRect().top-body.getBoundingClientRect().top-6;
      body.scrollTo({top:have?top:0,behavior:have&&!reduce?'smooth':'auto'});
     }
-    $('#chronNav').innerHTML=`<div class="ch-prog">${C.items.length>1?(C.i+1)+' / '+C.items.length:'&nbsp;'}</div><div class="ch-navrow">
+    $('#chronNav').innerHTML=`<div class="ch-prog"><span>Событие <b>${C.i+1} из ${C.items.length}</b></span><span>Хронология периода</span></div><div class="ch-progress" role="progressbar" aria-label="События периода" aria-valuemin="0" aria-valuemax="${C.items.length}" aria-valuenow="${C.i+1}"><i style="width:${(C.i+1)/C.items.length*100}%"></i></div><div class="ch-navrow">
      <button class="btn ghost sm" id="chPaper">Весь выпуск</button>
      <button class="btn pri sm" id="chNext">${last?'Продолжить '+D.ruS(iss.to)+' ▸':'Следующее событие →'}</button></div>`;
     $('#chNext').onclick=()=>{ last?this.chronEnd():this.chronReveal(C.i+1); };

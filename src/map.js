@@ -108,7 +108,8 @@ const MapV={
         c.font=this.chronMode?'700 18px Georgia,"Times New Roman",serif':'700 11px Inter,system-ui,sans-serif';
         const w=c.measureText(txt).width;
         // точка-якорь на месте события, окрашена по стороне
-        const dotCol=l.tag&&G.C[l.tag]&&G.C[l.tag].col?G.C[l.tag].col:(l.tag?this.color(l.tag):'#fff');
+        const activeChron=this.chronMode&&typeof UI!=='undefined'&&UI._chron&&UI._chron.iss===cl.lead.iss&&UI._chron.items[UI._chron.i]?.ev?.title===l.title;
+        const dotCol=activeChron?'#a8cce0':l.tag&&G.C[l.tag]&&G.C[l.tag].col?G.C[l.tag].col:(l.tag?this.color(l.tag):'#fff');
         c.beginPath(); c.arc(x,y,4.5,0,7); c.fillStyle=dotCol; c.globalAlpha=alpha; c.fill(); c.globalAlpha=1; c.beginPath(); c.arc(x,y,4.5,0,7); c.strokeStyle=`rgba(255,255,255,${0.9*alpha})`; c.lineWidth=1.4; c.stroke();
         c.font=this.chronMode?'700 18px Georgia,"Times New Roman",serif':'700 11px Inter,system-ui,sans-serif';
         c.lineWidth=3; c.strokeStyle=`rgba(0,0,0,${0.75*alpha})`; c.strokeText(txt,x+1,y-16);
