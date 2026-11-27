@@ -5,7 +5,7 @@
   <div class="glow"></div>
   <nav class="nav"><div class="logo"><div class="mk">◆</div>РУБЕЖ 2022</div><div class="links"><button data-a="settings">Настройки</button><button data-a="credits">Фото</button></div></nav>
   <div class="hero">
-    <div class="chip"><i></i>Песочница альтернативной истории · 2.0 beta 28</div>
+    <div class="chip"><i></i>Песочница альтернативной истории · 2.0 beta 40</div>
     <h1>Вы — глава государства.<br>Историю пишете вы.</h1>
     <p>24 февраля 2022 года. Пишите приказы словами, ведите переговоры в чатах с лидерами мира и смотрите, как меняется карта.</p>
     <div class="row"><button class="btn pri" data-a="new">Новая игра</button><button class="btn ghost" data-a="cont" id="bCont">Продолжить</button><button class="btn ghost" data-a="import">Загрузить файл</button><button class="btn ghost" data-a="quit" id="bQuit" style="display:none">Выход на рабочий стол</button></div>
@@ -25,8 +25,10 @@
     <div class="sides" id="sides"></div>
     <h2 style="margin-top:34px">Сложность</h2>
     <div class="diffs" id="diffs">
-      <div class="card df sel" data-d="normal"><h3>Нормальная</h3><p>Как в Pax Historia: большая свобода, приказы обычно выполняются. Случайные события — только те, что вы сами напишете.</p></div>
-      <div class="card df" data-d="hard"><h3>Сложная</h3><p>Строгий судья реализма: нереальное проваливается, мир реагирует жёстко. ИИ сам иногда создаёт правдоподобные события.</p></div>
+      <div class="card df" data-d="story"><h3>Сюжетная</h3><p>Смелые решения получают шанс: исполнители компетентны, ресурсы доступнее, издержки умереннее. Успех всё равно должен быть объяснён.</p></div>
+      <div class="card df sel" data-d="normal"><h3>Нормальная</h3><p>Мир реагирует правдоподобно. Разумные планы приносят результат, ошибки имеют последствия, противник действует в своих интересах.</p></div>
+      <div class="card df" data-d="hard"><h3>Сложная</h3><p>Противник активнее, ресурсы ограничены, проекты дороже и дольше. Неудачи серьёзны, но необычный приказ всё равно получает попытку.</p></div>
+      <div class="card df" data-d="extreme"><h3>Экстремальная</h3><p>Суровый мир: сильные противники, дефицит специалистов, долгие проекты и тяжёлые последствия. Замыслы не запрещаются — они проходят испытание реальностью.</p></div>
     </div>
     <div class="keywarn" id="keywarn"></div>
     <button class="btn pri big" data-a="start">Начать</button>
@@ -65,7 +67,7 @@
   <button class="tab glass" id="tabR" data-fold="right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Чаты</span><b id="tabRn" class="cnt"></b></button>
   <div id="tourBox" class="glass"></div>
   <div id="chron" class="glass"></div>
-  <div class="legend"><span><i class="hatch"></i>изменения за ход</span><span>стрелки — продвижение за ход</span><span>Колесо — масштаб · ЛКМ — страна</span></div>
+  <div class="legend"><span><i class="hatch"></i><span id="legendHatch">изменения за ход</span></span><span id="legendMoves">стрелки — продвижение за ход</span><span>Колесо — масштаб · ЛКМ — область</span></div>
 </section>
 <div id="modal"><div class="mbox glass"></div></div>
 <div id="busy"><div class="bx"><div class="orb"></div><h3 id="busyT">Мир живёт своей жизнью…</h3><p id="busyS"></p><div class="bbar"><i></i></div><div id="busyErr"></div></div></div>

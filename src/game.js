@@ -27,20 +27,20 @@ const Game={
   newGame(player,diff){
     const C={};
     KEY.forEach(k=>{C[k.t]={name:k.name||this.cname[k.t]||k.t,col:k.col||null,L:k.L,lt:k.lt||'Глава государства',img:k.img||(typeof Portraits!=='undefined'?Portraits.keyFor(k.L):null),gov:k.gov||'',s:JSON.parse(JSON.stringify(k.s||{})),lore:k.lore||'',persona:k.persona||'',key:true};});
-    G={v:1,id:Date.now().toString(36),player,diff,date:START_DATE,turn:0,
+    G={v:2,id:Date.now().toString(36),player,diff,date:START_DATE,turn:0,
       own:Object.assign({},START_OWN),contest:Object.assign({},START_CONTEST),C,
+      ai:{resources:{},damage:{}},
       wars:[{id:'w1',name:'Российско-украинская война',a:['RUS','DPR','LPR'],b:['UKR'],start:START_DATE}],
       pacts:[{parties:['RUS','DPR'],text:'Договор о дружбе и взаимопомощи (21.02.2022)',date:'2022-02-21'},{parties:['RUS','LPR'],text:'Договор о дружбе и взаимопомощи (21.02.2022)',date:'2022-02-21'},{parties:['RUS','BLR'],text:'Союзное государство',date:'1999-12-08'}],
-      memory:START_WORLD,issues:[],threads:{},drafts:[],acts:[],jump:'m',elec:ELECTIONS.map(e=>({tag:e[0],type:e[1],date:e[2],cyc:e[3]})),procs:[{id:'p_svo',title:'Наступление ВС РФ на Украину (Киев, Харьков, юг, Донбасс)',owner:'RUS',start:START_DATE,progress:0,eta:'',note:'Началось 24.02.2022'}],marks:[]};
+      memory:START_WORLD,issues:[],threads:{},drafts:[],acts:[],promises:[],jump:'m',elec:ELECTIONS.map(e=>({tag:e[0],type:e[1],date:e[2],cyc:e[3]})),procs:[{id:'p_svo',title:'Наступление ВС РФ на Украину (Киев, Харьков, юг, Донбасс)',owner:'RUS',start:START_DATE,progress:0,eta:'',status:'active',note:'Началось 24.02.2022'},{id:'p_ukr_defense',title:'Оборона Украины и мобилизация',owner:'UKR',start:START_DATE,progress:0,eta:'',status:'active',note:'Началось 24.02.2022'}],marks:[]};
     G.issues.push({n:1,from:START_DATE,to:START_DATE,head:'Россия начала военную операцию против Украины',photo:'p_tank',
       events:[{date:START_DATE,title:'Россия начала «специальную военную операцию»',text:START_WORLD,tags:['RUS','UKR'],imp:3},
         {date:START_DATE,title:'Запад обещает «беспрецедентные» санкции',text:'США, ЕС, Великобритания и Япония объявили о первых ограничительных мерах и готовят отключение российских банков от SWIFT. Нефть Brent превысила 100 $ за баррель.',tags:['USA','DEU','GBR'],imp:2},
         {date:START_DATE,title:'Рубль и рынок РФ обвалились',text:'Индекс Мосбиржи упал более чем на 30% за день, торги приостанавливались. Доллар на бирже поднимался выше 89 рублей.',tags:['RUS'],imp:2},
         {date:START_DATE,title:'В Украине введено военное положение',text:'Президент Зеленский объявил военное положение и всеобщую мобилизацию, разорваны дипломатические отношения с Россией. Граждан призывают к сопротивлению.',tags:['UKR'],imp:2}],
-      stats:[],results:[]});
+      stats:[],results:[],briefing:[],questions:[],acts:[],terr:[],lead:[],front:[],msgs:[],reports:[],confs:[],intelligence:[],casualties:[],equipment_loss:[],advisor_report:'',markers:[],procDone:[],military:[],journal:[],operationProgress:[],siteEvents:[],strikes:[],frontStates:[],labels:[],aiPlaces:true,stoppedForDiplomacy:false,debrief:{territory:{gainedKm2:0,lostKm2:0,netKm2:0},casualties:[],economy:[],completed:[],questions:[]}});
     this.addThread('adv',['ADV'],'Советник');
     this.post('adv','ADV',player==='RUS'?'Владимир Владимирович, операция началась. Пишите приказы внизу слева — я помогу оценить последствия. Спросите меня о чём угодно: экономика, армия, позиции других стран.':'Владимир Александрович, вторжение началось. Пишите решения внизу слева, а я подскажу, какие у нас ресурсы и чего ждать от партнёров.');
-    if(typeof Operations!=='undefined')Operations.auditProcesses();
     return G;
   },
   // ---- справочники ----
@@ -61,7 +61,7 @@ const Game={
   // ними нет, тот же день — одно сообщение (новые фразы дописываются, повторы
   // отбрасываются); почти дословный повтор в другой день не публикуется.
   // Частота сообщений не ограничивается.
-  post(id,from,text,unread,meta){ const th=G.threads[id]; if(from!=='ME'&&from!=='SYS'&&typeof WarReport!=='undefined')text=WarReport.clean(text); text=String(text??'');
+  post(id,from,text,unread,meta){ const th=G.threads[id]; if(from!=='ME'&&from!=='SYS'&&!meta?.ai&&G?.v!==2&&typeof WarReport!=='undefined')text=WarReport.clean(text); text=String(text??'');
     if(from!=='ME'&&from!=='SYS'&&!meta){ const last=th.msgs.filter(m=>m.from!=='SYS').at(-1);
       if(last&&last.from===from&&!last.orderSuggestion&&!last.approval){
         if(last.date===G.date){ const merged=this.mergeText(last.text,text); if(merged==null) return last; last.text=merged.slice(0,2400); last.turn=G.turn; th.upd=Date.now(); if(unread&&!th.unread) th.unread=1; return last; }
@@ -94,9 +94,8 @@ const Game={
   addressee(text,members){ const s=String(text||'').toLowerCase().replace(/ё/g,'е'); const hit=members.filter(t=>{ const L=this.leader(t); if(!L) return false; const sur=L.split(/\s+/).pop().toLowerCase().replace(/ё/g,'е'); if(sur.length<4) return false; return new RegExp('(?:^|[^а-яa-z])'+sur.slice(0,Math.max(4,sur.length-2)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i').test(s); }); return hit.length===1?hit[0]:null; },
   // ---- контекст для ИИ ----
   statLine(t){ const s=(G.C[t]||{}).s||{}; const p=[]; if(s.gdp!=null)p.push('ВВП '+s.gdp+' млрд$'); if(s.gr!=null)p.push('рост '+s.gr+'%'); if(s.inf!=null)p.push('инфл. '+s.inf+'%'); if(s.un!=null)p.push('безраб. '+s.un+'%'); if(s.cur)p.push(s.cur[0]+'/$ '+s.cur[1]);
-    // Support and stability are estimates the engine keeps for itself. The
-    // model gets them as words, never as numbers it could quote or "correct".
-    if(typeof Mood!=='undefined'){const m=Mood.text(t); if(m)p.push(m);}
+    if(G.v===2){if(s.ap!=null)p.push('поддержка '+s.ap+'%');if(s.st!=null)p.push('стаб. '+s.st);}
+    else if(typeof Mood!=='undefined'){const m=Mood.text(t); if(m)p.push(m);}
     else {if(s.ap!=null)p.push('поддержка '+s.ap+'%'); if(s.st!=null)p.push('стаб. '+s.st);}
     return p.join(', '); },
   worldBrief(){
@@ -116,7 +115,7 @@ const Game={
     // соседние по составу: Украина/Россия всегда
     return [...set].map(r=>`${r.id}=${r.n}(${this.owner(r.id)})`).join('; ');
   },
-  procText(){ if(typeof Operations!=='undefined')Operations.auditProcesses();return (G.procs||[]).map(p=>`${p.id} | ${this.cn(p.owner)} | ${p.title} | с ${p.start} | ${p.metric==='regions'?p.control.text+' (полный контроль: ≥98% суши); '+p.control.regions.map(r=>r.name+': '+Math.round(r.share*100)+'%').join('; '):'прогресс '+p.progress+'%'}${p.eta?' | срок ~'+p.eta:''}${p.note?' | '+p.note:''}`).join('\n'); },
+  procText(){ if(G.v===2)return (G.procs||[]).map(p=>`${p.id} | ${this.cn(p.owner)} | ${p.title} | ${p.status||'active'} | прогресс ${p.progress??0}%${p.eta?' | срок '+p.eta:''}${p.note?' | '+p.note:''}`).join('\n');if(typeof Operations!=='undefined')Operations.auditProcesses();return (G.procs||[]).map(p=>`${p.id} | ${this.cn(p.owner)} | ${p.title} | с ${p.start} | ${p.metric==='regions'?p.control.text+' (полный контроль: ≥98% суши); '+p.control.regions.map(r=>r.name+': '+Math.round(r.share*100)+'%').join('; '):'прогресс '+p.progress+'%'}${p.eta?' | срок ~'+p.eta:''}${p.note?' | '+p.note:''}`).join('\n'); },
   orderText(limit){
     // The model's compressed narrative is not the authority for player intent.
     // Keep dated verbatim orders, including cancellations and replacements.
@@ -129,6 +128,7 @@ const Game={
     const end=a=>/complet|cancel|fail|done|reject/i.test(String(a.status||'')),live=A.filter(a=>a&&!end(a)),done=A.filter(a=>a&&end(a));
     return [...live.slice(-20).map(a=>`- [${a.status||'active'}] ${c(a.goal||a.source,170)}${a.next?' — дальше: '+c(a.next,150):''}`),...(done.length?['Завершённые (последние): '+done.slice(-8).map(a=>`${c(a.goal||a.source,90)} — ${c(a.report||a.status,110)}`).join('; ')]:[])].join('\n');},
   standingText(){
+    if(G.v===2)return (G.procs||[]).filter(p=>p.owner===G.player&&p.status==='active').map(p=>`- ${p.title}: ${p.progress??0}%${p.eta?' (до '+p.eta+')':''}`).join('\n')||'нет';
     if(typeof Strategy==='undefined') return 'нет';
     const s=Strategy.ensure(),ops=(s.operations||[]).filter(o=>o.by===G.player&&o.status==='active'&&o.kind!=='war');
     const ex=(s.exclusions||[]).map(e=>e.kind==='target'?e.name:(this.regById[e.id]?.n||e.id));
@@ -538,7 +538,7 @@ ${typeof Ledger!=='undefined'?Ledger.rules():''}
   promise(th,from,about,days,prev){ G.promises=G.promises||[]; days=Math.max(1,Math.min(60,days||3)); about=about.trim().slice(0,300);
     const open=G.promises.find(p=>p.th===th&&p.from===from&&!p.ok&&p!==prev);
     if(open){ const has=open.about.toLowerCase().includes(about.toLowerCase().slice(0,60)); if(!has) open.about=(open.about+'; '+about).slice(-300); open.due=open.due<D.add(G.date,days)?open.due:D.add(G.date,days); return open; }
-    const row={th,from,about,date:prev?.date||G.date,due:D.add(G.date,days)}; if(prev) row.renewed=(prev.renewed||0)+1; G.promises.push(row); return row; },
+    const row={id:prev?.id||`promise_${G.turn+1}_${th}_${from}`.toLowerCase(),th,from,about,date:prev?.date||G.date,due:D.add(G.date,days)}; if(prev) row.renewed=(prev.renewed||0)+1; G.promises.push(row); return row; },
   async fulfill(){ const due=(G.promises||[]).filter(p=>p.due<=G.date&&!p.ok&&G.threads[p.th]); const done=[],groups=new Map();
     // Exact duplicates collapse; all promises of one speaker are answered by one message.
     for(const p of due){ const k=p.th+'|'+p.from; if(!groups.has(k)) groups.set(k,[]); const g=groups.get(k); if(!g.some(x=>x.about.toLowerCase()===p.about.toLowerCase())) g.push(p); else p.ok=1; }
@@ -561,10 +561,37 @@ ${typeof Ledger!=='undefined'?Ledger.rules():''}
     if(typeof TurnFlow!=='undefined'&&TurnFlow.running)return false;
     const m=G.threads.adv?.msgs[index],state=this.advisorOrderState(m);
     if(!['pending','queued'].includes(state))return false;
+    if(
+     G.v===2&&
+     state==='pending'&&
+     G.drafts.filter(a=>a.k!=='ev').length>=AIWorld.limits.results
+    )return false;
     if(state==='pending')G.drafts.push({k:'act',t:m.orderSuggestion.text});
     m.orderSuggestion.queuedTurn=G.turn;Store.auto();return true;
   },
+  async chatV2(thId,text,force,pr){
+    const th=G.threads[thId];if(!th)throw Error('Чат не найден');
+    if(text){this.post(thId,'ME',text,false,{ai:true});th.next=null;}
+    const adv=th.id==='adv',members=adv?['ADV']:th.members.filter(t=>t!==G.player),mc=G.C[G.player];
+    const addressed=!adv&&text?this.addressee(text,members):null,speaker=force||addressed||(members.length===1?members[0]:null);
+    const who=t=>adv?'ADV':speaker||(t&&members.includes(t)?t:null);
+    const history=th.msgs.slice(-24).map(m=>`${m.from==='ME'?'Игрок':m.from==='SYS'?'Система':AIWorld.cname(G,m.from)} [${m.date}]: ${String(m.text).slice(0,1600)}`).join('\n');
+    const people=(adv?[{t:'ADV',name:'Советник',L:'',lt:'',lore:'',persona:''}]:members.map(t=>G.C[t]||{t,name:Game.cname[t]||t,L:'',lt:'',lore:'',persona:''})).map(c=>`${c.t} — ${c.name}; ${c.lt||''} ${c.L||''}. ${String(c.lore||'').slice(0,1200)} Характер: ${String(c.persona||'').slice(0,500)}`).join('\n');
+    const task=pr?`Выполни обещание от ${pr.date}: «${pr.about}». Ответь по существу с учётом новых фактов.`:text?`Ответь на последнее сообщение игрока: «${String(text).slice(0,1800)}»`:force?`Игрок передал слово ${AIWorld.cname(G,force)}. Ответь от его лица.`:'Продолжи разговор уместной репликой.';
+    const system=adv
+      ?`Ты главный советник ${mc.lt} ${mc.L} (${AIWorld.cname(G,G.player)}). Отвечай по-русски, честно и коротко, опираясь только на факты партии. Не исполняй приказы в чате. Если игрок отдал распоряжение, предложи его отдельным order_suggestion — игрок сам добавит его в следующий ход. Сложность: ${AIWorld.difficulty(G.diff).name}.`
+      :`Ты ведёшь дипломатический чат от лица участников: ${members.map(t=>AIWorld.cname(G,t)).join(', ')}. Игрок говорит только от имени ${AIWorld.cname(G,G.player)}; не пиши за него. Отвечай от первого лица, в характере лидера, по существу последней реплики. Одно сообщение одного участника. ${speaker?'Сейчас отвечает '+AIWorld.cname(G,speaker)+'.':'Выбери наиболее уместного участника.'} Сложность: ${AIWorld.difficulty(G.diff).name}; она влияет на давление и ресурсы, но не запрещает необычные предложения.`;
+    const prompt=`ДАТА: ${G.date}\n\n${AIWorld.facts(G)}\n\nУЧАСТНИКИ:\n${people}\n\nПЕРЕПИСКА:\n${history||'нет'}\n\nЗАДАЧА: ${task}\n\nВерни только JSON: {"reply":{"from":"${speaker||members.join('|')}","text":"1–5 предложений"},"order_suggestion":null или {"text":"предлагаемый приказ для следующего хода"},"promise":null или {"days":7,"about":"что обещано"},"deal":null или {"text":"суть встречной договорённости"}}.`;
+    const r=await AI.call(adv?'smart':'lite',{system,prompt,temp:adv?.75:.95,max:4096,think:'low',timeout:adv?120000:60000}),d=r.data||{},rows=Array.isArray(d.replies)?d.replies:d.reply?[d.reply]:[];
+    const row=rows.find(x=>{const f=who(x.from);return f&&x.from===f&&typeof x.text==='string'&&x.text.trim();}),from=row&&who(row.from),said=row?.text.trim().slice(0,4000);if(!from||!said)throw Error('ИИ не вернул ответ допустимого участника');
+    this.post(thId,from,said,!!pr,{ai:true});
+    if(adv&&!pr&&typeof d.order_suggestion?.text==='string'){const order=d.order_suggestion.text.trim();if(order.length>=8&&order.length<=1200&&!G.drafts.some(a=>a.k==='act'&&a.t===order))th.msgs.at(-1).orderSuggestion={text:order};}
+    if(d.promise?.about&&(!pr||(pr.renewed||0)<3))this.promise(thId,from,String(d.promise.about).slice(0,500),parseInt(d.promise.days)||7,pr);
+    if(!adv&&d.deal?.text)th.msgs.at(-1).dealHint={text:String(d.deal.text).slice(0,300)};
+    Store.auto();return [from];
+  },
   async chat(thId,text,force,pr){
+    if(G?.v===2)return this.chatV2(thId,text,force,pr);
     const th=G.threads[thId]; const me=G.player, mc=G.C[me]; const grp=th.id!=='adv'&&th.members.length>1;
     if(text){ this.post(thId,'ME',text); th.next=null; }
     // 2.0 beta 18 (party 1, Гомель): игрок спросил Зеленского, ответил Лукашенко.
@@ -677,15 +704,67 @@ const Store={
       for(const issue of (G.issues||[]).slice().sort((a,b)=>a.n-b.n))if((issue.events||[]).length)Experience.decorate(issue);
     }
   },
+  validateV2(g){
+    const fail=()=>{throw Error('Нужно корректное сохранение новой AI-версии игры');},
+      obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),
+      arr=x=>Array.isArray(x),
+      code=x=>typeof x==='string'&&/^[A-Z]{3,5}$/.test(x),
+      date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(D.parse(x).getTime())&&D.fmt(D.parse(x))===x,
+      finite=x=>x==null||typeof x==='number'&&Number.isFinite(x),
+      action=a=>obj(a)&&typeof a.t==='string'&&typeof a.k==='string'&&date(a.date);
+    AIWorld.inspect(g);
+    if(!obj(g)||g.v!==2||!obj(g.C)||!code(g.player)||!Object.hasOwn(g.C,g.player)||!date(g.date)||!Number.isInteger(g.turn)||g.turn<0||!Object.hasOwn(AIWorld.DIFFICULTY,g.diff)||!JUMPS.some(j=>j.k===g.jump))fail();
+    for(const [tag,c0]of Object.entries(g.C))if(!code(tag)||!obj(c0)||typeof c0.name!=='string'||!obj(c0.s))fail();
+    const known=t=>t==='ADV'||Object.hasOwn(g.C,t);
+    for(const key of ['issues','drafts','acts','promises','procs','pacts','wars','elec','marks'])if(!arr(g[key]))fail();
+    if(!obj(g.own)||!obj(g.contest)||!obj(g.threads)||!obj(g.ai)||!obj(g.ai.resources)||!obj(g.ai.damage))fail();
+    for(const [id,owner]of Object.entries(g.own))if(!Game.regById[id]||!known(owner))fail();
+    for(const [id,by]of Object.entries(g.contest))if(!Game.regById[id]||!known(by))fail();
+    for(const d of g.drafts)if(!obj(d)||typeof d.t!=='string'||typeof d.k!=='string')fail();
+    for(const a of g.acts)if(!action(a))fail();
+    const issueArrays=['events','results','acts','stats','terr','lead','front','msgs','reports','confs','intelligence','casualties','equipment_loss','briefing','questions','markers','procDone','military','journal','operationProgress','siteEvents','strikes','frontStates','labels'];
+    for(const i of g.issues){
+      if(!obj(i)||!Number.isInteger(i.n)||i.n<1||!date(i.from)||!date(i.to)||i.to<i.from||typeof i.head!=='string'||!obj(i.debrief))fail();
+      for(const key of issueArrays)if(!arr(i[key]))fail();
+      for(const a of i.acts)if(!action(a))fail();
+      for(const e of i.events){
+        if(!obj(e)||!date(e.date)||typeof e.title!=='string'||typeof e.text!=='string'||!arr(e.tags)||e.tags.some(t=>!known(t)))fail();
+        if(e.place!=null&&(!obj(e.place)||typeof e.place.name!=='string'||e.place.lat!=null&&!finite(e.place.lat)||e.place.lon!=null&&!finite(e.place.lon)))fail();
+      }
+      for(const r of i.results)if(!obj(r)||!Number.isInteger(r.n)||r.n<1||r.n>i.acts.length||typeof r.text!=='string'||!['успех','частично','провал','ошибка'].includes(r.ok))fail();
+      for(const s of i.stats)if(!obj(s)||!known(s.tag)||typeof s.f!=='string'||!finite(s.from)||!finite(s.to))fail();
+      for(const t of i.terr)if(!obj(t)||!Game.regById[t.id]||!known(t.from)||!known(t.to))fail();
+      for(const l of i.lead)if(!obj(l)||!known(l.tag)||typeof l.to!=='string')fail();
+      for(const f of i.front)if(!obj(f)||!date(f.date)||!known(f.by)||typeof f.n!=='string')fail();
+      for(const c of i.casualties)if(!obj(c)||!known(c.tag)||!finite(c.personnel))fail();
+      for(const e of i.equipment_loss)if(!obj(e)||!known(e.tag)||!finite(e.total))fail();
+      for(const r of i.intelligence)if(!obj(r)||typeof r.id!=='string'||typeof r.title!=='string'||typeof r.text!=='string'||!date(r.date)||!date(r.expires))fail();
+      for(const p of i.procDone)if(!obj(p)||typeof p.id!=='string'||typeof p.title!=='string')fail();
+    }
+    for(const th of Object.values(g.threads)){
+      if(!obj(th)||typeof th.id!=='string'||typeof th.title!=='string'||!arr(th.members)||!th.members.length||!arr(th.msgs)||th.members.some(t=>!known(t)))fail();
+      for(const m of th.msgs)if(!obj(m)||typeof m.from!=='string'||typeof m.text!=='string'||!date(m.date)||!['ME','SYS'].includes(m.from)&&!known(m.from))fail();
+    }
+    for(const p of g.procs)if(!obj(p)||typeof p.id!=='string'||typeof p.title!=='string'||!known(p.owner)||!date(p.start)||!Number.isFinite(p.progress)||p.eta!==''&&!date(p.eta)||!finite(p.spent)||!['active','paused','done','failed','cancelled',undefined].includes(p.status))fail();
+    if(g.procHistory!=null&&(!arr(g.procHistory)||g.procHistory.some(p=>!obj(p)||typeof p.id!=='string')))fail();
+    for(const p of g.pacts)if(!obj(p)||!arr(p.parties)||p.parties.length<2||p.parties.some(t=>!known(t))||typeof p.text!=='string'||!date(p.date))fail();
+    for(const w of g.wars)if(!obj(w)||typeof w.id!=='string'||!arr(w.a)||!arr(w.b)||!w.a.length||!w.b.length||[...w.a,...w.b].some(t=>!known(t))||!date(w.start))fail();
+    for(const e of g.elec)if(!obj(e)||!known(e.tag)||typeof e.type!=='string'||e.date!=null&&!date(e.date))fail();
+    for(const p of g.promises)if(!obj(p)||typeof p.id!=='string'||typeof p.th!=='string'||!known(p.from)||!Object.hasOwn(g.threads,p.th)||!date(p.date)||!date(p.due))fail();
+    for(const m of g.marks)if(!obj(m)||typeof m.id!=='string'||typeof m.title!=='string'||!finite(m.lat)||!finite(m.lon))fail();
+    for(const [tag,r]of Object.entries(g.ai.resources))if(!known(tag)||!obj(r)||!finite(r.ammo))fail();
+    for(const [tag,rows]of Object.entries(g.ai.damage))if(!known(tag)||!arr(rows)||rows.some(d=>!obj(d)||!Game.regById[d.region]||!Number.isFinite(d.logistics)||!Number.isFinite(d.production)||d.logistics<0||d.logistics>1||d.production<0||d.production>1))fail();
+    return g;
+  },
   // paused: the corpus runner plays copies of the game; they never overwrite the autosave.
   // Front animation frames of the last turn (up to 20 map copies) are replayed
   // once after the turn and are not worth ~70% of the save file.
   json(){ return JSON.stringify(G,(k,v)=>k==='_anim'?undefined:v); },
-  auto(){ if(this.paused) return; try{ KV.setItem('pax_auto',this.json()); }catch(e){ console.warn(e); } },
-  has(){ return !!KV.getItem('pax_auto'); },
-  load(){ G=JSON.parse(KV.getItem('pax_auto')); if(!G.elec) G.elec=ELECTIONS.map(e=>({tag:e[0],type:e[1],date:e[2],cyc:e[3]})).filter(e=>{ while(e.date<=G.date) e.date=D.addM(e.date,12*e.cyc); return true; }); G.procs=G.procs||[]; G.marks=G.marks||[]; Portraits.backfill(); TurnFlow.reconcile(); this.refreshIssues(); return G; },
-  exportFile(){ const b=new Blob([this.json()],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`rubezh_${G.player}_${G.date}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); },
-  importText(t){ const g=JSON.parse(t); if(!g||!g.C||!g.player) throw new Error('Не похоже на сохранение игры'); G=g; G.procs=G.procs||[]; G.marks=G.marks||[]; Portraits.backfill(); TurnFlow.reconcile(); this.refreshIssues(); this.auto(); return G; }
+  auto(){ if(this.paused) return; try{ KV.setItem(G.v===2?'rubezh_ai_auto_v2':'pax_auto',this.json()); }catch(e){ console.warn(e); } },
+  has(){ return !!KV.getItem('rubezh_ai_auto_v2'); },
+  load(){ const raw=KV.getItem('rubezh_ai_auto_v2');if(!raw)throw Error('Сохранений новой версии нет');const g=this.validateV2(JSON.parse(raw));G=g;return G; },
+  exportFile(){ const b=new Blob([this.json()],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`rubezh_${G.player}_${G.date}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000); },
+  importText(t){ const g=this.validateV2(JSON.parse(t));G=g;this.auto();return g; }
 };
 // ---- портреты ----
 const Portraits={

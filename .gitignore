@@ -16,3 +16,10 @@ backups/
 *.zip
 *.bundle
 **/test/output/
+
+.env
+node_modules/
+dist/
+Rubezh2022_package/
+saves/
+*.exe

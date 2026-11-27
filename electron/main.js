@@ -1,6 +1,7 @@
 // Рубеж 2022 — оболочка Electron: окно игры, хранение данных в файлах, встроенный CLIProxyAPI (Antigravity)
 const {app,BrowserWindow,ipcMain,shell,Menu}=require('electron');
 const path=require('path'),fs=require('fs'),net=require('net'),http=require('http'),crypto=require('crypto'),{spawn}=require('child_process');
+const {chat:cloudflareChat}=require('./cloudflare');
 app.setPath('userData',path.join(app.getPath('appData'),'Rubezh2022'));
 if(!app.requestSingleInstanceLock()){ app.quit(); }
 const UD=app.getPath('userData'), DATA=path.join(UD,'data'), PXHOME=path.join(UD,'cliproxy'), AUTH=path.join(PXHOME,'auth');
@@ -9,6 +10,7 @@ const fn=k=>path.join(DATA,String(k).replace(/[^a-z0-9_\-]/gi,'_')+'.json');
 ipcMain.on('kv-get',(e,k)=>{ try{ e.returnValue=fs.readFileSync(fn(k),'utf8'); }catch(_){ e.returnValue=null; } });
 ipcMain.on('kv-set',(e,k,v)=>{ try{ const f=fn(k); fs.writeFileSync(f+'.tmp',v); fs.renameSync(f+'.tmp',f); e.returnValue=true; }catch(err){ e.returnValue=false; } });
 ipcMain.on('kv-del',(e,k)=>{ try{ fs.unlinkSync(fn(k)); }catch(_){ } e.returnValue=true; });
+ipcMain.handle('cf-chat',(e,payload)=>cloudflareChat(payload));
 ipcMain.handle('open-data',()=>shell.openPath(UD));
 // ---- встроенный прокси ----
 const PXDIR=app.isPackaged?path.join(process.resourcesPath,'cliproxy'):path.join(__dirname,'cliproxy');

@@ -69,11 +69,11 @@ void main(){ if(u_mode>0){ vec4 fl=texelFetch(u_reg,ivec2(v_reg,2),0); if(u_mode
     if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){ cv.width=Math.round(W*d); cv.height=Math.round(H*d); cv.style.width=W+'px'; cv.style.height=H+'px'; }
     gl.viewport(0,0,cv.width,cv.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); if(!G) return;
     // данные регионов
-    const D=this.regData, N=this.N, me=G.player; M.items.forEach((it,k)=>{ const r=it.r, fr=Front.has(r.id), o=Game.owner(r.id); const c=this.rgb(M.color(fr?(START_OWN[r.id]||r.c):o)); D[k*4]=c[0]; D[k*4+1]=c[1]; D[k*4+2]=c[2]; D[k*4+3]=255;
+    const D=this.regData, N=this.N, me=G.player; M.items.forEach((it,k)=>{ const r=it.r, fr=G.v!==2&&Front.has(r.id), o=Game.owner(r.id); const c=this.rgb(M.color(fr?(START_OWN[r.id]||r.c):o)); D[k*4]=c[0]; D[k*4+1]=c[1]; D[k*4+2]=c[2]; D[k*4+3]=255;
       const by=!fr&&G.contest[r.id]; if(by){ const b=this.rgb(M.color(by)); D[(N+k)*4]=b[0]; D[(N+k)*4+1]=b[1]; D[(N+k)*4+2]=b[2]; D[(N+k)*4+3]=255; } else D[(N+k)*4+3]=0;
       D[(2*N+k)*4]=fr?255:0; D[(2*N+k)*4+1]=o===me?255:0; D[(2*N+k)*4+2]=r.whole?255:0; D[(2*N+k)*4+3]=255; });
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,this.tReg); gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,N,3,gl.RGBA,gl.UNSIGNED_BYTE,D);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,this.tReg); this.surfaceBackend="shared-vector-overlay";
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,this.tReg); this.surfaceBackend=G.v===2?'regional-ownership':'shared-vector-overlay';
     const T=[M.z,M.ox,M.oy];
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     const S=this.ps; gl.useProgram(S.p); gl.uniform3fv(S.U.u_t,T); gl.uniform2f(S.U.u_s,W,H); gl.uniform1i(S.U.u_reg,0);

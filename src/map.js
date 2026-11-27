@@ -10,7 +10,7 @@ const MapV={
       return {r,path,bb:bx,lb:best,area:ba}; });
     this.fx=document.createElement('canvas'); this.fx.style.cssText='position:absolute;inset:0;pointer-events:none'; cv.parentElement.appendChild(this.fx); this.fctx=this.fx.getContext('2d');
     this.land=new Path2D(); this.items.forEach(i=>this.land.addPath(i.path));
-    this.fclip=new Path2D(); this.items.forEach(i=>{ if(Front.has(i.r.id)) this.fclip.addPath(i.path); });
+    this.fclip=new Path2D();if(G?.v!==2)this.items.forEach(i=>{ if(Front.has(i.r.id)) this.fclip.addPath(i.path); });
     const wrap=cv.parentElement; wrap.style.backgroundColor='#0b0c0e'; wrap.style.backgroundImage=`url(${this.waterTile()}),radial-gradient(ellipse at 50% 45%,#111316 0%,#0b0c0e 75%)`; wrap.style.backgroundRepeat='repeat,no-repeat'; wrap.style.backgroundSize='512px 512px,100% 100%';
     const ro=new ResizeObserver(()=>this.resize()); ro.observe(cv.parentElement); this.resize();
     this.fit([20,30],[60,60]);
@@ -20,7 +20,7 @@ const MapV={
   resize(){ const p=this.cv.parentElement; this.dpr=Math.min(2,window.devicePixelRatio||1); this.W=p.clientWidth; this.H=p.clientHeight; this.cv.width=this.W*this.dpr; this.cv.height=this.H*this.dpr; this.cv.style.width=this.W+'px'; this.cv.style.height=this.H+'px'; if(this.fx){ this.fx.width=this.W*this.dpr; this.fx.height=this.H*this.dpr; this.fx.style.width=this.W+'px'; this.fx.style.height=this.H+'px'; } this.dirty=true; },
   move(){ this.moving=true; this.dirty=true; clearTimeout(this._mt); this._mt=setTimeout(()=>{ this.moving=false; this.dirty=true; },160); },
   fit(a,b){ const [x1,y1]=this.proj(a[0],a[1]),[x2,y2]=this.proj(b[0],b[1]); const w=Math.abs(x2-x1),h=Math.abs(y2-y1); this.z=Math.min(this.W/w,this.H/h)*0.9; this.ox=this.W/2-(x1+x2)/2*this.z; this.oy=this.H/2-(y1+y2)/2*this.z; this.dirty=true; },
-  controlAt(mx,my){const lon=(mx-this.ox)/this.z,py=(my-this.oy)/this.z,lat=(Math.atan(Math.exp(-py*Math.PI/225))-Math.PI/4)/.4*180/Math.PI,cell=Front.cellOf(lon,lat);if(!G||!Front.ensure()||cell<0)return null;const v=Combat.view(),source=v.source[cell];if(source<0)return null;return {cell:source,tag:G.front.tags[Front.own[source]],gray:!!Front.gray()[source]};},
+  controlAt(mx,my){if(G?.v===2){const h=this.pick(mx,my);return h?{tag:Game.owner(h.r.id),region:h.r.id}:null;}const lon=(mx-this.ox)/this.z,py=(my-this.oy)/this.z,lat=(Math.atan(Math.exp(-py*Math.PI/225))-Math.PI/4)/.4*180/Math.PI,cell=Front.cellOf(lon,lat);if(!G||!Front.ensure()||cell<0)return null;const v=Combat.view(),source=v.source[cell];if(source<0)return null;return {cell:source,tag:G.front.tags[Front.own[source]],gray:!!Front.gray()[source]};},
   focusOn(tag){ const it=this.items.filter(i=>Game.owner(i.r.id)===tag); if(!it.length) return; const bb=it.reduce((b,i)=>[Math.min(b[0],i.bb[0]),Math.min(b[1],i.bb[1]),Math.max(b[2],i.bb[2]),Math.max(b[3],i.bb[3])],[1e9,1e9,-1e9,-1e9]); const w=bb[2]-bb[0],h=bb[3]-bb[1]; const tz=Math.min(this.W/w,this.H/h)*0.6; this.animTo(tz,(bb[0]+bb[2])/2,(bb[1]+bb[3])/2); },
   animTo(tz,cx,cy){ const token=this._cameraToken=(this._cameraToken||0)+1;const s={z:this.z,ox:this.ox,oy:this.oy}; const e={z:tz,ox:this.W/2-cx*tz,oy:this.H/2-cy*tz}; const t0=performance.now(); const step=t=>{if(token!==this._cameraToken)return; let k=Math.min(1,(t-t0)/700); k=1-Math.pow(1-k,3); this.z=s.z+(e.z-s.z)*k; this.ox=s.ox+(e.ox-s.ox)*k; this.oy=s.oy+(e.oy-s.oy)*k; this.move(); if(k<1) requestAnimationFrame(step); }; requestAnimationFrame(step); },
   color(tag){return MapTheme.color(tag);},
@@ -48,7 +48,7 @@ const MapV={
     c.clearRect(0,0,this.W,this.H); this.cv.parentElement.style.backgroundPosition=`${(this.ox*0.35)%512}px ${(this.oy*0.35)%512}px,0 0`;
     if(MapGL.ok){ MapGL.render(); if(!G) return; const vx0=-this.ox/this.z,vy0=-this.oy/this.z,vx1=(this.W-this.ox)/this.z,vy1=(this.H-this.oy)/this.z; this.vis=this.items.filter(i=>i.bb[2]>vx0&&i.bb[0]<vx1&&i.bb[3]>vy0&&i.bb[1]<vy1);
       c.setTransform(d*this.z,0,0,d*this.z,d*this.ox,d*this.oy);this.drawFront(c);this.drawWater(c);c.setTransform(d*this.z,0,0,d*this.z,d*this.ox,d*this.oy);
-      const frontVis=this.vis.filter(i=>Front.has(i.r.id));c.lineJoin='round';c.strokeStyle='rgba(175,182,189,.13)';c.lineWidth=.9/this.z;frontVis.forEach(i=>c.stroke(i.path));
+      const frontVis=G.v===2?[]:this.vis.filter(i=>Front.has(i.r.id));c.lineJoin='round';c.strokeStyle='rgba(175,182,189,.13)';c.lineWidth=.9/this.z;frontVis.forEach(i=>c.stroke(i.path));
       if(this.z>6&&!this.moving){c.strokeStyle='rgba(175,182,189,.13)';c.lineWidth=.6/this.z;frontVis.forEach(i=>{if(!i.r.whole)c.stroke(i.path);});}
       }
 
@@ -61,7 +61,7 @@ const MapV={
       const vis=this.items.filter(i=>i.bb[2]>vx0&&i.bb[0]<vx1&&i.bb[3]>vy0&&i.bb[1]<vy1);
       const me=G.player;
       c.lineJoin='round'; if(!this.moving){ c.strokeStyle='rgba(190,194,198,0.04)'; c.lineWidth=10/this.z; c.stroke(this.land); c.strokeStyle='rgba(190,194,198,0.06)'; c.lineWidth=4/this.z; c.stroke(this.land); }
-      vis.forEach(i=>{ const fr=Front.has(i.r.id); const o=Game.owner(i.r.id); c.fillStyle=this.color(fr?(START_OWN[i.r.id]||i.r.c):o); c.fill(i.path); const by=!fr&&G.contest[i.r.id]; if(by){ c.save(); c.clip(i.path); c.setTransform(d,0,0,d,0,0); c.fillStyle=this.pattern(this.color(by)); c.globalAlpha=0.85; c.fillRect(i.bb[0]*this.z+this.ox,i.bb[1]*this.z+this.oy,(i.bb[2]-i.bb[0])*this.z,(i.bb[3]-i.bb[1])*this.z); c.restore(); } });
+      vis.forEach(i=>{ const fr=G.v!==2&&Front.has(i.r.id); const o=Game.owner(i.r.id); c.fillStyle=this.color(fr?(START_OWN[i.r.id]||i.r.c):o); c.fill(i.path); const by=!fr&&G.contest[i.r.id]; if(by){ c.save(); c.clip(i.path); c.setTransform(d,0,0,d,0,0); c.fillStyle=this.pattern(this.color(by)); c.globalAlpha=0.85; c.fillRect(i.bb[0]*this.z+this.ox,i.bb[1]*this.z+this.oy,(i.bb[2]-i.bb[0])*this.z,(i.bb[3]-i.bb[1])*this.z); c.restore(); } });
       this.drawFront(c); this.drawWater(c); c.setTransform(d*this.z,0,0,d*this.z,d*this.ox,d*this.oy);
       c.lineJoin='round'; c.strokeStyle='rgba(175,182,189,.13)'; c.lineWidth=0.9/this.z; vis.forEach(i=>c.stroke(i.path));
       if(this.z>6&&!this.moving){ c.strokeStyle='rgba(175,182,189,.13)'; c.lineWidth=0.6/this.z; vis.forEach(i=>{ if(!i.r.whole) c.stroke(i.path); }); }
@@ -147,7 +147,7 @@ const MapV={
     // мосты и плотины: схема, повреждения и обрушение (bridges.js)
     if(typeof Bridges!=='undefined'){ c.restore(); Bridges.draw(c); return; }
     c.restore(); },
-  drawFront(c){ const fg=Front.geom(); if(!fg) return; const d=this.dpr; c.save(); c.clip(this.fclip);
+  drawFront(c){ if(G?.v===2)return;const fg=Front.geom(); if(!fg) return; const d=this.dpr; c.save(); c.clip(this.fclip);
     fg.layers.forEach(L=>{ c.fillStyle=this.color(L.tag); c.fill(L.path,'evenodd'); });
     if(fg.gray){ c.fillStyle='#6b7075'; c.fill(fg.gray,'evenodd'); }
     if(fg.rec){ c.save(); c.clip(fg.rec,'evenodd'); c.setTransform(d,0,0,d,0,0); c.fillStyle=this.pattern('rgba(255,255,255,0.18)'); c.fillRect(0,0,this.W,this.H); c.restore(); }
@@ -210,7 +210,7 @@ const MapV={
     const n=S.length;
     ctx.quadraticCurveTo(S[n-2][0],S[n-2][1],S[n-1][0],S[n-1][1]);
   },
-  drawArrows(c){ if(this.chronMode) return; // в плеере Хронологии стрелки скрыты
+  drawArrows(c){ if(G?.v===2||this.chronMode) return; // в плеере Хронологии стрелки скрыты
     let A=G.front&&G.front.arrows; // во время анимации — стрелки из текущего кадра
     const fgAnim=G.front&&G.front._anim&&G.front._anim.active?Front.geom():null;
     if(fgAnim&&fgAnim.anim&&fgAnim.arrows) A=fgAnim.arrows;
@@ -279,13 +279,14 @@ const MapV={
       c.beginPath(); c.arc(ex+Math.cos(ang)*1.2, ey+Math.sin(ang)*1.2, 1.15, 0, Math.PI*2); c.fillStyle='rgba(255,255,255,0.95)'; c.fill();
     });
     c.restore(); },
-  drawTowns(c){ if(this.z<55||!Front.F) return; const d=this.dpr, z=this.z; const min=z<110?300000:z<170?80000:z<260?25000:z<380?10000:8000;
+  drawTowns(c){ if(this.z<55||G?.v!==2&&!Front.F) return; const d=this.dpr, z=this.z; const min=z<110?300000:z<170?80000:z<260?25000:z<380?10000:8000;
     c.save(); c.setTransform(d,0,0,d,0,0); c.font='500 11px Inter,system-ui,sans-serif'; c.textAlign='left'; c.textBaseline='middle'; const boxes=[];
     const lab=(n,x,y,dot,bold)=>{ if(x<-50||y<-20||x>this.W+50||y>this.H+20) return; c.font=(bold?'600 12.5px ':'500 11px ')+'Inter,system-ui,sans-serif'; const w=c.measureText(n).width; const b=[x-4,y-8,x+w+10,y+8]; if(boxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1])) return; boxes.push(b);
       c.beginPath(); c.arc(x,y,dot?3.2:2.2,0,7); c.fillStyle=dot||'rgba(255,255,255,0.85)'; c.fill(); if(dot){ c.strokeStyle='#fff'; c.lineWidth=1; c.stroke(); }
       c.lineWidth=3; c.strokeStyle='rgba(0,0,0,0.7)'; c.strokeText(n,x+6,y); c.fillStyle=bold?'#fff':'rgba(255,255,255,0.82)'; c.fillText(n,x+6,y); };
-    const caps=(G.front&&G.front.caps||[]).filter(q=>q.date===G.date); caps.forEach(q=>{ const p=this.proj(q.lon,q.lat); lab(q.n,p[0]*z+this.ox,p[1]*z+this.oy,this.color(q.by),true); });
-    for(const t of Front.bigTowns()){ if(t.pop<min) break; lab(t.n,t.xy[0]*z+this.ox,t.xy[1]*z+this.oy,null,t.pop>=500000); }
+    const caps=G.v===2?(G.issues?.at(-1)?.front||[]).filter(q=>q.date===G.date):(G.front&&G.front.caps||[]).filter(q=>q.date===G.date); caps.forEach(q=>{ if(!Number.isFinite(q.lat)||!Number.isFinite(q.lon))return;const p=this.proj(q.lon,q.lat); lab(q.n||q.place,p[0]*z+this.ox,p[1]*z+this.oy,this.color(q.by),true); });
+    const towns=G.v===2?AIWorld.towns().slice().sort((a,b)=>b.pop-a.pop).map(t=>({n:t.name,pop:t.pop,xy:[t.lon,t.lat]})):Front.bigTowns();
+    for(const t of towns){ if(t.pop<min) break; lab(t.n,t.xy[0]*z+this.ox,t.xy[1]*z+this.oy,null,t.pop>=500000); }
     c.restore(); },
   ICON:{unit:'M3 6h18v12H3zM3 6l18 12M21 6L3 18',factory:'M3 21V10l6 3V9l6 4V6h5v15H3M6 17h1M11 17h1M16 17h1M17 6V3h2v3',war:'M5 5l14 14M19 5L5 19',capture:'M6 21V4M6 4h11l-2 4 2 4H6',build:'M4 20h16M6 20V9l6-4 6 4v11M10 20v-5h4v5',science:'M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3',politics:'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z',economy:'M4 19l5-6 4 3 7-9M15 7h5v5',diplomacy:'M8 11l3 3 5-5M3 12l4-4 4 2 4-2 6 4-6 6H9z',disaster:'M12 3l10 18H2zM12 10v5M12 18v.5',protest:'M4 10v4l12 5V5zM16 9a3 3 0 010 6'},
   ipath:{},
@@ -367,7 +368,7 @@ const MapV={
   },
   markPos(mk){ const [x,y]=this.proj(mk.lon,mk.lat); return [x*this.z+this.ox,y*this.z+this.oy]; },
   allMarks(){
-    const rows=[...(G.marks||[]).filter(m=>(m.until==null||G.turn<m.until)&&(m.engine==='combat'||m.issue==null||m.issue>=G.issues.length-2)),...(typeof WorldProjects==='undefined'?[]:WorldProjects.marks()),...(typeof Formations==='undefined'||this.showFormations===false?[]:Formations.marks()),...(this.presentationMarks||[])];
+    const rows=[...(G.marks||[]).filter(m=>(m.until==null||G.turn<m.until)&&(m.engine==='combat'||m.issue==null||m.issue>=G.issues.length-2)),...(G.v===2?[]:[...(typeof WorldProjects==='undefined'?[]:WorldProjects.marks()),...(typeof Formations==='undefined'||this.showFormations===false?[]:Formations.marks())]),...(this.presentationMarks||[])];
     return [...new Map(rows.map(m=>[m.id,m])).values()];
   },
   visibleMarks(){
@@ -406,7 +407,7 @@ const MapV={
     window.addEventListener('mousemove',e=>{ if(drag){ const dx=e.clientX-drag.x,dy=e.clientY-drag.y; if(Math.abs(dx)+Math.abs(dy)>4) moved=true; this.ox=drag.ox+dx; this.oy=drag.oy+dy; this.move(); return; }
       if(e.target!==cv){ if(this.hover){this.hover=null;this.fxDirty=true;UI.tip(null);} return; }
       const r=cv.getBoundingClientRect(); cv.style.cursor=this.pickMark(e.clientX-r.left,e.clientY-r.top)?'pointer':''; const h=this.pick(e.clientX-r.left,e.clientY-r.top); if(h!==this.hover){ this.hover=h; this.fxDirty=true; } UI.tip(h,e.clientX,e.clientY); });
-    window.addEventListener('mouseup',e=>{ if(drag&&!moved&&e.target===cv){ const r=cv.getBoundingClientRect(); const mk=this.pickMark(e.clientX-r.left,e.clientY-r.top); if(mk){ UI.markPop(mk); drag=null; return; } const h=this.pick(e.clientX-r.left,e.clientY-r.top); if(h){ const ctl=Front.has(h.r.id)?this.controlAt(e.clientX-r.left,e.clientY-r.top):null;this.sel={tag:ctl?ctl.tag:Game.owner(h.r.id),reg:h}; UI.countryCard(this.sel.tag,h.r); } else { this.sel=null; UI.closeCard(); } this.dirty=true; } drag=null; });
+    window.addEventListener('mouseup',e=>{ if(drag&&!moved&&e.target===cv){ const r=cv.getBoundingClientRect(); const mk=this.pickMark(e.clientX-r.left,e.clientY-r.top); if(mk){ UI.markPop(mk); drag=null; return; } const h=this.pick(e.clientX-r.left,e.clientY-r.top); if(h){ const ctl=G.v!==2&&Front.has(h.r.id)?this.controlAt(e.clientX-r.left,e.clientY-r.top):null;this.sel={tag:ctl?ctl.tag:Game.owner(h.r.id),reg:h}; UI.countryCard(this.sel.tag,h.r); } else { this.sel=null; UI.closeCard(); } this.dirty=true; } drag=null; });
     cv.addEventListener('wheel',e=>{ e.preventDefault(); const r=cv.getBoundingClientRect(); const mx=e.clientX-r.left,my=e.clientY-r.top; const k=Math.exp(-e.deltaY*0.0016); const nz=Math.max(1.5,Math.min(480,this.z*k)); const f=nz/this.z; this.ox=mx-(mx-this.ox)*f; this.oy=my-(my-this.oy)*f; this.z=nz; this.move(); },{passive:false});
     // тач
     let t0=null; cv.addEventListener('touchstart',e=>{ if(e.touches.length===1) t0={x:e.touches[0].clientX,y:e.touches[0].clientY,ox:this.ox,oy:this.oy}; else if(e.touches.length===2){ const [a,b]=e.touches; t0={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z:this.z,ox:this.ox,oy:this.oy,cx:(a.clientX+b.clientX)/2,cy:(a.clientY+b.clientY)/2}; } },{passive:true});

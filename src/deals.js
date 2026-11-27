@@ -22,7 +22,7 @@ const Deals={
   if(kind==='ammo')return /снаряд/i.test(s)?['снаряды','снарядов']:['боеприпасы','боеприпасов'];
   return ['вооружение','вооружения'];},
  ensure(){
-  if(!G)return [];G.deals=G.deals||[];
+  if(!G)return [];G.deals=G.deals||[];if(G.v===2)return G.deals;
   // Saves before beta 19 keep chat deals only as text in G.pacts.
   if(!G.dealsMigrated){G.dealsMigrated=true;
    for(const p of G.pacts||[])if(/\(договорённость в чате\)$/.test(String(p.text||''))&&!G.deals.some(d=>d.text===p.text.replace(/\s*\(договорённость в чате\)$/,'')))this.add({parties:p.parties,text:p.text.replace(/\s*\(договорённость в чате\)$/,''),date:p.date},true);}
@@ -55,7 +55,7 @@ const Deals={
   else if(u.status==='delayed'&&r.delayed<1){r.delayed++;r.due=D.add(r.due,21);r.why=why;}}},
  // Deliveries and failures of the period.
  tick(iss,from,to,d){
-  this.ensure();this.updates(d,iss);const me=G.player;
+  if(G?.v===2)return;this.ensure();this.updates(d,iss);const me=G.player;
   for(const r of this.live()){
    // Words and truces have a term: done when it passes (their content is the host's, via the ledger).
    if(r.kind==='political'||r.kind==='ceasefire'){if((r.end||r.due)<=to){r.status='done';}continue;}
@@ -79,6 +79,19 @@ const Deals={
   else {title=`Договорённость с ${this.ins(r.partner)} сорвана`;text=`${P} не исполнит договорённость от ${D.ru(r.date)}: ${String(r.why||'партнёр отказался').replace(/[.\s]+$/,'')}.`;}
   iss.events.push({date,title,text,tags:[G.player,r.partner],imp:2,dealId:r.id,...(details?{details}:{})});
   (iss.deals=iss.deals||[]).push({id:r.id,what,partner:r.partner,kind:r.kind});},
+ fixV2(d,thId,parties,text,norm){
+  const partner=parties.find(t=>t!==G.player);if(!partner)throw Error('Не удалось определить страну-партнёра');
+  const kind=['strike','ammo','arms','trade','production','political','ceasefire'].includes(d.kind)?d.kind:this.classify(text);
+  const title=AIWorld.text(d.title,'название договорённости',160,true),due=d.due?AIWorld.date(d.due,'срок договорённости',true):D.add(G.date,this.KINDS[kind]?.due||(kind==='production'?90:7)),end=d.end?AIWorld.date(d.end,'конец договорённости',true):'';
+  if(due<G.date||end&&end<due)throw Error('ИИ вернул некорректные сроки договорённости');
+  const dup=(G.pacts||[]).find(p=>p.thread===thId&&p.deal&&norm(p.text)===norm(text));if(dup){Game.post(thId,'SYS','Эта договорённость уже закреплена.');return dup;}
+  const id='deal_'+Date.now().toString(36),qty=AIWorld.text(d.qty,'объём',120,true),every=d.every_days==null?null:AIWorld.integer(d.every_days,'периодичность',7,120),count=d.count==null?null:AIWorld.integer(d.count,'число партий',1,24),row={parties,text,date:G.date,thread:thId,kind,due,...(end?{end}:{}),...(qty?{qty}:{}),...(every?{every}:{}),...(count?{count}:{}),deal:id};
+  G.pacts=G.pacts||[];G.pacts.push(row);
+  G.procs=G.procs||[];G.procs.push({id,title:'Исполнение договорённости: '+(title||text.slice(0,110)),owner:partner,start:G.date,progress:0,eta:due,status:'active',note:text,spent:0,thread:thId});
+  Game.post(thId,'SYS','Договорённость закреплена: '+text.replace(/[.\s]+$/,'')+'. ИИ будет вести её исполнение; первый ориентир — '+D.ru(due)+'.',false,{ai:true});
+  for(const m of G.threads[thId].msgs)if(m.dealHint)delete m.dealHint;
+  return row;
+ },
  // 2.0 beta 20: a chat agreement is recorded only when the player presses
  // «Закрепить договорённость». The secretary (lite) reads the talk and returns
  // the terms the game can carry out: kind, term, volume — or says there is none.
@@ -92,6 +105,7 @@ const Deals={
   if(!d.ok||!d.text){const why=String(d.why||'в переписке нет конкретной договорённости, с которой согласились обе стороны').replace(/[.\s]+$/,'');Game.post(thId,'SYS','Договорённость не закреплена: '+why+'.');return null;}
   const parties=[...new Set([me,...(Array.isArray(d.parties)?d.parties:[]).map(x=>Game.tag(x)).filter(Boolean),...(th.members.length===1?th.members:[])])].filter(t=>t===me||th.members.includes(t));
   const text=String(d.text).trim().slice(0,400),norm=s=>String(s||'').toLowerCase().replace(/[^а-яёa-z0-9]+/gi,' ').trim();
+  if(G.v===2)return this.fixV2(d,thId,parties,text,norm);
   const dup=this.ensure().find(x=>x.thread===thId&&['active','delivering','working','done'].includes(x.status)&&norm(x.text)===norm(text));
   if(dup){Game.post(thId,'SYS','Эта договорённость уже закреплена.');return dup;}
   const deal=this.add({parties,text,kind:d.kind,due:d.due,end:d.end,qty:d.qty,every:d.every_days,count:d.count,title:d.title,date:G.date,thread:thId});
@@ -102,6 +116,6 @@ const Deals={
   for(const m of th.msgs)if(m.dealHint)delete m.dealHint;
   return deal;},
  // Trade deals in force: an engine-owned pseudo-policy for Economy.apply.
- policies(from,to,out){const me=G.player,n=this.ensure().filter(r=>r.kind==='trade'&&r.status==='working').length;if(!n)return out;
+ policies(from,to,out){if(G?.v===2)return out;const me=G.player,n=this.ensure().filter(r=>r.kind==='trade'&&r.status==='working').length;if(!n)return out;
   out[me]=out[me]||{};out[me].trade={kind:'trade',amount:Math.min(3,n),date:from,assumption:'Действующие внешнеторговые договорённости.'};return out;}
 };

@@ -1,7 +1,9 @@
 // Presentation reads committed records; it never grants control or bonuses.
 const Experience={
  // Public rendering is pure: never rewrite saved results when opening a paper.
- news(issue){const seen=new Set();return (issue.events||[]).slice().sort((a,b)=>(b.imp||1)-(a.imp||1)).filter(e=>{if(e.frontVerified===false)return false;const places=e.frontVerified?TurnFlow.targets(e.title+' '+e.text).map(t=>Front.norm(t.name)).sort().join('|'):'';const key=[e.date,(e.tags||[]).join('|'),places?places+'|'+(/окруж|осад/i.test(e.title)?'encircled':'captured'):Front.norm(e.title+' '+e.text)].join('|');if(seen.has(key))return false;seen.add(key);return true;});},
+ news(issue){const seen=new Set();return (issue.events||[]).slice().sort((a,b)=>(b.imp||1)-(a.imp||1)).filter(e=>{if(G?.v===2){const key=[e.date,(e.tags||[]).join('|'),AIWorld.norm(e.title+' '+e.text)].join('|');if(seen.has(key))return false;seen.add(key);return true;}if(e.frontVerified===false)return false;const places=e.frontVerified?TurnFlow.targets(e.title+' '+e.text).map(t=>Front.norm(t.name)).sort().join('|'):'';const key=[e.date,(e.tags||[]).join('|'),places?places+'|'+(/окруж|осад/i.test(e.title)?'encircled':'captured'):Front.norm(e.title+' '+e.text)].join('|');if(seen.has(key))return false;seen.add(key);return true;});},
+ norm(s){return AIWorld.norm(s);},
+ km(a,b){if(!a||!b||!a.every(Number.isFinite)||!b.every(Number.isFinite))return Infinity;const rad=Math.PI/180,dlat=(b[1]-a[1])*rad,dlon=(b[0]-a[0])*rad,h=Math.sin(dlat/2)**2+Math.cos(a[1]*rad)*Math.cos(b[1]*rad)*Math.sin(dlon/2)**2;return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));},
  excerpt(text,max=260){const s=String(text||'');if(s.length<=max)return s;const sentences=s.match(/[^.!?]+[.!?]+(?:\s|$)/g)||[];let out='';for(const line of sentences){if((out+line).length>max)break;out+=line;}return out.trim()||s.slice(0,max).replace(/\s+\S*$/,'')+'…';},
  // A theme may only appear when its own context is present in the text.
  THEME_NEEDS:{
@@ -45,13 +47,14 @@ const Experience={
  // place of the event (a town of the map gets its exact coordinates); with no
  // place the card has no point. Older issues keep the engine's guess.
  ICONS:[[/взят|занят|освобожд|овладел|контрол|окруж|кольц/i,'capture'],[/бо[йия]|штурм|наступ|атак|удар|обстрел|ракет|сраж/i,'war'],[/санкц|рубл|бирж|эконом|банк|бюджет|экспорт|импорт|газ|нефт/i,'economy'],[/переговор|визит|саммит|встреч|посол|мид|договор/i,'diplomacy'],[/протест|митинг|забастов/i,'protest'],[/завод|строител|производств|конвейер/i,'build'],[/разработ|испыт|спутник|технолог|комплекс/i,'science']],
- aiPlace(event,issue){const p=event.place;if(!p)return null;const named=p.name?Front.find(p.name,null,p.lat,p.lon):null,ok=Number.isFinite(p.lat)&&Number.isFinite(p.lon);
-  let at=named&&(!ok||Front.km([named.lon,named.lat],[p.lon,p.lat])<=80)?{name:named.name,lon:named.lon,lat:named.lat}:ok?{name:p.name||'',lon:p.lon,lat:p.lat}:null;if(!at)return null;
+ aiPlace(event,issue){const p=event.place;if(!p)return null;const named=p.name?(G?.v===2?AIWorld.findPlace(p.name,null,p.lat,p.lon):Front.find(p.name,null,p.lat,p.lon)):null,ok=Number.isFinite(p.lat)&&Number.isFinite(p.lon);
+  let at=named&&(!ok||(G?.v===2?this.km([named.lon,named.lat],[p.lon,p.lat]):Front.km([named.lon,named.lat],[p.lon,p.lat]))<=80)?{name:named.name,lon:named.lon,lat:named.lat}:ok?{name:p.name||'',lon:p.lon,lat:p.lat}:null;if(!at)return null;
   const text=event.title+' '+event.text,icon=(this.ICONS.find(([re])=>re.test(text))||[])[1]||'politics';
-  const strike=(issue.strikes||[]).find(s=>s.attempted&&!s.error&&Number.isFinite(s.lon)&&Number.isFinite(s.lat)&&Front.km([s.lon,s.lat],[at.lon,at.lat])<=15);
+  const strike=G?.v===2?null:(issue.strikes||[]).find(s=>s.attempted&&!s.error&&Number.isFinite(s.lon)&&Number.isFinite(s.lat)&&Front.km([s.lon,s.lat],[at.lon,at.lat])<=15);
   if(strike&&/удар|ракет|обстрел|бомб|залп|прил[её]т/i.test(text))return {...at,lon:strike.lon,lat:strike.lat,title:event.title,text:event.text,date:event.date,icon:'war',engine:'strike',tag:strike.by,strikeRef:issue.strikes.indexOf(strike)};
   return {...at,title:event.title,text:event.text,date:event.date,icon,tag:event.tags?.[0]};},
  place(event,issue){
+  if(G?.v===2)return this.aiPlace(event,issue);
   const site=(issue.siteEvents||[]).find(s=>s.id===event.siteId);if(site)return {...site,title:event.title,text:event.text,date:event.date,icon:'factory',site:true};
   if(issue.aiPlaces)return this.aiPlace(event,issue);
   const text=event.title+' '+event.text,same=(a,b)=>Front.norm(a)===Front.norm(b);
@@ -77,6 +80,7 @@ const Experience={
  stops(issue){
   const list=[];const add=p=>{if(!p||!Number.isFinite(p.lon)||!Number.isFinite(p.lat)||list.some(x=>Math.abs(x.lon-p.lon)<.03&&Math.abs(x.lat-p.lat)<.03))return;list.push({...p,id:p.id||'show_'+issue.n+'_'+list.length,issue:issue.n,date:p.date||issue.to});};
   const site=s=>({...s,title:s.name,text:({construction:'Работы начались.',working:'Предприятие введено в работу.',restored:'Восстановление завершено.',damaged:'Работа ограничена повреждениями.'})[s.state]||'Состояние проекта изменилось.',site:true,icon:'factory'});
+  if(G?.v===2){for(const id of issue.markers||[])add((G.marks||[]).find(m=>m.id===id));for(const e of (issue.events||[]).filter(e=>e.place).sort((a,b)=>(b.imp||1)-(a.imp||1)))add(this.aiPlace(e,issue));return list.slice(0,4);}
   if(issue.aiPlaces){for(const s of issue.siteEvents||[])add(site(s));
    for(const id of issue.marks||[])add((G.marks||[]).find(m=>m.id===id));
    for(const e of (issue.events||[]).filter(e=>e.place).sort((a,b)=>(b.imp||1)-(a.imp||1)))add(this.aiPlace(e,issue));return list.slice(0,4);}
@@ -192,6 +196,7 @@ const Experience={
   for(const e of this.news(issue)){const key=e.imp>=2&&used.size<2?this.pickPhoto(e.title+' '+e.text,new Set([...recent,...used]),issue.n,this.hintSide(e.tags?.[0])):null;e.illustration=key;if(key){used.add(key);issue.illustrationKeys.push(key);}}
  },
  audit(issue){
+  if(G?.v===2)return;
   for(const e of issue.events){if(e.siteVerified||e.developmentVerified)continue;
    const text=e.title+' '+e.text,site=WorldProjects.ensure().find(s=>s.tag===G.player&&(e.tags||[]).includes(s.tag)&&(text.includes(s.name)||Front.norm(text).includes(Front.norm(s.place).replace(/[ая]$/,''))||['процессор','микроэлектрон','боеприпас'].some(w=>text.includes(w)&&s.order.includes(w)))&&(/завод|предприяти|мощност|строительств/i.test(text)&&s.kind!=='recovery'||/восстановлен/i.test(text)&&s.kind==='recovery'));
    if(site&&/открыт|открыли|заработал|введ[её]н|завершен|заверш[её]н/i.test(text)&&!['working','restored'].includes(site.state)){
@@ -211,12 +216,13 @@ const Experience={
   return `<blockquote class="ev-quote"><b>${esc(m[1])}:</b> «${esc(said)}»</blockquote>`;
  },
  article(event,issue,index,used,opts={}){
-  const p=opts.noPhoto?null:(event.imp>=2&&used.size<2?this.photo(event,issue,used):null),loc=this.place(event,issue);
-  const tags=(event.tags||[]).map(t=>Game.cn(t)).filter(Boolean).join(' · ');
-  return `<article class="ev i${event.imp} ${p?'illustrated':''}"><div class="d">${esc(D.ru(event.date))}${tags?' · '+esc(tags):''}${event.siteVerified?' · По вашему поручению':event.developmentVerified?' · Наука и разработки':''}</div><h4>${esc(event.title)}</h4>${event.cause?`<div class="ev-cause">${esc(/^(?:после|из-за|на фоне|в связи|вслед|по итогам)/i.test(event.cause)?event.cause.charAt(0).toUpperCase()+event.cause.slice(1):'В ответ на: '+event.cause)}</div>`:''}${p?`<figure><img src="${p.data}" alt="${esc(p.title)}"${p.focus?` style="object-position:${p.focus}"`:""} loading="lazy"><figcaption>Иллюстрация · уменьшено, ч/б · ${esc(p.author)} · <a href="${p.source}" target="_blank" rel="noopener">${esc(p.license)}</a></figcaption></figure>`:''}<p>${esc(this.excerpt(event.text))}</p>${this.quoteHtml(event.quote)}${event.text.length>260||event.details?`<details class="result-details"><summary>Читать подробности</summary><p>${esc(event.text)}</p>${event.details?'<p>'+esc(event.details)+'</p>':''}</details>`:''}${loc&&!opts.inline?`<button class="paper-location" data-news-place="${index}">Показать на карте ↗</button>`:''}</article>`;
+  const full=G?.v===2||opts.full===true,p=opts.noPhoto?null:(event.imp>=2&&used.size<2?this.photo(event,issue,used):null),loc=this.place(event,issue);
+  const tags=(event.tags||[]).map(t=>Game.cn(t)).filter(Boolean).join(' · '),body=esc(full?event.text:this.excerpt(event.text)),extra=event.details?`<p class="ev-detail">${esc(event.details)}</p>`:'';
+  return `<article class="ev i${event.imp} ${p?'illustrated':''}"><div class="d">${esc(D.ru(event.date))}${tags?' · '+esc(tags):''}${event.siteVerified?' · По вашему поручению':event.developmentVerified?' · Наука и разработки':''}</div><h4>${esc(event.title)}</h4>${event.cause?`<div class="ev-cause">${esc(/^(?:после|из-за|на фоне|в связи|вслед|по итогам)/i.test(event.cause)?event.cause.charAt(0).toUpperCase()+event.cause.slice(1):'В ответ на: '+event.cause)}</div>`:''}${p?`<figure><img src="${p.data}" alt="${esc(p.title)}"${p.focus?` style="object-position:${p.focus}"`:""} loading="lazy"><figcaption>Иллюстрация · уменьшено, ч/б · ${esc(p.author)} · <a href="${p.source}" target="_blank" rel="noopener">${esc(p.license)}</a></figcaption></figure>`:''}<p>${body}</p>${this.quoteHtml(event.quote)}${full?extra:(event.text.length>260||event.details?`<details class="result-details"><summary>Читать подробности</summary><p>${esc(event.text)}</p>${extra}</details>`:'')}${loc&&!opts.inline?`<button class="paper-location" data-news-place="${index}">Показать на карте ↗</button>`:''}</article>`;
  },
  focus(event,issue){const p=this.place(event,issue);if(!p)return;UI.closeModal();UI.closeCard();MapV.presentationMarks=[{...p,id:p.id||'news_focus',issue:issue.n}];MapV.flyTo(p.lon,p.lat,Math.max(26,Math.min(60,MapV.z)));UI.markPop(MapV.presentationMarks[0]);},
  preview(text){
+  if(G?.v===2)return null;
   if(!Operations.offensive(text)||Intelligence.strikeOnly(text))return null;
   // Цель и исходный район — из того же толкования, что и «Понял так»:
   // в «из Луганска в Счастье» целью будет Счастье, а не Луганск.
@@ -225,7 +231,7 @@ const Experience={
   let from=base&&own.has(Operations.owner(base))?[base.lon,base.lat]:null,best=Infinity;if(!from&&sources.sup)for(let i=0;i<sources.sup.length;i++)if(sources.sup[i]===1){const ll=Front.cellLL(i),d=Front.km(ll,[t.lon,t.lat]);if(d<best){best=d;from=ll;}}
   return {text,target:t,from,kind:Maneuvers.kind(text),warning:sources.error?'Штаб не нашёл снабжаемой исходной позиции. Приказ можно уточнить.':'Предварительный замысел. Исход операции будет рассчитан при переходе хода.'};
  },
- drawPreview(c){const p=MapV.orderPreview;if(!p)return;const [tx,ty]=MapV.markPos(p.target);c.save();c.setTransform(MapV.dpr,0,0,MapV.dpr,0,0);c.strokeStyle='#f1dca6';c.fillStyle='rgba(241,220,166,.12)';c.lineWidth=2;c.setLineDash([7,5]);
+ drawPreview(c){if(G?.v===2)return;const p=MapV.orderPreview;if(!p)return;const [tx,ty]=MapV.markPos(p.target);c.save();c.setTransform(MapV.dpr,0,0,MapV.dpr,0,0);c.strokeStyle='#f1dca6';c.fillStyle='rgba(241,220,166,.12)';c.lineWidth=2;c.setLineDash([7,5]);
   c.beginPath();c.arc(tx,ty,32,0,Math.PI*2);c.fill();c.stroke();
   if(p.from){const [sx,sy]=MapV.markPos({lon:p.from[0],lat:p.from[1]});for(const offset of p.kind?[-38,38]:[0]){c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo((sx+tx)/2+offset,(sy+ty)/2-offset,tx+offset/3,ty);c.stroke();const a=Math.atan2(ty-sy,tx-sx);c.setLineDash([]);c.beginPath();c.moveTo(tx+offset/3,ty);c.lineTo(tx+offset/3-12*Math.cos(a-.4),ty-12*Math.sin(a-.4));c.moveTo(tx+offset/3,ty);c.lineTo(tx+offset/3-12*Math.cos(a+.4),ty-12*Math.sin(a+.4));c.stroke();c.setLineDash([7,5]);}}
   c.font='600 12px Inter,system-ui';c.textAlign='center';c.fillStyle='#f1dca6';c.fillText('Замысел: '+p.target.name,tx,ty-45);c.restore();

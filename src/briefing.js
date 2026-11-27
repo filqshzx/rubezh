@@ -7,7 +7,7 @@ const Briefing={
   RUS:{army:'Начальник Генштаба В. Герасимов',intel:'ГРУ Генштаба',money:'Министр финансов А. Силуанов',energy:'Министр энергетики Н. Шульгинов',foreign:'Министр иностранных дел С. Лавров'},
   UKR:{army:'Главнокомандующий ВСУ В. Залужный',intel:'ГУР Минобороны, К. Буданов',money:'Министр финансов С. Марченко',energy:'Министр энергетики Г. Галущенко',foreign:'Министр иностранных дел Д. Кулеба'}
  },
- who(role,tag=G.player){const side=typeof Formations==='undefined'?tag:Formations.owner(tag)||tag;return (this.PEOPLE[side]||{})[role]||({army:'Начальник Генерального штаба',intel:'Служба разведки',money:'Министр финансов',energy:'Министр энергетики',foreign:'Министр иностранных дел'})[role];},
+ who(role,tag=G.player){const side=G?.v===2?tag:typeof Formations==='undefined'?tag:Formations.owner(tag)||tag;return (this.PEOPLE[side]||{})[role]||({army:'Начальник Генерального штаба',intel:'Служба разведки',money:'Министр финансов',energy:'Министр энергетики',foreign:'Министр иностранных дел'})[role];},
  conf:{low:'низкая',medium:'средняя',high:'высокая'},
  // Доклад Генштаба: группировки, взятые пункты, затруднения.
  army(issue,latest){
@@ -64,6 +64,7 @@ const Briefing={
  },
  build(issue,latest=issue===G.issues.at(-1)){
   if(!issue)return [];
+  if(G?.v===2)return issue.briefing||[];
   const rows=[this.army(issue,latest),this.intel(issue),this.money(issue),this.energy(issue),this.foreign(issue)].filter(Boolean);
   const mood=typeof Mood==='undefined'?'':Mood.text(G.player);
   if(rows.length<3&&mood)rows.push({role:'politics',from:'Администрация',title:'Настроения в обществе',text:this.cap(mood)+'. Это оценка по докладам с мест, а не замер.'});

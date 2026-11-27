@@ -158,7 +158,8 @@ const TurnFlow={
  // and narrates in the same response; the engine checks physics afterwards.
  async proposal(jumpK,end,progress,opts={}){
   const {sys,p}=Game.turnPrompt(jumpK,end,opts);
-  const r=await AI.call('smart',{system:sys,prompt:p,temp:.75,max:32768,think:'low',timeout:150000});
+  const localPlan=opts.stage==='plan'&&typeof LocalPrompt!=='undefined'&&typeof AI.cfg==='function'&&AI.cfg().prov==='ollama';
+  const r=await AI.call('smart',{system:localPlan?LocalPrompt.plan(sys):sys,prompt:p,temp:.75,max:32768,think:'low',timeout:150000});
   if(!r||!r.data||typeof r.data!=='object'||Array.isArray(r.data))throw Error('ИИ не вернул объект хода');
   return {data:r.data,model:r.model,repair:null};
  },
@@ -959,7 +960,47 @@ const TurnFlow={
   for(const th of Object.values(G.threads||{}))for(const m of th.msgs||[])if(m.turn>G.turn)m.turn=G.turn;
   return out;
  },
+ async repairStory(data,orders,end,problem){
+  const from=G.date;
+  const response=await AI.call('smart',{system:'Ты — редактор альтернативной истории. Переписывай только события и результаты приказов, сохраняя рассчитанные факты. Возвращай только строгий JSON.',prompt:AIWorld.storyRepairPrompt(data,orders,from,end,problem),temp:.75,max:24576,think:'low',timeout:180000,validate:patch=>{
+   AIWorld.inspect(patch);AIWorld.object(patch,'доработка выпуска');
+   const merged=JSON.parse(JSON.stringify(data));merged.story={...merged.story,events:patch.events,results:patch.results};
+   AIWorld.storyQuality(merged.story,orders,from,end);
+   const probe=JSON.parse(JSON.stringify(G));probe._turnEnd=end;AIWorld.apply(probe,merged,orders);Store.validateV2(JSON.parse(JSON.stringify(probe)));
+  }});
+  if(!response?.data||typeof response.data!=='object'||Array.isArray(response.data))throw Error('ИИ не вернул доработанный выпуск');
+  const next=JSON.parse(JSON.stringify(data));next.story={...next.story,events:response.data.events,results:response.data.results};
+  return {data:next,model:response.model||null};
+ },
+ async runV2(jumpK,progress){
+  if(this.running)throw Error('Ход уже рассчитывается');
+  const jump=JUMPS.find(j=>j.k===jumpK);if(!jump)throw Error('Неизвестный период хода');
+  if(this.replies){try{await this.replies;}catch(_){}this.replies=null;}
+  this.running=true;
+  try{
+   const end=jump.f(G.date),orders=(G.drafts||[]).filter(a=>a.k!=='ev');
+   if(orders.length>AIWorld.limits.results)throw Error('В одном ходе можно отправить не более '+AIWorld.limits.results+' приказов. Уберите лишние и повторите.');
+   if(progress)progress(`1/2 · ИИ ведёт мир: ${D.ru(G.date)} — ${D.ru(end)}`);
+   const response=await AI.call('smart',{system:'Ты — единственный автор пошагового мира альтернативной истории. Возвращай только строгий JSON по контракту; решения и последствия определяешь ты.',prompt:AIWorld.prompt(jumpK,end,G),temp:.8,max:32768,think:'low',timeout:180000,validate:data=>{const probe=JSON.parse(JSON.stringify(G));probe._turnEnd=end;AIWorld.apply(probe,data,orders,{coverage:false});Store.validateV2(JSON.parse(JSON.stringify(probe)));}});
+   if(!response?.data||typeof response.data!=='object'||Array.isArray(response.data))throw Error('ИИ не вернул объект хода');
+   let final=response,repaired=null;
+   try{AIWorld.storyQuality(response.data.story,orders,G.date,end);}
+   catch(e){
+    if(progress)progress('2/3 · ИИ дописывает отдельные сцены и итоги приказов…');
+    repaired=await this.repairStory(response.data,orders,end,e.message);final=repaired;
+    if(progress)progress('3/3 · Проверяю доработанный выпуск и применяю изменения…');
+   }
+   AIWorld.storyQuality(final.data.story,orders,G.date,end);
+   if(progress&&!repaired)progress('2/2 · Проверяю структуру и применяю изменения…');
+   const next=JSON.parse(JSON.stringify(G));next._turnEnd=end;
+   const applied=AIWorld.apply(next,final.data,orders);
+   applied.issue.model=[response.model,repaired?.model].filter(Boolean).join(' + ')||null;
+   G=next;Store.auto();
+   return applied.issue;
+  }finally{this.running=false;this._pending=[];}
+ },
  async run(jumpK,progress){
+  if(G?.v===2)return this.runV2(jumpK,progress);
   if(this.running)throw Error('Ход уже рассчитывается');
   const jump=JUMPS.find(j=>j.k===jumpK);if(!jump)throw Error('Неизвестный период хода');
   // Replies to promises from the previous turn finish before the next one starts.
